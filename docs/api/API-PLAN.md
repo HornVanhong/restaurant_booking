@@ -1,6 +1,6 @@
 # REST API Planning Notes
 
-> Status: Draft. No OpenAPI contract is approved yet. Endpoint names and payloads below are planning candidates only.
+> Status: Draft. Specified endpoints: SPEC-001 (auth, `/me`) and SPEC-002 (restaurants, menus, images, cuisines, audit); the running API publishes OpenAPI at `/api/v1/docs`. The rest below is still planning. Endpoint names and payloads below are planning candidates only.
 > Proposed conventions and the authentication design are in `docs/PHASE-0-AUDIT.md` (D-004, D-010).
 
 ## API conventions to decide

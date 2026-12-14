@@ -2,7 +2,7 @@
 
 > **Project:** Restaurant Booking Platform
 > **Owner:** Project owner
-> **Status:** Approved (2026-12-14); post-MVP FR-016 and FR-017 remain Draft
+> **Status:** Approved (2026-12-14); FR-001, FR-002, FR-019, FR-025, NFR-004 Verified; post-MVP FR-016 and FR-017 remain Draft
 > **Last Updated:** 2026-12-14
 
 MVP requirements below were approved by the project owner on 2026-12-14. FR-016 and FR-017 are post-MVP and remain Draft. An approved requirement is ready for coding only after its SPEC and TC exist (`REQUIREMENT_RULES.md` §6).
@@ -17,7 +17,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Invalid fields, duplicate account, invalid credentials, disabled account, rate limit.
 - **Acceptance criteria:** Given valid registration data, when a customer submits it, then an account is created once. Given invalid credentials, when login is attempted, then access is denied without revealing sensitive account details.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-001)
 
 ### FR-002: Customer profile management
 - **Links:** PRD-001
@@ -27,7 +27,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Unauthenticated request, invalid fields, forbidden field update.
 - **Acceptance criteria:** Given customer A is authenticated, when A requests customer B's profile update, then the system denies the request.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-001)
 
 ### FR-003: Public restaurant discovery
 - **Links:** PRD-002
@@ -197,7 +197,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** As FR-001; attempt to self-assign a privileged role.
 - **Acceptance criteria:** Given a registration request that asks for the administrator role, when it is submitted, then no administrator account is created.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-001)
 
 ### FR-020: Restaurant listing submission and approval
 - **Links:** PRD-012, PRD-008
@@ -257,7 +257,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Missing, expired, revoked, or reused refresh credential.
 - **Acceptance criteria:** Given a refresh credential that was already used once, when it is presented again, then the request is rejected and the session's newer credential is also revoked.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-001)
 
 ## 2. Non-Functional Requirements
 
@@ -287,7 +287,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Category:** Security
 - **Requirement:** Passwords shall be stored using a modern adaptive password hash; authenticated sessions shall use a documented secure token/session design with appropriate expiry, revocation, and CSRF protections where applicable.
 - **How verified:** Security configuration review and authentication/session integration tests.
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-001)
 
 ### NFR-005: API input validation and error handling
 - **Links:** PRD-001, PRD-002, PRD-005, PRD-006, PRD-007, PRD-008
@@ -361,3 +361,4 @@ Proposed entities are documented in `docs/database/ERD.md`. Personal data includ
 | 2026-12-14 | FR-BASE | Initial functional and non-functional requirements draft | Project owner |
 | 2026-12-14 | FR-018..FR-025, NFR-009, NFR-010 | Added requirements from owner implementation brief | Project owner |
 | 2026-12-14 | FR-001..FR-015, FR-018..FR-025, NFR-001..NFR-010 | Approved; FR-016, FR-017 stay Draft (post-MVP) | Project owner |
+| 2026-12-14 | FR-001, FR-002, FR-019, FR-025, NFR-004 | Verified (`docs/verify/VERIFY-2026-12-14-spec-001-authentication.md`). NFR-001 and NFR-005 stay Approved until restaurant and reservation endpoints are verified (Phases 3–4) | Project owner |

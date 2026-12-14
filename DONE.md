@@ -2,6 +2,12 @@
 
 > **Last Updated:** 2026-12-14
 
+## 2026-12-14 - Phase 3 specification
+- **Req IDs:** CHORE-003 — FR-003–FR-008 (hours part), FR-018, FR-020–FR-022, NFR-001, NFR-005, NFR-008, NFR-010
+- **Work:** `docs/specs/SPEC-002-restaurant-management-discovery.md`; TC-037–TC-069 in TEST-PLAN; traceability rows linked. Owner set FR-001, FR-002, FR-019, FR-025, NFR-004 to Verified and approved D-017.
+- **Verification:** `python3 .claude/hooks/trace_check.py` → OK; guard self-tests OK.
+- **Verified by:** Claude (Opus 5.5)
+
 ## 2026-12-14 - Phase 2 authentication and authorization
 - **Req IDs:** CHORE-006 — FR-001, FR-002, FR-019, FR-025, NFR-001 (role level), NFR-004, NFR-005 (SPEC-001)
 - **Work:** API: registration (customer/owner), login, rotating refresh tokens with reuse detection, logout, `/me` profile, role rules for `/api/v1/admin/**` and `/api/v1/owner/**`, RFC 9457 errors, login/registration rate limits plus a per-account login limit, admin bootstrap, OpenAPI at `/api/v1/docs`, Flyway `V2__identity.sql`. Web: in-memory access token, single-flight and cross-tab-locked refresh, `AuthProvider`, `RequireRole`, `/login`, `/register`, `/account`, `/owner`, `/admin`.
