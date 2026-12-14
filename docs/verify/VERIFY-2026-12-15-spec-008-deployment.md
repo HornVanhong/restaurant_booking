@@ -68,7 +68,7 @@ A separate check showed that jobs started by `crond` in the backup image receive
 
 No failing test case. To decide or to do before launch:
 
-- **Admin statistics count deleted accounts** as users. SPEC-008 does not say otherwise, so the approved behaviour is unchanged.
+- **Admin statistics counted deleted accounts** as users. Resolved by CR-002 (§6).
 - **The admin cuisine list has no paging.** Real data will have tens of cuisines, not a thousand; not treated as a defect.
 - **Untested on real infrastructure:** TLS certificate issue for a domain, journald retention, the chosen storage provider, memory use on a 4 GB server (limits: API 1200 MB, database 1 GB, web 512 MB; the Phase 8 load test ran without them).
 - **The server can delete its own backups** (it prunes them). The runbook asks for versioning or object lock at the backup provider.
@@ -79,4 +79,17 @@ No failing test case. To decide or to do before launch:
 - [x] **Verified:** FR-030, FR-031, FR-032, NFR-012 (traceability). BUG-001 is fixed in the production stack.
 - [ ] **Not verified:** NFR-013 (needs a month of operation), NFR-014 (TC-210), NFR-015 (journal retention not yet applied to a server)
 
-FRD statuses stay `Approved` until the owner changes them.
+The owner approved `Verified` for FR-030, FR-031, FR-032 and NFR-012 in the FRD (2026-12-15).
+
+## 6. Follow-up: CR-002 (2026-12-15)
+
+Deleted accounts are no longer counted in `GET /api/v1/admin/statistics` (FR-024).
+
+| Command | Result |
+|---|---|
+| `./mvnw -B verify -Dit.test=AdminStatisticsIT` before the fix | TC-215 failed (`deletedAccountsAreNotCounted`) |
+| `./mvnw -B verify` | 96 unit and 145 integration tests, 0 failures |
+| `npm run lint`, `typecheck`, `test` | clean; 143 tests passed |
+| `npm run test:e2e`, empty database | 126 passed |
+
+TC-215: Pass. The production stack tests were not re-run: nothing under `ops/` or the Compose files changed.

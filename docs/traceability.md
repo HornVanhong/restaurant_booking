@@ -27,7 +27,7 @@
 | FR-021 | PRD-006, PRD-003 | BR-003, BR-001 | SPEC-002, SPEC-005 | TC-063, TC-064, TC-065, TC-066, TC-067, TC-069, TC-131, TC-138, TC-145 | Verified |
 | FR-022 | PRD-002, PRD-006 | BR-001, BR-003 | SPEC-002, SPEC-006 | TC-047, TC-048, TC-049, TC-176 | Verified |
 | FR-023 | PRD-013 | BR-003 | SPEC-005 | TC-123, TC-124, TC-125, TC-126, TC-133, TC-142, TC-145 | Verified |
-| FR-024 | PRD-014 | BR-004 | SPEC-006 | TC-156, TC-160, TC-161, TC-167, TC-174, TC-179 | Verified |
+| FR-024 | PRD-014 | BR-004 | SPEC-006 | TC-156, TC-160, TC-161, TC-167, TC-174, TC-179, TC-215 | Verified |
 | FR-025 | PRD-001 | BR-002, BR-005 | SPEC-001, SPEC-004 | TC-014, TC-015, TC-016, TC-017, TC-018, TC-020, TC-030, TC-031, TC-034, TC-119, TC-147, TC-148, TC-149 | Verified |
 | FR-026 | PRD-008 | BR-004, BR-005 | SPEC-006 | TC-156, TC-158, TC-173, TC-179 | Verified |
 | FR-027 | PRD-008 | BR-004, BR-005 | SPEC-006 | TC-156, TC-159, TC-173, TC-180 | Verified |
@@ -69,3 +69,4 @@
 - Phase 8 (SPEC-007, Approved) adds TC-182–TC-194. Rows already Verified stay Verified for their earlier scope.
 - Phase 9 (SPEC-008, Approved) adds TC-195–TC-214. FR-030–FR-032 and NFR-012–NFR-015 are Approved; NFR-004 stays Verified for its earlier scope.
 - Phase 9 (2026-12-15): TC-195–TC-214 run locally; TC-210 and TC-211 are Blocked until a server and monitoring service exist. NFR-013 to NFR-015 stay Approved.
+- CR-002 (2026-12-15) adds TC-215 to FR-024.

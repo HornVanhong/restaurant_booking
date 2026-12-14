@@ -55,16 +55,19 @@ class AdminStatisticsController {
 		params.validate();
 		MapSqlParameterSource range = new MapSqlParameterSource();
 		String created = "";
+		// Deleted accounts are no longer users (CR-002).
+		String users = " WHERE status <> 'DELETED'";
 		String starting = "";
 		if (from != null) {
 			range.addValue("start", Timestamp.from(PlatformTime.startOf(from)))
 					.addValue("end", Timestamp.from(PlatformTime.endOf(to))).addValue("from", from).addValue("to", to);
 			created = " WHERE created_at >= :start AND created_at < :end";
+			users += " AND created_at >= :start AND created_at < :end";
 			// Each reservation on its restaurant's own calendar.
 			starting = " WHERE CAST(starts_at AT TIME ZONE time_zone AS date) BETWEEN :from AND :to";
 		}
 		return new Statistics(from, to,
-				counts("SELECT role, count(*) FROM users" + created + " GROUP BY role", range, Role.values()),
+				counts("SELECT role, count(*) FROM users" + users + " GROUP BY role", range, Role.values()),
 				counts("SELECT status, count(*) FROM restaurants" + created + " GROUP BY status", range,
 						RestaurantStatus.values()),
 				counts("SELECT status, count(*) FROM reservations" + starting + " GROUP BY status", range,

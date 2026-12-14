@@ -185,7 +185,7 @@ New tools: Caddy, AWS SDK for Java (S3), an S3-compatible test container (Adobe 
 
 - **S3 test storage:** versitygw, not Adobe S3Mock, which accepts requests without credentials and so cannot show the bucket is private (TC-196).
 - **Old access tokens (§2.3):** booking, profile changes and creating a restaurant require an active account. This also stops a *suspended* account at once, not after 15 minutes.
-- **Deletion:** each cancelled reservation writes a `RESERVATION_CANCELLED` audit event; a deleted owner's memberships are removed. Admin statistics still count deleted accounts.
+- **Deletion:** each cancelled reservation writes a `RESERVATION_CANCELLED` audit event; a deleted owner's memberships are removed. Admin statistics leave deleted accounts out of the user counts (CR-002, approved 2026-12-15, TC-215).
 - **Stack:** memory limits on api, db and web; Compose images pinned to exact versions, the Dockerfiles' base images to a major version.
 - **Backups:** `HEARTBEAT_FAIL_URL` is also called on failure. Old backups are removed only after a successful one.
 

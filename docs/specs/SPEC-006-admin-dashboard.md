@@ -75,6 +75,7 @@ Unknown, used, expired and replaced tokens, and suspended accounts, all get the 
 ### 2.8 Overview and statistics (FR-024)
 
 - Counts of accounts by role, restaurants by listing status, reservations by status, each with a total.
+- Deleted accounts are not counted (CR-002, 2026-12-15).
 - No range: everything. With `from` and `to`: accounts registered and restaurants created on those days, and reservations starting on those days.
 - Stat tiles with a table of the same numbers; no chart (the counts are categories with no time series).
 - A link to the restaurants waiting for review with their number.

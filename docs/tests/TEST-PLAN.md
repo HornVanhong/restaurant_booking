@@ -237,6 +237,7 @@ Add a TC row only when its linked SPEC is created; keep `docs/traceability.md` i
 | TC-212 | NFR-004 | SPEC-008 | integration | Through Caddy, send sign-ins with invented `X-Forwarded-For` values | The rate limit still applies to the real address | `ops/test/edge_test.sh` | Pass |
 | TC-213 | NFR-004 | SPEC-008 | integration | Probe the production stack | Only 80 and 443 open; HTTP redirects; HSTS set; actuator and API docs not reachable | `ops/test/edge_test.sh` | Pass |
 | TC-214 | FR-030 | SPEC-008 | integration | Migrate a `V5` database with data to `V6` | Migration succeeds; rows unchanged | `apps/api/src/test/java/com/restaurantbooking/api/retention/MigrationIT` | Pass |
+| TC-215 | FR-024 | SPEC-006 | integration | Delete an account, then read the statistics, with and without a date range | It is in neither the role count nor the total | `apps/api/src/test/java/com/restaurantbooking/api/admin/AdminStatisticsIT` | Pass |
 
 ## 3. Test Data & Environments
 

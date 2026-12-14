@@ -63,9 +63,25 @@ class AdminStatisticsIT {
 
 		Map<String, Object> all = read(fx, "");
 		assertThat((Map<String, Object>) all.get("users")).containsEntry("total",
-				jdbc.queryForObject("SELECT count(*) FROM users", Integer.class));
+				jdbc.queryForObject("SELECT count(*) FROM users WHERE status <> 'DELETED'", Integer.class));
 		assertThat((Map<String, Object>) all.get("reservations")).containsEntry("total",
 				jdbc.queryForObject("SELECT count(*) FROM reservations", Integer.class));
+	}
+
+	@Test // TC-215 (CR-002)
+	void deletedAccountsAreNotCounted() {
+		Restaurants fx = new Restaurants(client, jdbc);
+		TestApi.Session customer = fx.customer();
+		// A day no other test uses.
+		jdbc.update("UPDATE users SET created_at = '2018-03-01T05:00:00Z' WHERE id = ?", customer.userId());
+		String day = "?from=2018-03-01&to=2018-03-01";
+		assertThat((Map<String, Object>) read(fx, day).get("users")).containsEntry("CUSTOMER", 1).containsEntry("total", 1);
+		int total = (int) ((Map<String, Object>) read(fx, "").get("users")).get("total");
+
+		fx.post(fx.admin(), "/api/v1/admin/users/" + customer.userId() + "/delete", null).expectStatus().isNoContent();
+
+		assertThat((Map<String, Object>) read(fx, day).get("users")).containsEntry("CUSTOMER", 0).containsEntry("total", 0);
+		assertThat((Map<String, Object>) read(fx, "").get("users")).containsEntry("total", total - 1);
 	}
 
 	@Test // TC-161

@@ -128,3 +128,9 @@
 - **BUG-001:** fixed behind Caddy (TC-212). The development stack has no edge proxy and is unchanged.
 - **Verification:** `docs/verify/VERIFY-2026-12-15-spec-008-deployment.md`.
 - **Verified by:** Claude (Sonnet 5.5)
+
+## 2026-12-15 - CR-002 deleted accounts left out of user statistics
+- **Req IDs:** FR-024 (TC-215)
+- **Work:** the admin statistics no longer count deleted accounts. FR-030..FR-032 and NFR-012 marked Verified by the owner.
+- **Verification:** `docs/verify/VERIFY-2026-12-15-spec-008-deployment.md` §6.
+- **Verified by:** Claude (Sonnet 5.5)
