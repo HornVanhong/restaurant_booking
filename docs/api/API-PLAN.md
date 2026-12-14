@@ -11,7 +11,7 @@
 - Pagination format and maximum page size to be specified.
 - Consistent error envelope with stable machine-readable error code and field validation details.
 - Authentication/session mechanism and CSRF policy to be approved in the security SPEC.
-- Idempotency strategy for reservation creation to be decided.
+- Idempotency for reservation creation: optional `Idempotency-Key` header, scoped per customer (SPEC-003 §2.6).
 
 ## Candidate resource groups
 

@@ -2,7 +2,7 @@
 
 > **Project:** Restaurant Booking Platform
 > **Owner:** Project owner
-> **Status:** Approved (2026-12-14); FR-001, FR-002, FR-019, FR-025, NFR-004 Verified; post-MVP FR-016 and FR-017 remain Draft
+> **Status:** Approved (2026-12-14); FR-001, FR-002, FR-003, FR-005, FR-007, FR-018, FR-019, FR-020, FR-021, FR-022, FR-025, NFR-004, NFR-010 Verified; post-MVP FR-016 and FR-017 remain Draft
 > **Last Updated:** 2026-12-14
 
 MVP requirements below were approved by the project owner on 2026-12-14. FR-016 and FR-017 are post-MVP and remain Draft. An approved requirement is ready for coding only after its SPEC and TC exist (`REQUIREMENT_RULES.md` §6).
@@ -37,7 +37,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Invalid pagination or filter values.
 - **Acceptance criteria:** Given a suspended restaurant, when a customer browses public listings, then that restaurant is not returned.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-002)
 
 ### FR-004: Restaurant search and filters
 - **Links:** PRD-002
@@ -57,7 +57,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Unknown or non-public restaurant.
 - **Acceptance criteria:** Given a non-public restaurant, when a public customer requests its details, then the system returns a not-found or non-disclosing response.
 - **Priority:** Should
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-002)
 
 ### FR-006: Restaurant owner access isolation
 - **Links:** PRD-006, PRD-007
@@ -77,7 +77,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Validation failure, forbidden access, conflicting slug.
 - **Acceptance criteria:** Given an authorized owner, when valid profile changes are saved, then the public profile reflects the approved fields.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-002)
 
 ### FR-008: Opening hours and reservation rules
 - **Links:** PRD-006
@@ -187,7 +187,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Validation failure, forbidden access, unknown section/item.
 - **Acceptance criteria:** Given an owner hides a menu item, when a customer views the restaurant menu, then the hidden item is not returned.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-002)
 
 ### FR-019: Restaurant owner registration
 - **Links:** PRD-012, PRD-001
@@ -207,7 +207,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Invalid status transition, forbidden actor, incomplete profile at submission.
 - **Acceptance criteria:** Given a restaurant in `PENDING_REVIEW`, when a customer browses public listings, then it is not returned. Given an administrator approves it, when a customer browses, then it is returned.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-002)
 
 ### FR-021: Restaurant image management
 - **Links:** PRD-006, PRD-003
@@ -217,7 +217,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Unsupported type, file too large, limit reached, forbidden access.
 - **Acceptance criteria:** Given a file whose content is not a supported image type, when an owner uploads it, then the system rejects it and stores nothing.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-002)
 
 ### FR-022: Cuisine categories
 - **Links:** PRD-002, PRD-006
@@ -227,7 +227,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Unknown category, duplicate name, forbidden access.
 - **Acceptance criteria:** Given restaurants tagged "Khmer" and "Italian", when a customer filters by "Khmer", then only public restaurants tagged "Khmer" are returned.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-002)
 
 ### FR-023: Owner booking analytics
 - **Links:** PRD-013
@@ -329,7 +329,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Category:** Correctness
 - **Requirement:** Monetary amounts shall be stored as exact decimals (never binary floating point) together with an ISO 4217 currency code; the initial platform currency is USD.
 - **How verified:** Unit and persistence tests on amount round-tripping and validation.
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-002)
 
 ## 3. Data Requirements
 
@@ -362,3 +362,4 @@ Proposed entities are documented in `docs/database/ERD.md`. Personal data includ
 | 2026-12-14 | FR-018..FR-025, NFR-009, NFR-010 | Added requirements from owner implementation brief | Project owner |
 | 2026-12-14 | FR-001..FR-015, FR-018..FR-025, NFR-001..NFR-010 | Approved; FR-016, FR-017 stay Draft (post-MVP) | Project owner |
 | 2026-12-14 | FR-001, FR-002, FR-019, FR-025, NFR-004 | Verified (`docs/verify/VERIFY-2026-12-14-spec-001-authentication.md`). NFR-001 and NFR-005 stay Approved until restaurant and reservation endpoints are verified (Phases 3–4) | Project owner |
+| 2026-12-14 | FR-003, FR-005, FR-007, FR-018, FR-020, FR-021, FR-022, NFR-010 | Verified (`docs/verify/VERIFY-2026-12-14-spec-002-restaurants.md`). FR-004, FR-006, FR-008, NFR-001, NFR-005, NFR-008 stay Approved until Phase 4 covers tables, availability, reservations and their isolation, validation and audit cases | Project owner |

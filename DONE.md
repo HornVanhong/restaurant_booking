@@ -2,6 +2,12 @@
 
 > **Last Updated:** 2026-12-14
 
+## 2026-12-14 - Phase 4 specification
+- **Req IDs:** CHORE-003 — FR-004 (`partySize`), FR-006, FR-008, FR-009, FR-010, FR-011, FR-012, FR-013, FR-014, NFR-001, NFR-002, NFR-003, NFR-005, NFR-008
+- **Work:** `docs/specs/SPEC-003-tables-availability-reservations.md`; TC-070–TC-099 in TEST-PLAN (Not run); traceability rows linked, FR-009–FR-014, NFR-002, NFR-003 moved from Approved-Unspecified to Approved. Owner set FR-003, FR-005, FR-007, FR-018, FR-020, FR-021, FR-022, NFR-010 to Verified in the FRD.
+- **Verification:** `python3 .claude/hooks/trace_check.py` → OK; guard self-tests OK.
+- **Verified by:** Claude (Opus 5.5)
+
 ## 2026-12-14 - Phase 3 restaurant management and discovery
 - **Req IDs:** CHORE-007 — FR-003, FR-004, FR-005, FR-006, FR-007, FR-008 (hours), FR-018, FR-020, FR-021, FR-022, NFR-001, NFR-005, NFR-008, NFR-010 (SPEC-002); BUG-002
 - **Work:** Flyway `V3__restaurants.sql`; owner restaurants with tenant-scoped access, listing lifecycle and admin moderation, cuisines, weekly hours and date exceptions, images (content-type detection, local storage, public media), menus with exact USD prices, public search/detail/menu, append-only audit log with admin review. Compose `media-data` volume.
