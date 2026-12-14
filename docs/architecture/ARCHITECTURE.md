@@ -1,6 +1,6 @@
 # Proposed System Architecture
 
-> Status: Draft proposal; confirm after BRD/PRD/FRD approval.
+> Status: Draft proposal; confirm after BRD/PRD/FRD approval. Review findings and proposed decisions: `docs/PHASE-0-AUDIT.md` §3–§4.
 
 ## 1. Context
 

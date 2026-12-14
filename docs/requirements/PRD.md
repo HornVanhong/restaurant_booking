@@ -85,6 +85,41 @@
 - **Acceptance (high level):** Review eligibility, moderation, and rating rules are defined before implementation.
 - **Status:** Draft
 
+### PRD-011: Menu management
+- **Links:** BR-003, BR-001
+- **Story:** As a restaurant owner, I want to maintain my restaurant's menus and menu items so that customers see current dishes and prices.
+- **Priority:** Must
+- **Acceptance (high level):** Owners create, update, reorder, and hide menu sections and items for assigned restaurants; prices carry a currency code; the menu is display-only (no ordering).
+- **Status:** Draft
+
+### PRD-012: Restaurant owner onboarding and listing approval
+- **Links:** BR-003, BR-004
+- **Story:** As a prospective restaurant owner, I want to create an owner account and submit my restaurant so that it can be listed after platform review.
+- **Priority:** Must
+- **Acceptance (high level):** A submitted restaurant is not public until an administrator approves it; the owner sees its review status; an administrator can reject with a reason or suspend a listing.
+- **Status:** Draft
+
+### PRD-013: Owner booking analytics
+- **Links:** BR-003
+- **Story:** As a restaurant owner, I want summary booking figures for my restaurant so that I can plan staffing and capacity.
+- **Priority:** Should
+- **Acceptance (high level):** Owners see reservation counts by status, covers (guests), and no-show/cancellation counts for a chosen date range, only for assigned restaurants.
+- **Status:** Draft
+
+### PRD-014: Platform statistics
+- **Links:** BR-004
+- **Story:** As a platform administrator, I want platform-wide counts of users, restaurants, and reservations so that I can monitor platform activity.
+- **Priority:** Should
+- **Acceptance (high level):** Administrators see totals and date-range counts; owners and customers cannot access them.
+- **Status:** Draft
+
+### PRD-015: English and Khmer interface
+- **Links:** BR-001, BR-002
+- **Story:** As a customer in Cambodia, I want to use the site in English or Khmer so that I can book in the language I read best.
+- **Priority:** Should
+- **Acceptance (high level):** The user can switch language; interface text, dates, and times display in the chosen language; restaurant-entered content displays as entered.
+- **Status:** Draft
+
 ## 3. User Flows
 
 ### Customer reservation flow
@@ -115,7 +150,7 @@
 
 | Release | PRD items | Target date |
 |---|---|---|
-| MVP | PRD-001 through PRD-008 | TBD after requirements approval |
+| MVP | PRD-001 through PRD-008, PRD-011 through PRD-015 | TBD after requirements approval |
 | Post-MVP | PRD-009, PRD-010 | TBD |
 
 ## 5. Non-Goals
@@ -129,10 +164,10 @@
 ## 6. Open Questions / Change Requests
 
 - [ ] PRD-Q-001: Confirm whether customers may reserve as guests or must create an account.
-- [ ] PRD-Q-002: Confirm restaurant owner onboarding and approval flow.
-- [ ] PRD-Q-003: Confirm table assignment versus capacity-based availability.
-- [ ] PRD-Q-004: Confirm exact reservation statuses and who may transition each status.
-- [ ] PRD-Q-005: Confirm whether menu management is part of MVP or display-only seeded content.
+- [ ] PRD-Q-002: Confirm restaurant owner onboarding and approval flow. Proposed in PRD-012 from the owner brief (D-003).
+- [ ] PRD-Q-003: Confirm table assignment versus capacity-based availability. Brief requires table management and double-booking prevention; proposal D-001.
+- [ ] PRD-Q-004: Confirm exact reservation statuses and who may transition each status. Proposal D-005.
+- [x] PRD-Q-005: Confirm whether menu management is part of MVP or display-only seeded content. **Answer (owner brief, 2026-12-14):** owners manage menus and menu items in MVP (PRD-011); menus remain display-only for customers.
 - [ ] PRD-Q-006: Confirm review eligibility and moderation policy.
 
 ## 7. Change Log
@@ -140,3 +175,4 @@
 | Date | ID | Change | Approved by |
 |---|---|---|---|
 | 2026-12-14 | PRD-BASE | Initial draft | Pending |
+| 2026-12-14 | PRD-011..PRD-015 | Added Draft stories from owner implementation brief | Pending |

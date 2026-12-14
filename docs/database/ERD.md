@@ -1,6 +1,6 @@
 # Proposed Database Model (ERD)
 
-> Status: Draft. This is a conceptual model, not a migration or approved schema. Field types, constraints, deletion policy, and allocation model require SPEC-level design.
+> Status: Draft. This is a conceptual model, not a migration or approved schema. Field types, constraints, deletion policy, and allocation model require SPEC-level design. Gaps found in the Phase 0 audit (E-1–E-6) and the exclusion-constraint proposal (A-2) are in `docs/PHASE-0-AUDIT.md` §3.
 
 ```mermaid
 erDiagram

@@ -23,7 +23,7 @@
     "globs": [
       ".env", ".env.*", "*.pem", "*.key", "*secret*",
       "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "Cargo.lock", "go.sum",
-      "migrations/*", "*/migrations/*",
+      "migrations/*", "*/migrations/*", "*/db/migration/*",
       "docs/requirements/*",
       ".claude/hooks/*", ".codex/hooks/*", ".githooks/*", ".claude/settings.json", ".codex/hooks.json"
     ]
@@ -35,7 +35,7 @@
     "require_known_id": true,
     "id_sources": ["docs", "TODO.md"],
     "todo_file": "TODO.md",
-    "code_globs": ["src/*", "lib/*", "app/*", "pkg/*", "cmd/*", "tests/*", "test/*"]
+    "code_globs": ["apps/*", "src/*", "lib/*", "app/*", "pkg/*", "cmd/*", "tests/*", "test/*"]
   },
 
   "trace_check": {

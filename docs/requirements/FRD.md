@@ -179,6 +179,86 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Priority:** Could
 - **Status:** Draft
 
+### FR-018: Menu management
+- **Links:** PRD-011
+- **Description:** The system shall allow an authorized owner to create, update, reorder, hide, and delete menu sections and menu items for an assigned restaurant.
+- **Inputs / Outputs:** Section name, item name, description, price amount, currency code, display order, visibility; saved menu.
+- **Business rules / validation:** Price is a non-negative decimal with two fraction digits and an ISO 4217 currency code (initially `USD`); hidden items are excluded from the public menu; tenant isolation per FR-006 applies.
+- **Errors:** Validation failure, forbidden access, unknown section/item.
+- **Acceptance criteria:** Given an owner hides a menu item, when a customer views the restaurant menu, then the hidden item is not returned.
+- **Priority:** Must
+- **Status:** Draft
+
+### FR-019: Restaurant owner registration
+- **Links:** PRD-012, PRD-001
+- **Description:** The system shall allow a person to register an account with the restaurant-owner role.
+- **Inputs / Outputs:** Registration fields and credentials; owner account.
+- **Business rules / validation:** Same identifier and password rules as FR-001; a self-registered owner has no restaurant assignment until they submit a restaurant; the browser cannot grant the administrator role.
+- **Errors:** As FR-001; attempt to self-assign a privileged role.
+- **Acceptance criteria:** Given a registration request that asks for the administrator role, when it is submitted, then no administrator account is created.
+- **Priority:** Must
+- **Status:** Draft
+
+### FR-020: Restaurant listing submission and approval
+- **Links:** PRD-012, PRD-008
+- **Description:** The system shall keep a newly submitted restaurant non-public until a platform administrator approves it.
+- **Inputs / Outputs:** Restaurant profile submission; admin approve/reject/suspend action with optional reason; listing status.
+- **Business rules / validation:** Proposed statuses: `DRAFT` → `PENDING_REVIEW` → `APPROVED` (public) or `REJECTED`; `APPROVED` → `SUSPENDED` → `APPROVED`. The submitting owner is assigned to the restaurant. Admin actions are audited (NFR-008).
+- **Errors:** Invalid status transition, forbidden actor, incomplete profile at submission.
+- **Acceptance criteria:** Given a restaurant in `PENDING_REVIEW`, when a customer browses public listings, then it is not returned. Given an administrator approves it, when a customer browses, then it is returned.
+- **Priority:** Must
+- **Status:** Draft
+
+### FR-021: Restaurant image management
+- **Links:** PRD-006, PRD-003
+- **Description:** The system shall allow an authorized owner to upload, order, and remove images for an assigned restaurant.
+- **Inputs / Outputs:** Image file and alt text; stored image with public URL and display order.
+- **Business rules / validation:** Accepted types JPEG, PNG, WebP; maximum file size and image count per restaurant to be confirmed (proposed 5 MB, 20 images); file content type is verified server-side; one image may be marked as cover.
+- **Errors:** Unsupported type, file too large, limit reached, forbidden access.
+- **Acceptance criteria:** Given a file whose content is not a supported image type, when an owner uploads it, then the system rejects it and stores nothing.
+- **Priority:** Must
+- **Status:** Draft
+
+### FR-022: Cuisine categories
+- **Links:** PRD-002, PRD-006
+- **Description:** The system shall maintain an administrator-managed list of cuisine categories that owners assign to restaurants and customers use as a filter.
+- **Inputs / Outputs:** Category name (English and Khmer); category list; restaurant-category assignments.
+- **Business rules / validation:** Owners choose only from existing categories; a category in use cannot be hard-deleted.
+- **Errors:** Unknown category, duplicate name, forbidden access.
+- **Acceptance criteria:** Given restaurants tagged "Khmer" and "Italian", when a customer filters by "Khmer", then only public restaurants tagged "Khmer" are returned.
+- **Priority:** Must
+- **Status:** Draft
+
+### FR-023: Owner booking analytics
+- **Links:** PRD-013
+- **Description:** The system shall provide an authorized owner with reservation counts by status and total covers for an assigned restaurant over a date range.
+- **Inputs / Outputs:** Restaurant, local date range; counts by status, covers, daily series.
+- **Business rules / validation:** Dates are interpreted in the restaurant's time zone; maximum range to be confirmed (proposed 366 days); tenant isolation per FR-006.
+- **Errors:** Invalid range, forbidden access.
+- **Acceptance criteria:** Given 3 confirmed and 1 cancelled reservation in the range, when the owner requests analytics, then the response reports 3 confirmed and 1 cancelled.
+- **Priority:** Should
+- **Status:** Draft
+
+### FR-024: Platform statistics
+- **Links:** PRD-014
+- **Description:** The system shall provide platform administrators with counts of users by role, restaurants by listing status, and reservations by status.
+- **Inputs / Outputs:** Optional date range; aggregate counts.
+- **Business rules / validation:** Admin-only; aggregates contain no personal data.
+- **Errors:** Forbidden, invalid range.
+- **Acceptance criteria:** Given an owner account, when it requests platform statistics, then the system denies the request.
+- **Priority:** Should
+- **Status:** Draft
+
+### FR-025: Session refresh and logout
+- **Links:** PRD-001
+- **Description:** The system shall let an authenticated user renew a session with a refresh credential and end the session on logout.
+- **Inputs / Outputs:** Refresh credential; new access credential and rotated refresh credential; logout confirmation.
+- **Business rules / validation:** Each refresh credential is single-use; reuse of a rotated credential revokes the whole session; logout revokes the refresh credential server-side; suspended accounts cannot refresh.
+- **Errors:** Missing, expired, revoked, or reused refresh credential.
+- **Acceptance criteria:** Given a refresh credential that was already used once, when it is presented again, then the request is rejected and the session's newer credential is also revoked.
+- **Priority:** Must
+- **Status:** Draft
+
 ## 2. Non-Functional Requirements
 
 ### NFR-001: Tenant data isolation
@@ -237,6 +317,20 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **How verified:** Integration tests and audit-log review.
 - **Status:** Draft
 
+### NFR-009: Localization (English and Khmer)
+- **Links:** PRD-015
+- **Category:** Usability / Localization
+- **Requirement:** All interface text shall come from per-locale message catalogs for `en` and `km`; dates and times shall be formatted for the selected locale in the restaurant's time zone; Khmer text shall render with a font that supports Khmer script. Whether the `km` catalog must be complete at MVP launch is pending (D-012).
+- **How verified:** Automated check that every `en` message key exists in `km`; rendering checks in both locales.
+- **Status:** Draft
+
+### NFR-010: Monetary values
+- **Links:** PRD-011
+- **Category:** Correctness
+- **Requirement:** Monetary amounts shall be stored as exact decimals (never binary floating point) together with an ISO 4217 currency code; the initial platform currency is USD.
+- **How verified:** Unit and persistence tests on amount round-tripping and validation.
+- **Status:** Draft
+
 ## 3. Data Requirements
 
 Proposed entities are documented in `docs/database/ERD.md`. Personal data includes account identifiers and customer contact details. Access must be role- and assignment-scoped. Retention and deletion rules require a launch-jurisdiction decision. Reservation records should preserve historical references; use status changes/soft deletion where required rather than destructive deletion.
@@ -250,7 +344,7 @@ Proposed entities are documented in `docs/database/ERD.md`. Personal data includ
 
 ## 5. Open Questions / Change Requests
 
-- [ ] FR-Q-001: Confirm authentication identifier and whether guest booking is supported.
+- [ ] FR-Q-001: Confirm authentication identifier and whether guest booking is supported. **Brief (2026-12-14):** JWT access and refresh tokens with rotation. Proposed: email + password identifier, no guest booking (D-004).
 - [ ] FR-Q-002: Confirm table allocation algorithm (specific table assignment, table combinations, or capacity pools).
 - [ ] FR-Q-003: Confirm reservation duration, slot interval, buffer, booking horizon, and max party size.
 - [ ] FR-Q-004: Confirm reservation state machine and allowed actor transitions.
@@ -265,3 +359,4 @@ Proposed entities are documented in `docs/database/ERD.md`. Personal data includ
 | Date | ID | Change | Approved by |
 |---|---|---|---|
 | 2026-12-14 | FR-BASE | Initial functional and non-functional requirements draft | Pending |
+| 2026-12-14 | FR-018..FR-025, NFR-009, NFR-010 | Added Draft requirements from owner implementation brief | Pending |

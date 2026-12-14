@@ -51,13 +51,14 @@ Targets are proposed release gates, not measured performance claims.
 - Loyalty points, coupons, and gift cards.
 - Native iOS/Android applications.
 - Automated AI recommendations.
-- Multi-language support beyond the initial language decision.
+- Languages other than English and Khmer.
 
 ## 5. Constraints & Assumptions
 
 - **Budget / time:** Not yet provided; release dates and hosting budget remain open.
 - **Technical:** Proposed stack is Next.js + TypeScript, Java 21 + Spring Boot, PostgreSQL, and Flyway. Final versions must be selected and verified during setup.
-- **Geography:** Launch country and supported restaurant time zones are not confirmed. Do not hard-code Cambodia-specific tax, phone, currency, or legal rules.
+- **Geography:** Cambodia is the initial market (owner brief, 2026-12-14). Restaurants store their own IANA time zone (default `Asia/Phnom_Penh`); do not hard-code Cambodia-specific tax, phone, or legal rules so further markets can be added.
+- **Currency and language:** USD is the initial platform currency; monetary values carry an explicit currency code. English and Khmer are the target languages (owner brief, 2026-12-14).
 - **Assumptions:** The platform is multi-tenant; owners can manage one or more assigned restaurants; customers can book without paying online.
 - **Operations:** Email delivery, image storage, maps/geocoding, and production hosting providers are not selected.
 
@@ -74,10 +75,10 @@ Targets are proposed release gates, not measured performance claims.
 
 ## 7. Open Questions / Change Requests
 
-- [ ] BR-Q-001: Which country/countries are in the first launch?
-- [ ] BR-Q-002: Which languages and currencies are required at launch?
-- [ ] BR-Q-003: Can restaurant owners self-register, or must an administrator invite/approve them?
-- [ ] BR-Q-004: Can one owner account manage multiple restaurant locations?
+- [x] BR-Q-001: Which country/countries are in the first launch? **Answer (owner brief, 2026-12-14):** Cambodia.
+- [x] BR-Q-002: Which languages and currencies are required at launch? **Answer (owner brief, 2026-12-14):** USD; English and Khmer "should be considered". Whether Khmer must be complete at MVP launch is tracked in `docs/PHASE-0-AUDIT.md` (D-012).
+- [ ] BR-Q-003: Can restaurant owners self-register, or must an administrator invite/approve them? **Brief (2026-12-14):** owners "register and manage their restaurants" and admins run a "restaurant approval workflow". Proposed reading: owners self-register; each restaurant is published only after admin approval. Awaiting confirmation (D-003).
+- [ ] BR-Q-004: Can one owner account manage multiple restaurant locations? Proposed: yes (assumption above). Awaiting confirmation.
 - [ ] BR-Q-005: Are reservations assigned to specific tables, or to a capacity/area and assigned by staff?
 - [ ] BR-Q-006: What reservation duration, grace period, cancellation cutoff, and no-show rules apply?
 - [ ] BR-Q-007: Is customer email verification required? Is phone verification required?
@@ -90,3 +91,4 @@ Targets are proposed release gates, not measured performance claims.
 | Date | ID | Change | Approved by |
 |---|---|---|---|
 | 2026-12-14 | BR-BASE | Initial draft based on agreed project direction | Pending |
+| 2026-12-14 | BR-BASE | Recorded owner brief: Cambodia market, USD, English/Khmer; Draft, not yet approved | Pending |

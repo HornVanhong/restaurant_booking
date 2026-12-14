@@ -1,6 +1,6 @@
 # TODO - Restaurant Booking Platform
 
-> **Status:** Requirements preparation
+> **Status:** Phase 0 complete; Phase 1 in progress
 > **Last Updated:** 2026-12-14
 
 ## Critical rules
@@ -16,16 +16,18 @@
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |---|---|---|---|---|---|
-| CHORE-001 | Review project scope and answer open questions | BR-001, PRD-001, FR-001 | - | ready | - |
-| CHORE-002 | Approve BRD, PRD, and FRD drafts | BR-001, PRD-001, FR-001 | - | blocked | - |
-| CHORE-003 | Finalize architecture decisions and API contract | - | - | blocked | - |
-| CHORE-004 | Bootstrap Next.js, Spring Boot, and PostgreSQL workspace | - | - | blocked | - |
-| CHORE-005 | Configure repository guards and verify skeleton tests | - | - | ready | - |
+| CHORE-002 | Owner reviews and approves BRD/PRD/FRD and the decisions in `docs/PHASE-0-AUDIT.md` §4 | BR-001, PRD-001, FR-001 | project owner | blocked | - |
+| CHORE-003 | Write SPECs and TCs per phase after approval (`/spec-to-tests`) | FR-001 | - | blocked | - |
+| CHORE-004 | Phase 1: bootstrap Next.js, Spring Boot, PostgreSQL, Flyway, Docker Compose, test harnesses | - | claude | in-progress | 2026-12-14 |
+| CHORE-006 | Phase 2: authentication and authorization | FR-001, FR-002, FR-019, FR-025, NFR-004 | - | blocked | - |
+| CHORE-007 | Phase 3: restaurant management, menus, images, discovery | FR-003, FR-007, FR-018, FR-020 | - | blocked | - |
+| CHORE-008 | Phase 4: tables and reservation engine with concurrency tests | FR-010, FR-011, NFR-002 | - | blocked | - |
+| CHORE-009 | Phases 5–7: customer, owner, admin frontends | PRD-002, PRD-006, PRD-008 | - | blocked | - |
+| CHORE-010 | Phases 8–9: quality hardening and deployment preparation (no deploy without approval) | NFR-007 | - | blocked | - |
 
 ## Blocked / open questions
 
-- CHORE-002 is blocked until the project owner reviews and approves the requirements.
-- CHORE-003 is blocked until booking allocation, onboarding, auth, and launch scope decisions are answered.
-- CHORE-004 is blocked until the architecture and runtime versions are approved.
+- CHORE-002: waiting for the owner's decision on D-001, D-003, D-005, D-009, D-012 and approval of the Draft requirements. See `docs/PHASE-0-AUDIT.md`.
+- CHORE-003 and CHORE-006 onward: blocked by CHORE-002. Roadmap and gates: `docs/PHASE-0-AUDIT.md` §6.
 
 Completed work: `DONE.md` · Lessons: `LESSONS_LEARNED.md` · Workflow: `docs/WORKFLOW.md`.

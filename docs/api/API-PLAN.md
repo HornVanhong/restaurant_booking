@@ -1,6 +1,7 @@
 # REST API Planning Notes
 
 > Status: Draft. No OpenAPI contract is approved yet. Endpoint names and payloads below are planning candidates only.
+> Proposed conventions and the authentication design are in `docs/PHASE-0-AUDIT.md` (D-004, D-010).
 
 ## API conventions to decide
 
@@ -14,8 +15,8 @@
 
 ## Candidate resource groups
 
-| Group | Candidate operations | Access
-|---|---|
+| Group | Candidate operations | Access |
+|---|---|---|
 | `/auth` | register, login, logout, refresh/session, current user | Public/authenticated |
 | `/restaurants` | list/search, detail | Public |
 | `/me` | profile, own reservations | Customer |

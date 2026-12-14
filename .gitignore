@@ -60,3 +60,21 @@ logs/
 *.temp
 tmp/
 temp/
+
+# Java / Maven
+target/
+*.class
+.mvn/wrapper/maven-wrapper.jar
+hs_err_pid*
+
+# Next.js / frontend tooling
+.next/
+out/
+next-env.d.ts
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Local uploaded images (development storage)
+apps/api/var/
