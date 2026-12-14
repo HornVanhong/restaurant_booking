@@ -345,9 +345,9 @@ Proposed entities are documented in `docs/database/ERD.md`. Personal data includ
 ## 5. Open Questions / Change Requests
 
 - [ ] FR-Q-001: Confirm authentication identifier and whether guest booking is supported. **Brief (2026-12-14):** JWT access and refresh tokens with rotation. Proposed: email + password identifier, no guest booking (D-004).
-- [ ] FR-Q-002: Confirm table allocation algorithm (specific table assignment, table combinations, or capacity pools).
+- [x] FR-Q-002: Confirm table allocation algorithm (specific table assignment, table combinations, or capacity pools). **Answer (owner, 2026-12-14):** smallest fitting single table, assigned by the server (D-001).
 - [ ] FR-Q-003: Confirm reservation duration, slot interval, buffer, booking horizon, and max party size.
-- [ ] FR-Q-004: Confirm reservation state machine and allowed actor transitions.
+- [x] FR-Q-004: Confirm reservation state machine and allowed actor transitions. **Answer (owner, 2026-12-14):** instant `CONFIRMED`; transitions per D-005.
 - [ ] FR-Q-005: Confirm cancellation and no-show policy.
 - [ ] FR-Q-006: Confirm exact restaurant owner/staff/admin permission matrix.
 - [ ] FR-Q-007: Confirm notification provider and MVP inclusion.

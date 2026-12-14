@@ -77,9 +77,9 @@ Targets are proposed release gates, not measured performance claims.
 
 - [x] BR-Q-001: Which country/countries are in the first launch? **Answer (owner brief, 2026-12-14):** Cambodia.
 - [x] BR-Q-002: Which languages and currencies are required at launch? **Answer (owner brief, 2026-12-14):** USD; English and Khmer "should be considered". Whether Khmer must be complete at MVP launch is tracked in `docs/PHASE-0-AUDIT.md` (D-012).
-- [ ] BR-Q-003: Can restaurant owners self-register, or must an administrator invite/approve them? **Brief (2026-12-14):** owners "register and manage their restaurants" and admins run a "restaurant approval workflow". Proposed reading: owners self-register; each restaurant is published only after admin approval. Awaiting confirmation (D-003).
-- [ ] BR-Q-004: Can one owner account manage multiple restaurant locations? Proposed: yes (assumption above). Awaiting confirmation.
-- [ ] BR-Q-005: Are reservations assigned to specific tables, or to a capacity/area and assigned by staff?
+- [x] BR-Q-003: Can restaurant owners self-register, or must an administrator invite/approve them? **Brief (2026-12-14):** owners "register and manage their restaurants" and admins run a "restaurant approval workflow". **Answer (owner, 2026-12-14):** owners self-register; each restaurant is published only after admin approval (D-003).
+- [x] BR-Q-004: Can one owner account manage multiple restaurant locations? **Answer (owner, 2026-12-14):** yes (D-003).
+- [x] BR-Q-005: Are reservations assigned to specific tables, or to a capacity/area and assigned by staff? **Answer (owner, 2026-12-14):** the server assigns one specific table per reservation (D-001).
 - [ ] BR-Q-006: What reservation duration, grace period, cancellation cutoff, and no-show rules apply?
 - [ ] BR-Q-007: Is customer email verification required? Is phone verification required?
 - [ ] BR-Q-008: Which notification channels are required for MVP (email only, or SMS/Telegram too)?

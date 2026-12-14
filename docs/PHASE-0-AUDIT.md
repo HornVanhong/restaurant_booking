@@ -88,11 +88,11 @@ Status: **Proposed** = the architect's default, which the owner can override whe
 
 | ID | Decision | Proposal | Status | Blocks |
 |---|---|---|---|---|
-| D-001 | Table allocation | Server assigns **one** table: the smallest active table where `min_capacity ≤ party ≤ capacity`. No table combining in MVP. Customer does not pick a table. | **Needs owner** | Phase 4 |
+| D-001 | Table allocation | Server assigns **one** table: the smallest active table where `min_capacity ≤ party ≤ capacity`. No table combining in MVP. Customer does not pick a table. | **Decided by owner 2026-12-14** | Phase 4 |
 | D-002 | Booking rules | Per restaurant: slot interval 15 min, duration 90 min, buffer 0, horizon 60 days, minimum lead time 60 min, party size 1–20. Owner editable. | Proposed | Phase 4 |
-| D-003 | Onboarding | Owners self-register; restaurant goes `DRAFT → PENDING_REVIEW → APPROVED/REJECTED`; admin can `SUSPEND`. One owner may own several restaurants. | **Needs owner** | Phase 3 |
+| D-003 | Onboarding | Owners self-register; restaurant goes `DRAFT → PENDING_REVIEW → APPROVED/REJECTED`; admin can `SUSPEND`. One owner may own several restaurants. | **Decided by owner 2026-12-14** | Phase 3 |
 | D-004 | Authentication | Email + password; BCrypt (cost 12) via Spring Security. Access JWT 15 min, HS256, signed with an environment secret, validated by Spring's resource server, held in browser memory. Refresh token: 256-bit random, stored as SHA-256 hash, 14 days, single-use rotation with family revocation on reuse, `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`. No guest booking. Login rate limit: 5 attempts/min/IP+email. | Proposed | Phase 2 |
-| D-005 | Reservation lifecycle | Bookings are **confirmed instantly** when a table is allocated. States: `CONFIRMED → CANCELLED` (by customer, restaurant or admin; `cancelled_by` recorded), `CONFIRMED → COMPLETED`, `CONFIRMED → NO_SHOW` (owner, after start time). Final states are terminal. | **Needs owner** | Phase 4 |
+| D-005 | Reservation lifecycle | Bookings are **confirmed instantly** when a table is allocated. States: `CONFIRMED → CANCELLED` (by customer, restaurant or admin; `cancelled_by` recorded), `CONFIRMED → COMPLETED`, `CONFIRMED → NO_SHOW` (owner, after start time). Final states are terminal. | **Decided by owner 2026-12-14** | Phase 4 |
 | D-006 | Cancellation | Customer may cancel up to 2 h before start (restaurant editable); restaurant may cancel any time before start with a reason. Cancelling a cancelled booking returns `200` with no change. | Proposed | Phase 4 |
 | D-007 | Roles | Global roles `CUSTOMER`, `RESTAURANT_OWNER`, `ADMIN`. Restaurant access via `restaurant_memberships(role=OWNER)`. Admins are created by seed or by another admin, never by self-registration. | Proposed | Phase 2 |
 | D-008 | Image storage | `ImageStorage` interface; local-disk implementation for development and tests. Production provider (S3-compatible) chosen in Phase 9. | Proposed; provider **Needs owner** | Phase 9 |
@@ -103,13 +103,13 @@ Status: **Proposed** = the architect's default, which the owner can override whe
 | D-013 | Search | Case-insensitive name/description search with PostgreSQL `pg_trgm`; filters: cuisine, city/province, price level, party size; sort by name or newest. | Proposed | Phase 3 |
 | D-014 | Location | Structured address + city/province + optional latitude/longitude. No map provider in MVP. | Proposed | Phase 3 |
 | D-015 | Repository layout | Monorepo: `apps/api` (Maven wrapper), `apps/web` (npm). | Proposed | Phase 1 |
-| D-016 | Framework versions | Brief names Spring Boot 3 and Next.js 15; both are out of or near the end of free support (§5). Proposal: Spring Boot 4.2 and Next.js 16.5. | **Needs owner** | Phase 1 |
+| D-016 | Framework versions | Brief names Spring Boot 3 and Next.js 15; both are out of or near the end of free support (§5). Spring Boot 4.2 and Next.js 16.5. | **Decided by owner 2026-12-14** | Phase 1 |
 
 ## 5. Version choice (checked on 2026-12-14)
 
 Sources: Maven Central, npm registry, endoflife.date, start.spring.io metadata.
 
-| Component | Brief | Finding | Proposal (D-016) |
+| Component | Brief | Finding | Chosen (D-016, owner decision 2026-12-14) |
 |---|---|---|---|
 | Spring Boot | 3.x | 3.5 open-source support ended 2026-06-30; last free release 3.5.16 (2026-06-25). Spring Initializr no longer generates 3.x projects. | **4.2.0** (free support to 2027-12-31) |
 | Next.js | 15 | 15.x support ends 2027-01-31 (last release 15.5.29). | **16.5.x** (LTS, support to 2027-10-22) |

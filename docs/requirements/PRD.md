@@ -164,9 +164,9 @@
 ## 6. Open Questions / Change Requests
 
 - [ ] PRD-Q-001: Confirm whether customers may reserve as guests or must create an account.
-- [ ] PRD-Q-002: Confirm restaurant owner onboarding and approval flow. Proposed in PRD-012 from the owner brief (D-003).
-- [ ] PRD-Q-003: Confirm table assignment versus capacity-based availability. Brief requires table management and double-booking prevention; proposal D-001.
-- [ ] PRD-Q-004: Confirm exact reservation statuses and who may transition each status. Proposal D-005.
+- [x] PRD-Q-002: Confirm restaurant owner onboarding and approval flow. **Answer (owner, 2026-12-14):** self-registration with admin approval, as in PRD-012 (D-003).
+- [x] PRD-Q-003: Confirm table assignment versus capacity-based availability. **Answer (owner, 2026-12-14):** server assigns one table; no combining in MVP (D-001).
+- [x] PRD-Q-004: Confirm exact reservation statuses and who may transition each status. **Answer (owner, 2026-12-14):** instant confirmation; lifecycle as in D-005.
 - [x] PRD-Q-005: Confirm whether menu management is part of MVP or display-only seeded content. **Answer (owner brief, 2026-12-14):** owners manage menus and menu items in MVP (PRD-011); menus remain display-only for customers.
 - [ ] PRD-Q-006: Confirm review eligibility and moderation policy.
 
