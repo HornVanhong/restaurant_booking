@@ -2,6 +2,12 @@
 
 > **Last Updated:** 2026-12-14
 
+## 2026-12-14 - Requirements approved
+- **Req IDs:** CHORE-002
+- **Work:** Project owner approved BR-001–BR-005, PRD-001–PRD-008, PRD-011–PRD-015, FR-001–FR-015, FR-018–FR-025, NFR-001–NFR-010 and every decision in `docs/PHASE-0-AUDIT.md` §4 (D-008 production provider still open). PRD-009, PRD-010, FR-016, FR-017 stay Draft (post-MVP). Answered open questions closed in BRD/PRD/FRD. Added the `Approved-Unspecified` matrix status (REQUIREMENT_RULES §4) and taught `trace_check.py` to skip it and to flag such a row once it has SPEC and TC.
+- **Verification:** `python3 -m unittest discover -s .claude/hooks -p "test_*.py"` → `Ran 22 tests` `OK` (same in `.codex/hooks`). `python3 .claude/hooks/trace_check.py` → `[guard:trace_check] OK`.
+- **Verified by:** Claude (Opus 5.5)
+
 ## 2026-12-14 - Phase 1 project foundation
 - **Req IDs:** CHORE-004
 - **Work:** `apps/api` Spring Boot 4.2.0 (Java 21, Maven wrapper) with Actuator liveness/readiness, Flyway `V1__enable_extensions.sql` (`btree_gist`, `pg_trgm`), UTC JDBC sessions, env-based config with no committed secrets. `apps/web` Next.js 16.5.1 (React 19.3, TS 5.9, Tailwind 4.3) with `/healthz`, `/healthz/ready`, and a same-origin `/api/v1/**` rewrite to the API. Vitest, Playwright, JUnit 5 + Testcontainers 2.0.5 harnesses. Non-root multi-stage Dockerfiles; root `compose.yaml` and `.env.example`. README rewritten; `SETUP.md` removed.

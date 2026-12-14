@@ -140,6 +140,18 @@ class TraceCheck(unittest.TestCase):
         docs = self.make_docs(["| FR-001 | PRD-001 | BR-001 | - | - | Draft |"])
         self.assertEqual(trace_check.check(docs), [])
 
+    def test_approved_unspecified_needs_no_spec(self):
+        docs = self.make_docs(["| FR-001 | PRD-001 | BR-001 | - | - | Approved-Unspecified |"])
+        self.assertEqual(trace_check.check(docs), [])
+
+    def test_approved_unspecified_with_spec_and_tc_must_be_approved(self):
+        docs = self.make_docs(["| FR-001 | PRD-001 | BR-001 | SPEC-001 | TC-001 | Approved-Unspecified |"])
+        self.assertTrue(any("set status to Approved" in p for p in trace_check.check(docs)))
+
+    def test_approved_unspecified_with_spec_only_is_allowed(self):
+        docs = self.make_docs(["| FR-001 | PRD-001 | BR-001 | SPEC-001 | - | Approved-Unspecified |"])
+        self.assertEqual(trace_check.check(docs), [])
+
     def test_missing_tc(self):
         docs = self.make_docs(["| FR-001 | PRD-001 | BR-001 | SPEC-001 | - | Approved |"])
         self.assertTrue(any("no TC" in p for p in trace_check.check(docs)))

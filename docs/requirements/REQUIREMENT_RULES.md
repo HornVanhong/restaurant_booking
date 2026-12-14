@@ -22,7 +22,7 @@
 
 - Every `PRD` links to at least one `BR`.
 - Every `FR`/`NFR` links to at least one `PRD`.
-- Every `FR`/`NFR` with status `Approved` or later has at least one `SPEC` and one `TC` in `docs/traceability.md`.
+- Every `FR`/`NFR` with matrix status `Approved` or later has at least one `SPEC` and one `TC` in `docs/traceability.md` (`Approved-Unspecified` is the exception; see §4).
 - Code commits cite the ID they implement (`FR-001: add login rate limit`). Work outside the chain cites a `BUG-` or `CHORE-` ID.
 
 ## 3. Writing a good requirement
@@ -38,6 +38,7 @@
 `Draft` → `Review` → `Approved` → `Implemented` → `Verified` (or `Withdrawn`)
 
 - Only a human (product owner) moves a requirement to `Approved`.
+- `Approved-Unspecified` (traceability matrix only): the owner approved the FR/NFR, but no SPEC and TC exist yet. `trace_check.py` treats it like `Draft`, so no SPEC/TC is required. It is **not** ready for coding (see §6). When its SPEC and TC rows are written, set the matrix status to `Approved`; `trace_check.py` flags an `Approved-Unspecified` row that already lists both. The FRD itself shows `Approved`. (Added 2026-12-14, approved by project owner.)
 - `Implemented` = code merged and cites the ID. `Verified` = TCs pass and listed in a verify report.
 
 ## 5. Change control

@@ -1,8 +1,8 @@
 # Business Requirements Document (BRD)
 
 > **Project:** Restaurant Booking Platform
-> **Owner:** To be assigned
-> **Status:** Draft
+> **Owner:** Project owner
+> **Status:** Approved (2026-12-14)
 > **Last Updated:** 2026-12-14
 
 ## 1. Background & Problem
@@ -27,7 +27,7 @@ Targets are proposed release gates, not measured performance claims.
 
 | Role | Name | Interest / Responsibility |
 |---|---|---|
-| Project owner | To be assigned | Approves scope, priorities, and requirements |
+| Project owner | Project owner | Approves scope, priorities, and requirements |
 | Customers | TBD | Discover restaurants and reserve tables |
 | Restaurant owners / staff | TBD | Maintain restaurant information and manage reservations |
 | Platform administrator | TBD | Manage platform users, restaurants, and operational issues |
@@ -80,15 +80,16 @@ Targets are proposed release gates, not measured performance claims.
 - [x] BR-Q-003: Can restaurant owners self-register, or must an administrator invite/approve them? **Brief (2026-12-14):** owners "register and manage their restaurants" and admins run a "restaurant approval workflow". **Answer (owner, 2026-12-14):** owners self-register; each restaurant is published only after admin approval (D-003).
 - [x] BR-Q-004: Can one owner account manage multiple restaurant locations? **Answer (owner, 2026-12-14):** yes (D-003).
 - [x] BR-Q-005: Are reservations assigned to specific tables, or to a capacity/area and assigned by staff? **Answer (owner, 2026-12-14):** the server assigns one specific table per reservation (D-001).
-- [ ] BR-Q-006: What reservation duration, grace period, cancellation cutoff, and no-show rules apply?
-- [ ] BR-Q-007: Is customer email verification required? Is phone verification required?
-- [ ] BR-Q-008: Which notification channels are required for MVP (email only, or SMS/Telegram too)?
-- [ ] BR-Q-009: What are the expected initial restaurant count and peak booking traffic?
-- [ ] BR-Q-010: What privacy, consumer-protection, and data-retention requirements apply in the launch jurisdiction?
+- [x] BR-Q-006: What reservation duration, grace period, cancellation cutoff, and no-show rules apply? **Answer (owner, 2026-12-14):** restaurant-configurable defaults (D-002, D-006); no-show marked by the owner after start time (D-005).
+- [x] BR-Q-007: Is customer email verification required? Is phone verification required? **Answer (owner, 2026-12-14):** neither in MVP; no email provider (D-009).
+- [x] BR-Q-008: Which notification channels are required for MVP (email only, or SMS/Telegram too)? **Answer (owner, 2026-12-14):** none in MVP (D-009); notifications are post-MVP (PRD-009).
+- [ ] BR-Q-009 (open; needed before Phase 8, audit G-5): What are the expected initial restaurant count and peak booking traffic?
+- [ ] BR-Q-010 (open; needed before Phase 9, audit G-4): What privacy, consumer-protection, and data-retention requirements apply in the launch jurisdiction?
 
 ## 8. Change Log
 
 | Date | ID | Change | Approved by |
 |---|---|---|---|
-| 2026-12-14 | BR-BASE | Initial draft based on agreed project direction | Pending |
-| 2026-12-14 | BR-BASE | Recorded owner brief: Cambodia market, USD, English/Khmer; Draft, not yet approved | Pending |
+| 2026-12-14 | BR-BASE | Initial draft based on agreed project direction | Project owner |
+| 2026-12-14 | BR-BASE | Recorded owner brief: Cambodia market, USD, English/Khmer | Project owner |
+| 2026-12-14 | BR-001..BR-005 | Approved | Project owner |

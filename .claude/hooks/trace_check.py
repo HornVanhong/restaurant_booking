@@ -4,7 +4,8 @@ python <hooks>/trace_check.py        (also run by .githooks/pre-push and the ver
 
 Fails when:
   * an FR/NFR heading in FRD.md has no row in the matrix
-  * a row that is not Draft/Withdrawn has no SPEC or no TC
+  * a row that is not Draft/Withdrawn/Approved-Unspecified has no SPEC or no TC
+  * an Approved-Unspecified row already has both SPEC and TC (it should be Approved)
   * a referenced ID does not exist in its source document
 """
 import sys
@@ -12,7 +13,8 @@ import sys
 from _guard import ROOT, ID_RE, finish, load_config
 
 DOCS = ROOT / "docs"
-SKIP_STATUS = {"draft", "withdrawn"}
+UNSPECIFIED = "approved-unspecified"  # owner-approved, not yet designed: no SPEC/TC required, must not be coded
+SKIP_STATUS = {"draft", "withdrawn", UNSPECIFIED}
 COLUMNS = ["requirement", "prd", "br", "spec", "tc", "status"]
 
 
@@ -63,6 +65,8 @@ def check(docs=DOCS):
             for col in ("spec", "tc"):
                 if not split_ids(r[col]):
                     problems.append(f"{rid}: status {r['status']} but no {col.upper()}")
+        if r["status"].lower() == UNSPECIFIED and split_ids(r["spec"]) and split_ids(r["tc"]):
+            problems.append(f"{rid}: status {r['status']} but SPEC and TC exist; set status to Approved")
         for col, known in sources.items():
             for ref in split_ids(r[col]):
                 if ref not in known:

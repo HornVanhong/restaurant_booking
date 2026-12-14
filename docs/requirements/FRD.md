@@ -1,11 +1,11 @@
 # Functional Requirements Document (FRD)
 
 > **Project:** Restaurant Booking Platform
-> **Owner:** To be assigned
-> **Status:** Draft
+> **Owner:** Project owner
+> **Status:** Approved (2026-12-14); post-MVP FR-016 and FR-017 remain Draft
 > **Last Updated:** 2026-12-14
 
-All requirements below are Draft. They must be reviewed and approved before technical specifications or implementation are treated as binding.
+MVP requirements below were approved by the project owner on 2026-12-14. FR-016 and FR-017 are post-MVP and remain Draft. An approved requirement is ready for coding only after its SPEC and TC exist (`REQUIREMENT_RULES.md` §6).
 
 ## 1. Functional Requirements
 
@@ -17,7 +17,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Invalid fields, duplicate account, invalid credentials, disabled account, rate limit.
 - **Acceptance criteria:** Given valid registration data, when a customer submits it, then an account is created once. Given invalid credentials, when login is attempted, then access is denied without revealing sensitive account details.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-002: Customer profile management
 - **Links:** PRD-001
@@ -27,7 +27,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Unauthenticated request, invalid fields, forbidden field update.
 - **Acceptance criteria:** Given customer A is authenticated, when A requests customer B's profile update, then the system denies the request.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-003: Public restaurant discovery
 - **Links:** PRD-002
@@ -37,7 +37,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Invalid pagination or filter values.
 - **Acceptance criteria:** Given a suspended restaurant, when a customer browses public listings, then that restaurant is not returned.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-004: Restaurant search and filters
 - **Links:** PRD-002
@@ -47,7 +47,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Unsupported filter or malformed query.
 - **Acceptance criteria:** Given restaurants with known attributes, when a customer applies a supported filter, then only matching public restaurants are returned.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-005: Restaurant public details
 - **Links:** PRD-003
@@ -57,7 +57,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Unknown or non-public restaurant.
 - **Acceptance criteria:** Given a non-public restaurant, when a public customer requests its details, then the system returns a not-found or non-disclosing response.
 - **Priority:** Should
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-006: Restaurant owner access isolation
 - **Links:** PRD-006, PRD-007
@@ -67,7 +67,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Unauthenticated, forbidden, or unknown resource.
 - **Acceptance criteria:** Given owner A is not assigned to restaurant B, when A requests B's private data or modifies it, then the system denies the request and makes no change.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-007: Restaurant profile management
 - **Links:** PRD-006
@@ -77,7 +77,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Validation failure, forbidden access, conflicting slug.
 - **Acceptance criteria:** Given an authorized owner, when valid profile changes are saved, then the public profile reflects the approved fields.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-008: Opening hours and reservation rules
 - **Links:** PRD-006
@@ -87,7 +87,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Invalid time ranges, unsupported time zone, conflicting configuration.
 - **Acceptance criteria:** Given a restaurant's configured local hours, when availability is requested for a date, then the system evaluates those hours in the restaurant's time zone.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-009: Table inventory management
 - **Links:** PRD-006
@@ -97,7 +97,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Invalid capacity, duplicate table label within restaurant, forbidden access.
 - **Acceptance criteria:** Given a table with historical reservations, when staff deactivate it, then historical reservation records remain intact.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-010: Availability lookup
 - **Links:** PRD-004
@@ -107,7 +107,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Invalid date, party size outside configured limits, restaurant not bookable.
 - **Acceptance criteria:** Given a slot whose eligible capacity is fully reserved, when availability is queried, then that slot is not returned as available.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-011: Reservation creation
 - **Links:** PRD-005
@@ -117,7 +117,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Slot no longer available, invalid party size, restaurant closed, policy violation, duplicate/replayed request.
 - **Acceptance criteria:** Given two simultaneous requests for the last available capacity, when both attempt confirmation, then at most one succeeds.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-012: Customer reservation history and detail
 - **Links:** PRD-005
@@ -127,7 +127,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Unauthenticated, forbidden, invalid pagination.
 - **Acceptance criteria:** Given customer A and customer B have separate reservations, when A requests B's reservation, then access is denied.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-013: Reservation cancellation
 - **Links:** PRD-005
@@ -137,7 +137,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Forbidden, unknown reservation, cancellation window passed, invalid state transition.
 - **Acceptance criteria:** Given a reservation outside the permitted cancellation window, when the customer requests cancellation, then the system follows the configured policy and returns a clear result.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-014: Restaurant reservation operations
 - **Links:** PRD-007
@@ -147,7 +147,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Forbidden, invalid transition, invalid date range.
 - **Acceptance criteria:** Given staff assigned to restaurant A, when they list reservations, then reservations for restaurant B are not included.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-015: Platform administration
 - **Links:** PRD-008
@@ -157,7 +157,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Forbidden, invalid action, invalid state transition.
 - **Acceptance criteria:** Given a non-admin owner, when the owner calls an admin-only endpoint, then the system denies the request.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-016: Reservation event notifications
 - **Links:** PRD-009
@@ -187,7 +187,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Validation failure, forbidden access, unknown section/item.
 - **Acceptance criteria:** Given an owner hides a menu item, when a customer views the restaurant menu, then the hidden item is not returned.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-019: Restaurant owner registration
 - **Links:** PRD-012, PRD-001
@@ -197,7 +197,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** As FR-001; attempt to self-assign a privileged role.
 - **Acceptance criteria:** Given a registration request that asks for the administrator role, when it is submitted, then no administrator account is created.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-020: Restaurant listing submission and approval
 - **Links:** PRD-012, PRD-008
@@ -207,7 +207,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Invalid status transition, forbidden actor, incomplete profile at submission.
 - **Acceptance criteria:** Given a restaurant in `PENDING_REVIEW`, when a customer browses public listings, then it is not returned. Given an administrator approves it, when a customer browses, then it is returned.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-021: Restaurant image management
 - **Links:** PRD-006, PRD-003
@@ -217,7 +217,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Unsupported type, file too large, limit reached, forbidden access.
 - **Acceptance criteria:** Given a file whose content is not a supported image type, when an owner uploads it, then the system rejects it and stores nothing.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-022: Cuisine categories
 - **Links:** PRD-002, PRD-006
@@ -227,7 +227,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Unknown category, duplicate name, forbidden access.
 - **Acceptance criteria:** Given restaurants tagged "Khmer" and "Italian", when a customer filters by "Khmer", then only public restaurants tagged "Khmer" are returned.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-023: Owner booking analytics
 - **Links:** PRD-013
@@ -237,7 +237,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Invalid range, forbidden access.
 - **Acceptance criteria:** Given 3 confirmed and 1 cancelled reservation in the range, when the owner requests analytics, then the response reports 3 confirmed and 1 cancelled.
 - **Priority:** Should
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-024: Platform statistics
 - **Links:** PRD-014
@@ -247,7 +247,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Forbidden, invalid range.
 - **Acceptance criteria:** Given an owner account, when it requests platform statistics, then the system denies the request.
 - **Priority:** Should
-- **Status:** Draft
+- **Status:** Approved
 
 ### FR-025: Session refresh and logout
 - **Links:** PRD-001
@@ -257,7 +257,7 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Errors:** Missing, expired, revoked, or reused refresh credential.
 - **Acceptance criteria:** Given a refresh credential that was already used once, when it is presented again, then the request is rejected and the session's newer credential is also revoked.
 - **Priority:** Must
-- **Status:** Draft
+- **Status:** Approved
 
 ## 2. Non-Functional Requirements
 
@@ -266,70 +266,70 @@ All requirements below are Draft. They must be reviewed and approved before tech
 - **Category:** Security
 - **Requirement:** All private restaurant and reservation operations shall enforce authorization on the server using the authenticated principal and explicit assignments.
 - **How verified:** Automated positive and negative authorization tests across customer, owner, staff, and admin roles.
-- **Status:** Draft
+- **Status:** Approved
 
 ### NFR-002: Reservation consistency
 - **Links:** PRD-004, PRD-005
 - **Category:** Reliability / Data integrity
 - **Requirement:** Concurrent booking attempts shall not create overlapping allocations beyond the configured table/capacity rules.
 - **How verified:** Integration tests with concurrent transactions against the production database engine (PostgreSQL).
-- **Status:** Draft
+- **Status:** Approved
 
 ### NFR-003: Time-zone correctness
 - **Links:** PRD-004, PRD-005, PRD-006
 - **Category:** Correctness
 - **Requirement:** Reservation instants shall be persisted consistently and interpreted using each restaurant's configured IANA time zone.
 - **How verified:** Tests for local date boundaries, UTC conversion, overnight hours, and daylight-saving transitions where applicable.
-- **Status:** Draft
+- **Status:** Approved
 
 ### NFR-004: Password and session security
 - **Links:** PRD-001
 - **Category:** Security
 - **Requirement:** Passwords shall be stored using a modern adaptive password hash; authenticated sessions shall use a documented secure token/session design with appropriate expiry, revocation, and CSRF protections where applicable.
 - **How verified:** Security configuration review and authentication/session integration tests.
-- **Status:** Draft
+- **Status:** Approved
 
 ### NFR-005: API input validation and error handling
 - **Links:** PRD-001, PRD-002, PRD-005, PRD-006, PRD-007, PRD-008
 - **Category:** Security / Reliability
 - **Requirement:** API inputs shall be validated at trust boundaries and errors shall not expose stack traces, secrets, or private records.
 - **How verified:** Validation tests and error-response inspection.
-- **Status:** Draft
+- **Status:** Approved
 
 ### NFR-006: Accessibility
 - **Links:** PRD-002, PRD-003, PRD-004, PRD-005
 - **Category:** Accessibility
 - **Requirement:** Customer-facing reservation journeys shall support keyboard operation, visible focus, semantic labels, and accessible form errors. Target conformance level is to be confirmed.
 - **How verified:** Automated accessibility checks plus manual keyboard and screen-reader review.
-- **Status:** Draft
+- **Status:** Approved
 
 ### NFR-007: Performance targets
 - **Links:** PRD-002, PRD-004, PRD-005
 - **Category:** Performance
 - **Requirement:** The project owner shall approve measurable p95 latency and expected concurrent-user targets before release; no numeric target is approved yet.
 - **How verified:** Repeatable load tests against a documented environment and dataset.
-- **Status:** Draft
+- **Status:** Approved
 
 ### NFR-008: Auditability
 - **Links:** PRD-006, PRD-007, PRD-008
 - **Category:** Auditability
 - **Requirement:** Sensitive administrative and restaurant-operator changes shall record actor, action, target, and timestamp without logging credentials or unnecessary personal data.
 - **How verified:** Integration tests and audit-log review.
-- **Status:** Draft
+- **Status:** Approved
 
 ### NFR-009: Localization (English and Khmer)
 - **Links:** PRD-015
 - **Category:** Usability / Localization
 - **Requirement:** All interface text shall come from per-locale message catalogs for `en` and `km`; dates and times shall be formatted for the selected locale in the restaurant's time zone; Khmer text shall render with a font that supports Khmer script. Whether the `km` catalog must be complete at MVP launch is pending (D-012).
 - **How verified:** Automated check that every `en` message key exists in `km`; rendering checks in both locales.
-- **Status:** Draft
+- **Status:** Approved
 
 ### NFR-010: Monetary values
 - **Links:** PRD-011
 - **Category:** Correctness
 - **Requirement:** Monetary amounts shall be stored as exact decimals (never binary floating point) together with an ISO 4217 currency code; the initial platform currency is USD.
 - **How verified:** Unit and persistence tests on amount round-tripping and validation.
-- **Status:** Draft
+- **Status:** Approved
 
 ## 3. Data Requirements
 
@@ -344,19 +344,20 @@ Proposed entities are documented in `docs/database/ERD.md`. Personal data includ
 
 ## 5. Open Questions / Change Requests
 
-- [ ] FR-Q-001: Confirm authentication identifier and whether guest booking is supported. **Brief (2026-12-14):** JWT access and refresh tokens with rotation. Proposed: email + password identifier, no guest booking (D-004).
+- [x] FR-Q-001: Confirm authentication identifier and whether guest booking is supported. **Answer (owner, 2026-12-14):** email + password; JWT access and rotating refresh tokens; no guest booking (D-004).
 - [x] FR-Q-002: Confirm table allocation algorithm (specific table assignment, table combinations, or capacity pools). **Answer (owner, 2026-12-14):** smallest fitting single table, assigned by the server (D-001).
-- [ ] FR-Q-003: Confirm reservation duration, slot interval, buffer, booking horizon, and max party size.
+- [x] FR-Q-003: Confirm reservation duration, slot interval, buffer, booking horizon, and max party size. **Answer (owner, 2026-12-14):** restaurant-configurable defaults: 15-min slots, 90-min duration, 0 buffer, 60-day horizon, 60-min lead time, party 1–20 (D-002).
 - [x] FR-Q-004: Confirm reservation state machine and allowed actor transitions. **Answer (owner, 2026-12-14):** instant `CONFIRMED`; transitions per D-005.
-- [ ] FR-Q-005: Confirm cancellation and no-show policy.
-- [ ] FR-Q-006: Confirm exact restaurant owner/staff/admin permission matrix.
-- [ ] FR-Q-007: Confirm notification provider and MVP inclusion.
-- [ ] FR-Q-008: Confirm numeric performance and availability objectives.
-- [ ] FR-Q-009: Confirm data retention, account deletion, and privacy obligations.
+- [x] FR-Q-005: Confirm cancellation and no-show policy. **Answer (owner, 2026-12-14):** customer cutoff 2 h before start, restaurant-configurable; restaurant may cancel before start with a reason; owner marks no-show after start (D-005, D-006).
+- [x] FR-Q-006: Confirm exact restaurant owner/staff/admin permission matrix. **Answer (owner, 2026-12-14):** global roles CUSTOMER, RESTAURANT_OWNER, ADMIN; owner access via restaurant membership; no staff role in MVP (D-007).
+- [x] FR-Q-007: Confirm notification provider and MVP inclusion. **Answer (owner, 2026-12-14):** no provider in MVP; admin handles password resets (D-009).
+- [ ] FR-Q-008 (open; needed before Phase 8, audit G-5): Confirm numeric performance and availability objectives.
+- [ ] FR-Q-009 (open; needed before Phase 9, audit G-4): Confirm data retention, account deletion, and privacy obligations.
 
 ## 6. Change Log
 
 | Date | ID | Change | Approved by |
 |---|---|---|---|
-| 2026-12-14 | FR-BASE | Initial functional and non-functional requirements draft | Pending |
-| 2026-12-14 | FR-018..FR-025, NFR-009, NFR-010 | Added Draft requirements from owner implementation brief | Pending |
+| 2026-12-14 | FR-BASE | Initial functional and non-functional requirements draft | Project owner |
+| 2026-12-14 | FR-018..FR-025, NFR-009, NFR-010 | Added requirements from owner implementation brief | Project owner |
+| 2026-12-14 | FR-001..FR-015, FR-018..FR-025, NFR-001..NFR-010 | Approved; FR-016, FR-017 stay Draft (post-MVP) | Project owner |
