@@ -2,6 +2,12 @@
 
 > **Last Updated:** 2026-12-14
 
+## 2026-12-14 - Phase 7 specification
+- **Req IDs:** CHORE-003 — FR-015, FR-024, FR-026..FR-029; administrator interface of FR-020 and FR-022 (PRD-008, PRD-014)
+- **Work:** `docs/specs/SPEC-006-admin-dashboard.md` (Approved); TC-150–TC-180 in TEST-PLAN (Not run); FR-026..FR-029 added as Draft and approved by the owner the same day, with SPEC-006 and its §9.1 choices; traceability linked. FR-023 set to Verified in the FRD at the owner's request.
+- **Verification:** `python3 .claude/hooks/trace_check.py` → OK.
+- **Verified by:** Claude (Sonnet 5.5)
+
 ## 2026-12-14 - Phase 6 owner dashboard and booking analytics
 - **Req IDs:** CHORE-015 — FR-023; owner interface of FR-006, FR-007, FR-008, FR-009, FR-014, FR-018, FR-020, FR-021; NFR-001, NFR-005, NFR-009, NFR-010 (SPEC-005)
 - **Work:** `GET /api/v1/owner/restaurants/{id}/analytics`; owner screens in `en` and `km` for the restaurant list and creation, overview and submission, profile, opening hours, photos, menu, tables, booking rules, reservations and figures. The owner placeholder is gone.

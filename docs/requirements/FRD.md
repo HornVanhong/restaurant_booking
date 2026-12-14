@@ -2,7 +2,7 @@
 
 > **Project:** Restaurant Booking Platform
 > **Owner:** Project owner
-> **Status:** Approved (2026-12-14); FR-001..FR-014, FR-018..FR-022, FR-025, NFR-001..NFR-005, NFR-008, NFR-010 Verified; post-MVP FR-016 and FR-017 remain Draft
+> **Status:** Approved (2026-12-14); FR-001..FR-014, FR-018..FR-023, FR-025, NFR-001..NFR-005, NFR-008..NFR-010 Verified; FR-015, FR-024, FR-026..FR-029 Approved; post-MVP FR-016 and FR-017 remain Draft
 > **Last Updated:** 2026-12-14
 
 MVP requirements below were approved by the project owner on 2026-12-14. FR-016 and FR-017 are post-MVP and remain Draft. An approved requirement is ready for coding only after its SPEC and TC exist (`REQUIREMENT_RULES.md` §6).
@@ -237,7 +237,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Invalid range, forbidden access.
 - **Acceptance criteria:** Given 3 confirmed and 1 cancelled reservation in the range, when the owner requests analytics, then the response reports 3 confirmed and 1 cancelled.
 - **Priority:** Should
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-005)
 
 ### FR-024: Platform statistics
 - **Links:** PRD-014
@@ -258,6 +258,46 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Acceptance criteria:** Given a refresh credential that was already used once, when it is presented again more than 10 seconds later or after its replacement was used, then the request is rejected and the session's newer credential is also revoked. Given a rotated credential whose replacement is unused, when it is presented again within 10 seconds, then a new credential is issued and the unused replacement no longer works.
 - **Priority:** Must
 - **Status:** Verified (2026-12-14, SPEC-001)
+
+### FR-026: Administrator reservation monitoring
+- **Links:** PRD-008
+- **Description:** The system shall let a platform administrator list reservations of all restaurants.
+- **Inputs / Outputs:** Date range, status, restaurant, booking reference, page; reservation summaries with restaurant, time, party size, status and guest name.
+- **Business rules / validation:** Admin-only and read-only. Dates are each restaurant's local dates; the range covers at most 31 days. A search by reference ignores the date range. Guest phone numbers and notes are not returned.
+- **Errors:** Forbidden, invalid range, invalid filter.
+- **Acceptance criteria:** Given reservations at two restaurants on a date, when an administrator lists that date, then both are returned. Given an owner account, when it requests the list, then the system denies the request.
+- **Priority:** Should
+- **Status:** Approved
+
+### FR-027: Administrator reservation cancellation
+- **Links:** PRD-008
+- **Description:** The system shall let a platform administrator cancel a confirmed reservation before it starts (D-005).
+- **Inputs / Outputs:** Reservation, reason; cancelled reservation and audit event.
+- **Business rules / validation:** A reason of 1 to 500 characters is required and shown to the customer and the restaurant. The reservation records that the platform cancelled it. The table becomes free.
+- **Errors:** Forbidden, unknown reservation, already started or final, missing reason.
+- **Acceptance criteria:** Given a confirmed reservation that has not started, when an administrator cancels it with a reason, then it is `CANCELLED` by the platform and the customer sees the reason.
+- **Priority:** Should
+- **Status:** Approved
+
+### FR-028: Audit log review
+- **Links:** PRD-008
+- **Description:** The system shall let a platform administrator review audit events.
+- **Inputs / Outputs:** Action, restaurant, actor, date range, page; events with time, actor, action, target and details, newest first.
+- **Business rules / validation:** Admin-only. Events cannot be changed or deleted. Details contain no credentials, tokens or contact data.
+- **Errors:** Forbidden, invalid filter.
+- **Acceptance criteria:** Given an administrator suspended a restaurant, when the audit log is filtered by that restaurant, then an event names the administrator, the action and the time.
+- **Priority:** Should
+- **Status:** Approved
+
+### FR-029: Password reset by administrator-issued link
+- **Links:** PRD-008, PRD-001
+- **Description:** The system shall let a platform administrator issue a one-time link with which a user sets a new password (D-009).
+- **Inputs / Outputs:** User; link with expiry. Link token, new password; confirmation.
+- **Business rules / validation:** The link works once, expires after 24 hours and is replaced by a newer one. The administrator never sees or sets the password. Setting the password ends the user's sessions. Only a hash of the token is stored.
+- **Errors:** Forbidden, invalid or expired link, weak password, rate limit.
+- **Acceptance criteria:** Given a link issued for a user, when the user sets a new password with it, then the new password signs in, the old one does not, and the link no longer works.
+- **Priority:** Must
+- **Status:** Approved
 
 ## 2. Non-Functional Requirements
 
@@ -368,3 +408,6 @@ Proposed entities are documented in `docs/database/ERD.md`. Personal data includ
 | 2026-12-14 | NFR-009 | Verified for the customer interface (`docs/verify/VERIFY-2026-12-14-spec-004-customer-frontend.md`). The native-speaker Khmer review (CHORE-013) stays a pre-launch gate; `en`/`km` checks continue for the Phase 6 and 7 screens | Project owner |
 | 2026-12-14 | FR-023 | Maximum date range set to 366 days (SPEC-005 §9.1 #2) | Project owner |
 | 2026-12-14 | FR-025 | 10-second grace period for a rotated credential whose replacement is unused (BUG-003; amends D-004) | Project owner |
+| 2026-12-14 | FR-023 | Verified (`docs/verify/VERIFY-2026-12-14-spec-005-owner-dashboard.md`) | Project owner |
+| 2026-12-14 | FR-026..FR-029 | Added as Draft for Phase 7 (SPEC-006): reservation monitoring, administrator cancellation, audit log review, password reset link | Not yet approved |
+| 2026-12-14 | FR-026..FR-029 | Approved for Phase 7, with SPEC-006 and its §9.1 choices | Project owner |
