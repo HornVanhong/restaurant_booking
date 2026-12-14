@@ -10,6 +10,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 public record AuthProperties(
 		Jwt jwt,
 		@DefaultValue("14d") Duration refreshTokenTtl,
+		@DefaultValue("10s") Duration refreshReuseGrace,
 		@DefaultValue("true") boolean cookieSecure,
 		@DefaultValue RateLimit rateLimit,
 		@DefaultValue BootstrapAdmin bootstrapAdmin) {

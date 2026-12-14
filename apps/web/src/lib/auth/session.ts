@@ -2,8 +2,9 @@ import type { AuthResponse } from "./types";
 
 /**
  * Browser session state (SPEC-001 §2.5, §2.11). The access token lives only in memory. The refresh token is an
- * HttpOnly cookie that JavaScript cannot read; refreshing rotates it, and presenting an old one revokes the session.
- * So refreshes must never overlap: one in-flight promise per tab, and a Web Lock across tabs.
+ * HttpOnly cookie that JavaScript cannot read; refreshing rotates it, and presenting an old one revokes the session
+ * (except in the first seconds, SPEC-001 §2.5). Refreshes must still never overlap: one in-flight promise per tab, and
+ * a Web Lock across tabs.
  */
 const REFRESH_URL = "/api/v1/auth/refresh";
 const LOCK_NAME = "rb-auth-refresh";

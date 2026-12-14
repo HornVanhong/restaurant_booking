@@ -17,7 +17,11 @@ import com.restaurantbooking.api.identity.domain.User;
 import com.restaurantbooking.api.identity.infrastructure.RefreshTokenRepository;
 import com.restaurantbooking.api.identity.infrastructure.UserRepository;
 
-/** Refresh-token sessions with single-use rotation and family revocation on reuse (FR-025, SPEC-001 §2.5). */
+/**
+ * Refresh-token sessions with single-use rotation and family revocation on reuse (FR-025, SPEC-001 §2.5). One exception
+ * (BUG-003): a just-rotated token is accepted again for a short grace period while its replacement is unused, because a
+ * page reload can lose the response that carried the replacement.
+ */
 @Service
 public class RefreshTokenService {
 
@@ -52,16 +56,44 @@ public class RefreshTokenService {
 		}
 		Instant now = clock.instant();
 		String hash = TokenHasher.sha256Hex(rawToken);
-		int updated = tokens.markUsed(hash, now);
-		RefreshToken token = tokens.findByTokenHash(hash).orElseThrow(RefreshTokenService::invalid);
-		if (updated == 0) {
-			if (token.getUsedAt() != null) {
-				tokens.revokeFamily(token.getFamilyId(), now);
-				log.warn("Refresh token reuse detected; session revoked userId={} familyId={}", token.getUserId(), token.getFamilyId());
-				throw new ApiException(ErrorCode.REFRESH_TOKEN_REUSED, "This session was revoked. Please sign in again.");
-			}
+		if (tokens.markUsed(hash, now) == 0) {
+			return replay(hash, now);
+		}
+		return successor(tokens.findByTokenHash(hash).orElseThrow(RefreshTokenService::invalid), now);
+	}
+
+	/** A token that could not be rotated: unknown, revoked, expired, or presented a second time. */
+	private Rotation replay(String hash, Instant now) {
+		// The row lock serialises replays of one token, so a session never ends up with two usable tokens.
+		RefreshToken token = tokens.lockByTokenHash(hash).orElseThrow(RefreshTokenService::invalid);
+		if (token.getUsedAt() == null) {
 			throw invalid();
 		}
+		if (withinGrace(token, now) && replacementUnused(token)) {
+			// Retire the replacement the client did not get. Presenting it later is reuse and ends the session.
+			tokens.retireUnused(token.getFamilyId(), now);
+			// Checked again: the update above waits for a rotation of the replacement that was still in progress.
+			if (replacementUnused(token)) {
+				log.info("Rotated refresh token accepted within grace userId={} familyId={}", token.getUserId(),
+						token.getFamilyId());
+				return successor(token, now);
+			}
+		}
+		tokens.revokeFamily(token.getFamilyId(), now);
+		log.warn("Refresh token reuse detected; session revoked userId={} familyId={}", token.getUserId(), token.getFamilyId());
+		throw new ApiException(ErrorCode.REFRESH_TOKEN_REUSED, "This session was revoked. Please sign in again.");
+	}
+
+	private boolean withinGrace(RefreshToken token, Instant now) {
+		return token.getRevokedAt() == null && token.getExpiresAt().isAfter(now)
+				&& now.isBefore(token.getUsedAt().plus(properties.refreshReuseGrace()));
+	}
+
+	private boolean replacementUnused(RefreshToken token) {
+		return !tokens.anyUsedSince(token.getFamilyId(), token.getId(), token.getUsedAt());
+	}
+
+	private Rotation successor(RefreshToken token, Instant now) {
 		Optional<User> user = users.findById(token.getUserId()).filter(User::isActive);
 		if (user.isEmpty()) {
 			tokens.revokeFamily(token.getFamilyId(), now);

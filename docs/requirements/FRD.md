@@ -253,9 +253,9 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Links:** PRD-001
 - **Description:** The system shall let an authenticated user renew a session with a refresh credential and end the session on logout.
 - **Inputs / Outputs:** Refresh credential; new access credential and rotated refresh credential; logout confirmation.
-- **Business rules / validation:** Each refresh credential is single-use; reuse of a rotated credential revokes the whole session; logout revokes the refresh credential server-side; suspended accounts cannot refresh.
+- **Business rules / validation:** Each refresh credential is single-use; reuse of a rotated credential revokes the whole session, except that within 10 seconds of its rotation, while its replacement is unused, it may be exchanged again for a new replacement; logout revokes the refresh credential server-side; suspended accounts cannot refresh.
 - **Errors:** Missing, expired, revoked, or reused refresh credential.
-- **Acceptance criteria:** Given a refresh credential that was already used once, when it is presented again, then the request is rejected and the session's newer credential is also revoked.
+- **Acceptance criteria:** Given a refresh credential that was already used once, when it is presented again more than 10 seconds later or after its replacement was used, then the request is rejected and the session's newer credential is also revoked. Given a rotated credential whose replacement is unused, when it is presented again within 10 seconds, then a new credential is issued and the unused replacement no longer works.
 - **Priority:** Must
 - **Status:** Verified (2026-12-14, SPEC-001)
 
@@ -367,3 +367,4 @@ Proposed entities are documented in `docs/database/ERD.md`. Personal data includ
 | 2026-12-14 | NFR-006 | Target conformance level recorded: WCAG 2.2 Level AA (SPEC-004 §9.1 #10). NFR-006 stays Approved until the manual screen-reader review TC-120 is recorded | Project owner |
 | 2026-12-14 | NFR-009 | Verified for the customer interface (`docs/verify/VERIFY-2026-12-14-spec-004-customer-frontend.md`). The native-speaker Khmer review (CHORE-013) stays a pre-launch gate; `en`/`km` checks continue for the Phase 6 and 7 screens | Project owner |
 | 2026-12-14 | FR-023 | Maximum date range set to 366 days (SPEC-005 §9.1 #2) | Project owner |
+| 2026-12-14 | FR-025 | 10-second grace period for a rotated credential whose replacement is unused (BUG-003; amends D-004) | Project owner |

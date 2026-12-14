@@ -37,7 +37,7 @@ class ConcurrentRefreshIT {
 	private JdbcTemplate jdbc;
 
 	@Test // TC-016
-	void sameTokenRefreshedConcurrentlySucceedsExactlyOnce() throws Exception {
+	void sameTokenRefreshedConcurrentlyLeavesOneUsableToken() throws Exception {
 		TestApi.Session session = new TestApi(client, jdbc).register("CUSTOMER");
 		HttpClient http = HttpClient.newHttpClient();
 		HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/auth/refresh"))
@@ -60,8 +60,11 @@ class ConcurrentRefreshIT {
 			for (Future<Integer> f : results) {
 				statuses.add(f.get());
 			}
-			assertThat(statuses).filteredOn(s -> s == 200).hasSize(1);
-			assertThat(statuses).filteredOn(s -> s != 200).containsOnly(401);
+			// Within the grace period every request is answered, but each answer retires the one before it.
+			assertThat(statuses).containsOnly(200);
+			assertThat(jdbc.queryForObject(
+					"SELECT count(*) FROM refresh_tokens WHERE user_id = ? AND used_at IS NULL AND revoked_at IS NULL",
+					Integer.class, session.userId())).isEqualTo(1);
 		}
 	}
 }

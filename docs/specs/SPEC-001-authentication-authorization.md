@@ -50,11 +50,13 @@ Entities never leave `application`; controllers exchange records only.
 - Value: 32 random bytes from `SecureRandom`, Base64url without padding. The database stores only the SHA-256 hex digest.
 - Lifetime 14 days from the first login of the session (`family`); a rotated token keeps the family's original expiry, so a session cannot be extended forever.
 - Cookie `rb_refresh`: `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth; Max-Age=<seconds to family expiry>`. `Secure` is controlled by `APP_AUTH_COOKIE_SECURE` (default `true`; browsers accept Secure cookies on `http://localhost`).
-- **Rotation:** in one transaction, `UPDATE refresh_tokens SET used_at = now() WHERE token_hash = ? AND used_at IS NULL AND revoked_at IS NULL AND expires_at > now()`. One updated row means success: insert the successor in the same family and return a new access token and cookie. Zero rows means: look the token up; if it exists and was already used, it is a **reuse**, so revoke every token of its family and return `401 REFRESH_TOKEN_REUSED`. Otherwise return `401 REFRESH_TOKEN_INVALID`. The conditional update makes two concurrent refreshes with one token produce exactly one success.
+- **Rotation:** in one transaction, `UPDATE refresh_tokens SET used_at = now() WHERE token_hash = ? AND used_at IS NULL AND revoked_at IS NULL AND expires_at > now()`. One updated row means success: insert the successor in the same family and return a new access token and cookie. Zero rows means: look the token up and lock its row; if it is unknown or was never used, return `401 REFRESH_TOKEN_INVALID`. If it was already used, the grace period below applies; otherwise it is a **reuse**, so revoke every token of its family and return `401 REFRESH_TOKEN_REUSED`.
+- **Grace period (added 2026-12-14, BUG-003, amends D-004):** a reload can drop the response that carried the new cookie, leaving the browser with the token that was just exchanged. That token is accepted again when all of these hold: less than 10 s since it was first exchanged (`app.auth.refresh-reuse-grace`), it is not revoked or expired, and no other token of the family has been exchanged since. The unused replacement is then retired (presenting it later is a reuse) and a new one is issued, so a session never has two usable tokens. The window is not extended by further attempts. No schema change.
+- **What the grace period costs:** someone holding a stolen, just-exchanged token can get a session within those 10 s. It ends at the real user's next refresh, which presents a retired token.
 - Refresh for a user who is no longer `ACTIVE`: revoke the family, `401 REFRESH_TOKEN_INVALID`.
 - **Logout** revokes the family of the presented token (if any), clears the cookie, and always returns `204`.
 - **CSRF:** refresh and logout are the only cookie-authenticated endpoints. Besides `SameSite=Strict`, they require the header `X-CSRF-Guard: 1`, which a cross-site form cannot send (`403 CSRF_HEADER_MISSING`). Spring's session CSRF is disabled (stateless API).
-- **Several browser tabs:** strict reuse detection would sign a user out if two tabs refreshed with the same cookie at once. The web app serialises refresh across tabs with the Web Locks API (`navigator.locks.request("rb-auth-refresh", …)`), and within a tab shares one in-flight promise.
+- **Several browser tabs:** two refreshes with one cookie would leave the browser with whichever cookie arrived last, which may be the retired one. The web app serialises refresh across tabs with the Web Locks API (`navigator.locks.request("rb-auth-refresh", …)`), and within a tab shares one in-flight promise.
 
 ### 2.6 Registration (FR-001, FR-019)
 
@@ -209,8 +211,10 @@ New configuration (`.env.example`): `APP_JWT_SECRET` (required), `APP_JWT_ISSUER
 | 6th login attempt in 60 s for same IP+email | `429` with `Retry-After`, even with the correct password |
 | 21st login attempt in 15 min for one email, each from a different claimed IP | `429` (per-account limit) |
 | Refresh cookie missing, unknown, expired, or revoked | `401 REFRESH_TOKEN_INVALID` |
-| Rotated refresh token presented again | `401 REFRESH_TOKEN_REUSED`; whole family revoked |
-| Same refresh token sent twice concurrently | Exactly one `200` |
+| Rotated token presented again within 10 s, replacement unused | `200` with a new token; the unused replacement is retired |
+| Rotated token presented after 10 s, or after its replacement was exchanged | `401 REFRESH_TOKEN_REUSED`; whole family revoked |
+| A retired replacement is presented | `401 REFRESH_TOKEN_REUSED`; whole family revoked |
+| Same refresh token sent twice concurrently | Both `200`; one usable token remains |
 | Refresh/logout without `X-CSRF-Guard: 1` | `403 CSRF_HEADER_MISSING`, token untouched |
 | JWT with bad signature, wrong issuer, or expired | `401 UNAUTHENTICATED` |
 | `PATCH /me` with `email`, `role`, `status`, or `id` | `400 MALFORMED_REQUEST`; nothing changes |
@@ -236,8 +240,11 @@ New configuration (`.env.example`): `APP_JWT_SECRET` (required), `APP_JWT_ISSUER
 | FR-019: Given a request for the administrator role, then no administrator is created | TC-012 | integration |
 | D-007: first admin comes only from bootstrap config | TC-013 | integration |
 | FR-025: refresh issues a new access token and rotates the refresh token | TC-014 | integration |
-| FR-025: Given a refresh token already used once, when presented again, then it is rejected and the newer token is revoked | TC-015 | integration |
-| NFR-002-style safety for sessions: concurrent refresh yields one success | TC-016 | integration |
+| FR-025: Given a refresh token already used once, when presented again after 10 s, then it is rejected and the newer token is revoked | TC-015 | integration |
+| FR-025: within 10 s and with the replacement unused, the token is exchanged again and one usable token remains | TC-147 | integration |
+| FR-025: after the replacement is used, after a retired replacement, or after logout, the session stays revoked | TC-148 | integration |
+| FR-025: a reload that loses the new cookie keeps the user signed in | TC-149 | e2e |
+| NFR-002-style safety for sessions: concurrent refreshes leave one usable token | TC-016 | integration |
 | FR-025: missing/expired/revoked refresh token rejected | TC-017 | integration |
 | FR-025: logout revokes the session | TC-018 | integration |
 | NFR-004: CSRF protection on cookie endpoints | TC-019 | integration |

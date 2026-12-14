@@ -2,6 +2,13 @@
 
 > **Last Updated:** 2026-12-14
 
+## 2026-12-14 - BUG-003 reload during session refresh signed the user out
+- **Req IDs:** BUG-003 — FR-025 (amended by the owner), D-004
+- **Work:** `RefreshTokenService` accepts a just-exchanged token again for 10 s while its replacement is unused, retires that replacement and issues a new one. No migration.
+- **Changed expectations:** TC-015 now presents the old token after the grace period; TC-016 (8 parallel refreshes) expects all to succeed with one usable token left, not exactly one success.
+- **Verification:** `docs/verify/VERIFY-2026-12-14-bug-003-refresh-grace.md`. TC-015, TC-016, TC-147–TC-149 Pass.
+- **Verified by:** Claude (Sonnet 5.5)
+
 ## 2026-12-14 - Phase 5 customer frontend
 - **Req IDs:** CHORE-009 — customer interface of FR-001, FR-002, FR-003, FR-004, FR-005, FR-010, FR-011, FR-012, FR-013, FR-018, FR-025, NFR-002; NFR-006, NFR-009 (SPEC-004)
 - **Work:** every page under `/en` or `/km` with a locale proxy and typed message catalogs; home, search and restaurant pages rendered on the server; booking panel, review and confirmation with idempotency keys; reservation list, detail and cancel dialog; account and profile; keyboard, focus, form-error and reflow support. FRD NFR-006 now records WCAG 2.2 Level AA.

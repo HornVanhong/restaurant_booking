@@ -31,6 +31,28 @@ test("TC-034: customer registers, stays signed in after reload, and signs out", 
   await expect(page).toHaveURL(/\/en\/login\?next=%2Fen%2Faccount$/);
 });
 
+test("TC-149: a reload that loses the renewed cookie keeps the user signed in", async ({ page, context }) => {
+  const email = uniqueEmail("customer");
+  await page.goto("/register");
+  await page.getByLabel("Full name").fill("Dara Sok");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByTestId("account-email")).toHaveText(email);
+
+  const refreshCookie = async () => (await context.cookies()).find((c) => c.name === "rb_refresh")!;
+  const old = await refreshCookie();
+  await page.reload();
+  await expect(page.getByTestId("account-email")).toHaveText(email);
+  expect((await refreshCookie()).value).not.toBe(old.value);
+
+  // As if the reload had dropped the response: the browser still holds the cookie the server already exchanged.
+  await context.addCookies([old]);
+  await page.reload();
+  await expect(page.getByTestId("account-email")).toHaveText(email);
+  await expect(page).toHaveURL(/\/en\/account$/);
+});
+
 test("TC-035: owner reaches the owner area but not the admin area", async ({ page }) => {
   await page.goto("/register?type=owner");
   await expect(page).toHaveURL(/\/en\/register\?type=owner$/);

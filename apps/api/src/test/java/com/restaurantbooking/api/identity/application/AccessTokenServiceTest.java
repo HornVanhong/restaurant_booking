@@ -25,7 +25,7 @@ class AccessTokenServiceTest { // TC-027
 	void issuesHs256TokenWithSubjectRoleIssuerAndFifteenMinuteExpiry() {
 		Instant now = Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
 		AuthProperties props = new AuthProperties(new AuthProperties.Jwt(SECRET, "test-issuer", Duration.ofMinutes(15)),
-				Duration.ofDays(14), true, new AuthProperties.RateLimit(5, 10, Duration.ofSeconds(60), 20, Duration.ofMinutes(15)),
+				Duration.ofDays(14), Duration.ofSeconds(10), true, new AuthProperties.RateLimit(5, 10, Duration.ofSeconds(60), 20, Duration.ofMinutes(15)),
 				new AuthProperties.BootstrapAdmin(null, null));
 		var encoder = NimbusJwtEncoder.withSecretKey(JwtKeys.hmacKey(SECRET)).algorithm(MacAlgorithm.HS256).build();
 		var service = new AccessTokenService(encoder, props, Clock.fixed(now, ZoneOffset.UTC));

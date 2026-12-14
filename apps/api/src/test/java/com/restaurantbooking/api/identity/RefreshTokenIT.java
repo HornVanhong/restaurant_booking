@@ -44,14 +44,79 @@ class RefreshTokenIT {
 	}
 
 	@Test // TC-015
-	void reusingRotatedTokenRevokesWholeSession() {
+	void reusingRotatedTokenAfterTheGracePeriodRevokesWholeSession() {
 		TestApi.Session session = api.register("CUSTOMER");
-		String newer = TestApi.refreshCookieValue(api.refresh(session.refreshToken()).expectStatus().isOk().returnResult(byte[].class));
+		String newer = rotate(session.refreshToken());
+		ageRotation(session, 11);
 
-		api.refresh(session.refreshToken()).expectStatus().isUnauthorized()
-				.expectBody().jsonPath("$.code").isEqualTo("REFRESH_TOKEN_REUSED");
-		api.refresh(newer).expectStatus().isUnauthorized()
-				.expectBody().jsonPath("$.code").isEqualTo("REFRESH_TOKEN_INVALID");
+		expectRefused(session.refreshToken(), "REFRESH_TOKEN_REUSED");
+		expectRefused(newer, "REFRESH_TOKEN_INVALID");
+	}
+
+	@Test // TC-147
+	void justRotatedTokenIsAcceptedAgainWhileItsReplacementIsUnused() {
+		TestApi.Session session = api.register("CUSTOMER");
+		rotate(session.refreshToken()); // the response the browser never received
+		ageRotation(session, 9);
+
+		String second = rotate(session.refreshToken());
+		String third = rotate(session.refreshToken()); // a second quick reload
+
+		assertThat(third).isNotEqualTo(second);
+		assertThat(usableTokens(session)).isEqualTo(1);
+		rotate(third);
+	}
+
+	@Test // TC-148
+	void replacementUseEndsTheGracePeriod() {
+		TestApi.Session session = api.register("CUSTOMER");
+		String replacement = rotate(session.refreshToken());
+		String next = rotate(replacement);
+
+		expectRefused(session.refreshToken(), "REFRESH_TOKEN_REUSED");
+		expectRefused(next, "REFRESH_TOKEN_INVALID");
+		assertThat(usableTokens(session)).isZero();
+	}
+
+	@Test // TC-148
+	void presentingARetiredReplacementRevokesTheSession() {
+		TestApi.Session session = api.register("CUSTOMER");
+		String retired = rotate(session.refreshToken());
+		String current = rotate(session.refreshToken());
+
+		expectRefused(retired, "REFRESH_TOKEN_REUSED");
+		expectRefused(current, "REFRESH_TOKEN_INVALID");
+	}
+
+	@Test // TC-148
+	void gracePeriodDoesNotReviveALoggedOutSession() {
+		TestApi.Session session = api.register("CUSTOMER");
+		String replacement = rotate(session.refreshToken());
+		client.post().uri("/api/v1/auth/logout").cookie(TestApi.REFRESH_COOKIE, replacement)
+				.header(TestApi.CSRF_HEADER, "1").exchange().expectStatus().isNoContent();
+
+		api.refresh(session.refreshToken()).expectStatus().isUnauthorized();
+		assertThat(usableTokens(session)).isZero();
+	}
+
+	private String rotate(String token) {
+		return TestApi.refreshCookieValue(api.refresh(token).expectStatus().isOk().returnResult(byte[].class));
+	}
+
+	private void expectRefused(String token, String code) {
+		api.refresh(token).expectStatus().isUnauthorized().expectBody().jsonPath("$.code").isEqualTo(code);
+	}
+
+	/** Moves every rotation of the user back in time instead of waiting for the grace period. */
+	private void ageRotation(TestApi.Session session, int seconds) {
+		jdbc.update("UPDATE refresh_tokens SET used_at = used_at - make_interval(secs => ?) WHERE user_id = ?",
+				seconds, session.userId());
+	}
+
+	private int usableTokens(TestApi.Session session) {
+		return jdbc.queryForObject(
+				"SELECT count(*) FROM refresh_tokens WHERE user_id = ? AND used_at IS NULL AND revoked_at IS NULL",
+				Integer.class, session.userId());
 	}
 
 	@Test // TC-017
