@@ -2,6 +2,12 @@
 
 > **Last Updated:** 2026-12-14
 
+## 2026-12-14 - Phase 2 specification
+- **Req IDs:** CHORE-003 (FR-001, FR-002, FR-019, FR-025, NFR-001, NFR-004, NFR-005)
+- **Work:** `docs/specs/SPEC-001-authentication-authorization.md`; TC-001–TC-035 in `docs/tests/TEST-PLAN.md`; matrix rows for the seven requirements moved to `Approved` with SPEC/TC links. Handed to developer role as CHORE-006.
+- **Verification:** `python3 .claude/hooks/trace_check.py` → `[guard:trace_check] OK`; guard self-tests `OK`.
+- **Verified by:** Claude (Opus 5.5)
+
 ## 2026-12-14 - Requirements approved
 - **Req IDs:** CHORE-002
 - **Work:** Project owner approved BR-001–BR-005, PRD-001–PRD-008, PRD-011–PRD-015, FR-001–FR-015, FR-018–FR-025, NFR-001–NFR-010 and every decision in `docs/PHASE-0-AUDIT.md` §4 (D-008 production provider still open). PRD-009, PRD-010, FR-016, FR-017 stay Draft (post-MVP). Answered open questions closed in BRD/PRD/FRD. Added the `Approved-Unspecified` matrix status (REQUIREMENT_RULES §4) and taught `trace_check.py` to skip it and to flag such a row once it has SPEC and TC.
