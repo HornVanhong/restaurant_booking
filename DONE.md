@@ -2,6 +2,12 @@
 
 > **Last Updated:** 2026-12-14
 
+## 2026-12-14 - BUG-004 language links before hydration
+- **Req IDs:** BUG-004, NFR-009 (TC-181)
+- **Work:** the server-rendered language links are `?lang=en|km`; `proxy.ts` redirects them to the same page in that language.
+- **Verification:** `docs/verify/VERIFY-2026-12-14-bug-004-language-links.md`.
+- **Verified by:** Claude (Sonnet 5.5)
+
 ## 2026-12-14 - Phase 7 specification
 - **Req IDs:** CHORE-003 — FR-015, FR-024, FR-026..FR-029; administrator interface of FR-020 and FR-022 (PRD-008, PRD-014)
 - **Work:** `docs/specs/SPEC-006-admin-dashboard.md` (Approved); TC-150–TC-180 in TEST-PLAN (Not run); FR-026..FR-029 added as Draft and approved by the owner the same day, with SPEC-006 and its §9.1 choices; traceability linked. FR-023 set to Verified in the FRD at the owner's request.

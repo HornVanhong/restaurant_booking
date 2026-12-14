@@ -6,6 +6,8 @@ export const DEFAULT_LOCALE: Locale = "en";
 /** A language preference only: holds "en" or "km", nothing sensitive. */
 export const LOCALE_COOKIE = "rb_locale";
 export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+/** Query parameter of the language links a page has before it is interactive (BUG-004); the proxy resolves it. */
+export const LOCALE_PARAM = "lang";
 
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (LOCALES as readonly string[]).includes(value);

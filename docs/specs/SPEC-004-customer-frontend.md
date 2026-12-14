@@ -52,6 +52,7 @@ Shared pieces:
   3. `en`.
 
   This also covers the pre-Phase-5 URLs (`/login`, `/account`, `/register?type=owner`).
+- **`?lang=en|km` on a prefixed path** (amended 2026-12-14, BUG-004) redirects with `307` to the same path in that language, keeping the other parameters, and sets the cookie. The language links use it until the page is interactive, because the server-rendered fallback does not know the path. Without JavaScript the current page's own query parameters are not kept.
 - **`next` parameters** are kept only if they pass `safeNext`. A `next` without a locale prefix gets the current locale added.
 - **Language switcher (header):** a link to the same path and query in the other locale, with `hreflang` and `lang` on the label ("ខ្មែរ" carries `lang="km"`). If the user is signed in, it also saves `preferredLocale` with `PATCH /me` (best effort: a failure does not block the switch).
 - **On sign-in:** if there is no `rb_locale` cookie and the user's `preferredLocale` differs from the URL locale, the redirect target uses `preferredLocale`.

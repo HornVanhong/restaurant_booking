@@ -69,3 +69,6 @@
 - Wait for something that only exists after hydration before clicking a header link: the server HTML of the language switcher points at `/` (BUG-004). The desktop run hit it; the mobile run happened to pass.
 - Status badges contain a hidden icon character, so `getByText("Cancelled", { exact: true })` finds nothing. Assert with `toContainText` on the row or definition.
 
+
+## 2026-12-14 - Links in a Suspense fallback (BUG-004)
+- A fallback for `usePathname`/`useSearchParams` is what the server sends, so it cannot know the path. A query-only href (`?lang=km`) stays on the current page without knowing it; `proxy.ts` then redirects. Without JavaScript it is the only version a visitor gets, so test it with `javaScriptEnabled: false`.

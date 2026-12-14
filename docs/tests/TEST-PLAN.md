@@ -202,6 +202,7 @@ Add a TC row only when its linked SPEC is created; keep `docs/traceability.md` i
 | TC-178 | NFR-009 | SPEC-006 | e2e | Every admin page and the reset page under /km | Khmer interface; entered content unchanged; language switch keeps the page | `apps/web/e2e/admin-localization.spec.ts` | Not run |
 | TC-179 | FR-015, FR-024, FR-026, FR-028, FR-029 | SPEC-006 | e2e | Axe (WCAG 2.0 to 2.2 A and AA) and 320 px on every admin page and the reset page, en and km | No violations; no sideways page scrolling | `apps/web/e2e/admin-accessibility.spec.ts` | Not run |
 | TC-180 | FR-015, FR-027, FR-029 | SPEC-006 | e2e | Keyboard only: reject a restaurant, suspend an account, cancel a reservation, submit a bad reset form | All possible; focus visible; errors announced; dialogs return focus | `apps/web/e2e/admin-accessibility.spec.ts` | Not run |
+| TC-181 | NFR-009 | SPEC-004 | unit + e2e | Without JavaScript, follow the language link on a restaurant page and on the reservation list; call the proxy with ?lang= on prefixed paths | The same page in the chosen language, cookie set, other query parameters kept; interactive links carry path and query | `apps/web/src/proxy.test.ts`, `apps/web/e2e/localization.spec.ts` | Pass (2026-12-14) |
 
 ## 3. Test Data & Environments
 

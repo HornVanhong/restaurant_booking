@@ -54,10 +54,8 @@ test("TC-144: every owner page is Khmer under /km and keeps restaurant content",
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(km.owner.newTitle);
 
   await page.goto(ownerPath(restaurant, "/hours", "km"));
-  const english = page.getByRole("link", { name: "English" });
-  // Until the page is interactive the link points at the home page (BUG-004); wait for this page's own link.
-  await expect(english).toHaveAttribute("href", ownerPath(restaurant, "/hours", "en"));
-  await english.click();
+  // Clicked at once: the link keeps this page whether or not it is interactive yet (BUG-004).
+  await page.getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL(new RegExp(`${ownerPath(restaurant, "/hours", "en")}$`));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Opening hours");
 });

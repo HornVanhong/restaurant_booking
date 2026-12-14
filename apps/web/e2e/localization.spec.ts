@@ -100,6 +100,34 @@ test("TC-115: registering from a direct Khmer link stays in Khmer and saves the 
   await expect(page.getByRole("combobox", { name: "ភាសា" })).toHaveValue("km");
 });
 
+test("TC-181: before a page is interactive the language links keep the same page", async ({
+  page,
+  request,
+  browser,
+  baseURL,
+}) => {
+  const restaurant = await new Seed(request).bookable();
+  // Without JavaScript the page stays as the server sent it, which is what a visitor sees before it is interactive.
+  const plain = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  const served = await plain.newPage();
+
+  for (const path of [`/restaurants/${restaurant.slug}`, "/account/reservations"]) {
+    await served.goto(`/en${path}`);
+    await served.getByRole("list", { name: "Language" }).getByRole("link", { name: "ខ្មែរ" }).click();
+    await expect(served).toHaveURL(new RegExp(`/km${path}$`));
+    await expect(served.locator("html")).toHaveAttribute("lang", "km");
+    expect((await plain.cookies()).find((c) => c.name === "rb_locale")?.value).toBe("km");
+  }
+  await plain.close();
+
+  // Once interactive, the link carries the full path and query.
+  await page.goto("/en/restaurants?q=amok&sort=name");
+  await expect(page.getByRole("list", { name: "Language" }).getByRole("link", { name: "ខ្មែរ" })).toHaveAttribute(
+    "href",
+    "/km/restaurants?q=amok&sort=name",
+  );
+});
+
 test("TC-115: the language links stay put while the session is being checked", async ({ page }) => {
   let release!: () => void;
   const held = new Promise<void>((resolve) => (release = resolve));

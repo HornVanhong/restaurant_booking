@@ -4,7 +4,14 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
 import { useAuth } from "@/components/auth/AuthProvider";
-import { LOCALES, LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, localizePath, type Locale } from "@/lib/i18n/config";
+import {
+  LOCALES,
+  LOCALE_COOKIE,
+  LOCALE_COOKIE_MAX_AGE,
+  LOCALE_PARAM,
+  localizePath,
+  type Locale,
+} from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { loadPage } from "@/lib/navigation";
 
@@ -12,7 +19,7 @@ export function rememberLocale(locale: Locale): void {
   document.cookie = `${LOCALE_COOKIE}=${locale}; Path=/; Max-Age=${LOCALE_COOKIE_MAX_AGE}; SameSite=Lax`;
 }
 
-function Links({ path }: { path: string }) {
+function Links({ hrefFor }: { hrefFor: (locale: Locale) => string }) {
   const { locale: current, t } = useI18n();
   const { status, updateProfile } = useAuth();
 
@@ -24,7 +31,7 @@ function Links({ path }: { path: string }) {
     // Save the preference first: loading the other language would abort the request.
     e.preventDefault();
     await updateProfile({ preferredLocale: locale }).catch(() => undefined);
-    loadPage(localizePath(path, locale));
+    loadPage(hrefFor(locale));
   }
 
   return (
@@ -33,7 +40,7 @@ function Links({ path }: { path: string }) {
         <li key={locale}>
           {/* A plain link: changing language loads a new document (see lib/navigation). */}
           <a
-            href={localizePath(path, locale)}
+            href={hrefFor(locale)}
             hrefLang={locale}
             lang={locale}
             aria-current={locale === current ? "true" : undefined}
@@ -51,12 +58,14 @@ function Links({ path }: { path: string }) {
 function CurrentLinks() {
   const pathname = usePathname();
   const query = useSearchParams().toString();
-  return <Links path={query ? `${pathname}?${query}` : pathname} />;
+  const path = query ? `${pathname}?${query}` : pathname;
+  return <Links hrefFor={(locale) => localizePath(path, locale)} />;
 }
 
 export function LanguageSwitcher() {
   return (
-    <Suspense fallback={<Links path="/" />}>
+    // The server-rendered fallback does not know the path; a query-only link stays on whatever page it is.
+    <Suspense fallback={<Links hrefFor={(locale) => `?${LOCALE_PARAM}=${locale}`} />}>
       <CurrentLinks />
     </Suspense>
   );
