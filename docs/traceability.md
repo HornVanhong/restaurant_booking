@@ -9,36 +9,36 @@
 | FR-003 | PRD-002 | BR-001 | SPEC-002, SPEC-004 | TC-039, TC-050, TC-051, TC-108 | Verified |
 | FR-004 | PRD-002 | BR-001 | SPEC-002, SPEC-003, SPEC-004 | TC-049, TC-051, TC-052, TC-096, TC-103, TC-108, TC-122 | Verified |
 | FR-005 | PRD-003 | BR-001 | SPEC-002, SPEC-003, SPEC-004 | TC-053, TC-054, TC-060, TC-097, TC-109, TC-122 | Verified |
-| FR-006 | PRD-006, PRD-007 | BR-003 | SPEC-002, SPEC-003 | TC-045, TC-046, TC-090 | Verified |
-| FR-007 | PRD-006 | BR-003 | SPEC-002, SPEC-003 | TC-043, TC-044, TC-058, TC-095 | Verified |
-| FR-008 | PRD-006 | BR-003 | SPEC-002, SPEC-003 | TC-055, TC-056, TC-057, TC-070, TC-073 | Verified |
-| FR-009 | PRD-006 | BR-003 | SPEC-003 | TC-071, TC-072 | Verified |
+| FR-006 | PRD-006, PRD-007 | BR-003 | SPEC-002, SPEC-003, SPEC-005 | TC-045, TC-046, TC-090, TC-126, TC-143 | Verified |
+| FR-007 | PRD-006 | BR-003 | SPEC-002, SPEC-003, SPEC-005 | TC-043, TC-044, TC-058, TC-095, TC-134, TC-135, TC-136, TC-145 | Verified |
+| FR-008 | PRD-006 | BR-003 | SPEC-002, SPEC-003, SPEC-005 | TC-055, TC-056, TC-057, TC-070, TC-073, TC-127, TC-129, TC-137, TC-140, TC-145 | Verified |
+| FR-009 | PRD-006 | BR-003 | SPEC-003, SPEC-005 | TC-071, TC-072, TC-128, TC-140, TC-145, TC-146 | Verified |
 | FR-010 | PRD-004 | BR-002 | SPEC-003, SPEC-004 | TC-073, TC-075, TC-076, TC-077, TC-104, TC-110, TC-121 | Verified |
 | FR-011 | PRD-005 | BR-002, BR-005 | SPEC-003, SPEC-004 | TC-078, TC-079, TC-080, TC-083, TC-084, TC-105, TC-110, TC-111, TC-112 | Verified |
 | FR-012 | PRD-005 | BR-002 | SPEC-003, SPEC-004 | TC-085, TC-086, TC-101, TC-113 | Verified |
 | FR-013 | PRD-005 | BR-002 | SPEC-003, SPEC-004 | TC-087, TC-088, TC-106, TC-113 | Verified |
-| FR-014 | PRD-007 | BR-003 | SPEC-003 | TC-089, TC-090, TC-091, TC-092, TC-099 | Verified |
+| FR-014 | PRD-007 | BR-003 | SPEC-003, SPEC-005 | TC-089, TC-090, TC-091, TC-092, TC-099, TC-132, TC-141, TC-145, TC-146 | Verified |
 | FR-015 | PRD-008 | BR-004, BR-005 | - | - | Approved-Unspecified |
 | FR-016 | PRD-009 | BR-002 | - | - | Draft |
 | FR-017 | PRD-010 | BR-001 | - | - | Draft |
-| FR-018 | PRD-011 | BR-003, BR-001 | SPEC-002, SPEC-004 | TC-059, TC-060, TC-061, TC-109 | Verified |
+| FR-018 | PRD-011 | BR-003, BR-001 | SPEC-002, SPEC-004, SPEC-005 | TC-059, TC-060, TC-061, TC-109, TC-130, TC-139, TC-145, TC-146 | Verified |
 | FR-019 | PRD-012, PRD-001 | BR-003, BR-004 | SPEC-001 | TC-011, TC-012, TC-013, TC-035 | Verified |
-| FR-020 | PRD-012, PRD-008 | BR-003, BR-004 | SPEC-002 | TC-037, TC-038, TC-039, TC-040, TC-041, TC-042 | Verified |
-| FR-021 | PRD-006, PRD-003 | BR-003, BR-001 | SPEC-002 | TC-063, TC-064, TC-065, TC-066, TC-067, TC-069 | Verified |
+| FR-020 | PRD-012, PRD-008 | BR-003, BR-004 | SPEC-002, SPEC-005 | TC-037, TC-038, TC-039, TC-040, TC-041, TC-042, TC-135 | Verified |
+| FR-021 | PRD-006, PRD-003 | BR-003, BR-001 | SPEC-002, SPEC-005 | TC-063, TC-064, TC-065, TC-066, TC-067, TC-069, TC-131, TC-138, TC-145 | Verified |
 | FR-022 | PRD-002, PRD-006 | BR-001, BR-003 | SPEC-002 | TC-047, TC-048, TC-049 | Verified |
-| FR-023 | PRD-013 | BR-003 | - | - | Approved-Unspecified |
+| FR-023 | PRD-013 | BR-003 | SPEC-005 | TC-123, TC-124, TC-125, TC-126, TC-133, TC-142, TC-145 | Approved |
 | FR-024 | PRD-014 | BR-004 | - | - | Approved-Unspecified |
 | FR-025 | PRD-001 | BR-002, BR-005 | SPEC-001, SPEC-004 | TC-014, TC-015, TC-016, TC-017, TC-018, TC-020, TC-030, TC-031, TC-034, TC-119 | Verified |
-| NFR-001 | PRD-006, PRD-007, PRD-008 | BR-003, BR-004, BR-005 | SPEC-001, SPEC-002, SPEC-003 | TC-024, TC-025, TC-032, TC-035, TC-041, TC-045, TC-046, TC-086, TC-090 | Verified |
+| NFR-001 | PRD-006, PRD-007, PRD-008 | BR-003, BR-004, BR-005 | SPEC-001, SPEC-002, SPEC-003, SPEC-005 | TC-024, TC-025, TC-032, TC-035, TC-041, TC-045, TC-046, TC-086, TC-090, TC-126, TC-143 | Verified |
 | NFR-002 | PRD-004, PRD-005 | BR-002 | SPEC-003, SPEC-004 | TC-080, TC-081, TC-082, TC-099, TC-111 | Verified |
 | NFR-003 | PRD-004, PRD-005, PRD-006 | BR-002, BR-003 | SPEC-003 | TC-074, TC-093, TC-094, TC-095 | Verified |
 | NFR-004 | PRD-001 | BR-005 | SPEC-001 | TC-004, TC-014, TC-019, TC-026, TC-027, TC-028 | Verified |
-| NFR-005 | PRD-001, PRD-002, PRD-005, PRD-006, PRD-007, PRD-008 | BR-005 | SPEC-001, SPEC-002, SPEC-003 | TC-003, TC-029, TC-044, TC-051, TC-055, TC-077, TC-079, TC-092 | Verified |
+| NFR-005 | PRD-001, PRD-002, PRD-005, PRD-006, PRD-007, PRD-008 | BR-005 | SPEC-001, SPEC-002, SPEC-003, SPEC-005 | TC-003, TC-029, TC-044, TC-051, TC-055, TC-077, TC-079, TC-092, TC-125, TC-134 | Verified |
 | NFR-006 | PRD-002, PRD-003, PRD-004, PRD-005 | BR-001, BR-002 | SPEC-004 | TC-116, TC-117, TC-118, TC-120 | Approved |
 | NFR-007 | PRD-002, PRD-004, PRD-005 | BR-001, BR-002 | - | - | Approved-Unspecified |
 | NFR-008 | PRD-006, PRD-007, PRD-008 | BR-003, BR-004, BR-005 | SPEC-002, SPEC-003 | TC-068, TC-098 | Verified |
-| NFR-009 | PRD-015 | BR-001, BR-002 | SPEC-004 | TC-100, TC-101, TC-102, TC-107, TC-115, TC-121 | Verified |
-| NFR-010 | PRD-011 | BR-003 | SPEC-002 | TC-061, TC-062 | Verified |
+| NFR-009 | PRD-015 | BR-001, BR-002 | SPEC-004, SPEC-005 | TC-100, TC-101, TC-102, TC-107, TC-115, TC-121, TC-144 | Verified |
+| NFR-010 | PRD-011 | BR-003 | SPEC-002, SPEC-005 | TC-061, TC-062, TC-130 | Verified |
 
 ## Notes on partly specified rows
 
@@ -49,4 +49,6 @@
 - NFR-001, NFR-005: cross-cutting. Each phase adds tenant-isolation and input-validation TCs for its new endpoints. Owner decision 2026-12-14: they stay Approved until the restaurant and reservation endpoints are verified (Phases 3–4).
 - Phase 5 (SPEC-004) adds customer-interface TCs (TC-100–TC-122) to rows whose API is already Verified: FR-001, FR-002, FR-003, FR-004, FR-005, FR-010, FR-011, FR-012, FR-013, FR-018, FR-025, NFR-002. Those rows stay Verified for their API scope; if a SPEC-004 TC fails in CHORE-009, raise a BUG and review the status with the owner.
 - NFR-006: TC-116–TC-118 passed in CHORE-009 (2026-12-14). It stays Approved until the manual screen-reader review TC-120 is recorded (SPEC-004 §9.1 #11).
-- NFR-009: Verified on its SPEC-004 TCs in CHORE-009 (2026-12-14); the FRD status awaits the owner. The native-speaker review of the Khmer catalog is a launch gate (D-012), tracked in TODO, not part of NFR-009's TCs.
+- NFR-009: Verified on its SPEC-004 TCs in CHORE-009 (2026-12-14); the owner set the FRD status to Verified the same day. The native-speaker review of the Khmer catalog is a launch gate (D-012), tracked in TODO, not part of NFR-009's TCs.
+- Phase 6 (SPEC-005) adds owner-interface TCs (TC-127–TC-146) to rows already Verified for their API: FR-006, FR-007, FR-008, FR-009, FR-014, FR-018, FR-020, FR-021, NFR-001, NFR-005, NFR-009. Those rows stay Verified for that scope; if a SPEC-005 TC fails, raise a BUG and review the status with the owner.
+- FR-023: Approved with SPEC-005 (TC-123–TC-126, TC-133, TC-142, TC-145). The owner approved SPEC-005 §9.1 on 2026-12-14.

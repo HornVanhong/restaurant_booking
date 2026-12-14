@@ -61,3 +61,4 @@
 - Playwright: text matching skips `<noscript>`; `getByLabel` includes `<option>` text for a select wrapped in its label, so use `getByRole("combobox")`.
 - Chromium date inputs don't match `:focus-visible` (focus is inside their parts); style `:focus-within` too.
 - The API's per-IP auth limits block a parallel e2e run; use `compose.e2e.yaml` and never send spoofed `X-Forwarded-For`.
+- A reload during an in-flight token refresh loses the rotated cookie, so strict reuse detection revokes the session (BUG-003). `navigator.locks` does not help: the lock is released when the page unloads. To reproduce, proxy the web server and delay the refresh response.

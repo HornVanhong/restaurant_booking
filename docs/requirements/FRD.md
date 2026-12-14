@@ -233,7 +233,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Links:** PRD-013
 - **Description:** The system shall provide an authorized owner with reservation counts by status and total covers for an assigned restaurant over a date range.
 - **Inputs / Outputs:** Restaurant, local date range; counts by status, covers, daily series.
-- **Business rules / validation:** Dates are interpreted in the restaurant's time zone; maximum range to be confirmed (proposed 366 days); tenant isolation per FR-006.
+- **Business rules / validation:** Dates are interpreted in the restaurant's time zone; the range covers at most 366 days; tenant isolation per FR-006.
 - **Errors:** Invalid range, forbidden access.
 - **Acceptance criteria:** Given 3 confirmed and 1 cancelled reservation in the range, when the owner requests analytics, then the response reports 3 confirmed and 1 cancelled.
 - **Priority:** Should
@@ -322,7 +322,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Category:** Usability / Localization
 - **Requirement:** All interface text shall come from per-locale message catalogs for `en` and `km`; dates and times shall be formatted for the selected locale in the restaurant's time zone; Khmer text shall render with a font that supports Khmer script. Whether the `km` catalog must be complete at MVP launch is pending (D-012).
 - **How verified:** Automated check that every `en` message key exists in `km`; rendering checks in both locales.
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-004)
 
 ### NFR-010: Monetary values
 - **Links:** PRD-011
@@ -365,3 +365,5 @@ Proposed entities are documented in `docs/database/ERD.md`. Personal data includ
 | 2026-12-14 | FR-003, FR-005, FR-007, FR-018, FR-020, FR-021, FR-022, NFR-010 | Verified (`docs/verify/VERIFY-2026-12-14-spec-002-restaurants.md`). FR-004, FR-006, FR-008, NFR-001, NFR-005, NFR-008 stay Approved until Phase 4 covers tables, availability, reservations and their isolation, validation and audit cases | Project owner |
 | 2026-12-14 | FR-004, FR-006, FR-008..FR-014, NFR-001, NFR-002, NFR-003, NFR-005, NFR-008 | Verified (`docs/verify/VERIFY-2026-12-14-spec-003-reservations.md`). FR-015, FR-023, FR-024, NFR-006, NFR-007, NFR-009 stay Approved | Project owner |
 | 2026-12-14 | NFR-006 | Target conformance level recorded: WCAG 2.2 Level AA (SPEC-004 §9.1 #10). NFR-006 stays Approved until the manual screen-reader review TC-120 is recorded | Project owner |
+| 2026-12-14 | NFR-009 | Verified for the customer interface (`docs/verify/VERIFY-2026-12-14-spec-004-customer-frontend.md`). The native-speaker Khmer review (CHORE-013) stays a pre-launch gate; `en`/`km` checks continue for the Phase 6 and 7 screens | Project owner |
+| 2026-12-14 | FR-023 | Maximum date range set to 366 days (SPEC-005 §9.1 #2) | Project owner |
