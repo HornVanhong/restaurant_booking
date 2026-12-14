@@ -2,6 +2,12 @@
 
 > **Last Updated:** 2026-12-14
 
+## 2026-12-14 - Phase 1 project foundation
+- **Req IDs:** CHORE-004
+- **Work:** `apps/api` Spring Boot 4.2.0 (Java 21, Maven wrapper) with Actuator liveness/readiness, Flyway `V1__enable_extensions.sql` (`btree_gist`, `pg_trgm`), UTC JDBC sessions, env-based config with no committed secrets. `apps/web` Next.js 16.5.1 (React 19.3, TS 5.9, Tailwind 4.3) with `/healthz`, `/healthz/ready`, and a same-origin `/api/v1/**` rewrite to the API. Vitest, Playwright, JUnit 5 + Testcontainers 2.0.5 harnesses. Non-root multi-stage Dockerfiles; root `compose.yaml` and `.env.example`. README rewritten; `SETUP.md` removed.
+- **Verification:** `docs/verify/VERIFY-2026-12-14-chore-004-foundation.md`. API 8/8 integration tests, web 11/11 unit and 4/4 e2e, lint and typecheck clean, Compose stack healthy, trace check OK.
+- **Verified by:** Claude (Opus 5.5)
+
 ## 2026-12-14 - Phase 0 audit and guard fixes
 - **Req IDs:** CHORE-001, CHORE-005
 - **Work:** Audited the repository against the owner brief. Added `docs/PHASE-0-AUDIT.md` (findings, conflicts, decision register D-001–D-015, version choices, roadmap). Added Draft PRD-011–PRD-015, FR-018–FR-025, NFR-009, NFR-010 and their traceability rows; recorded the brief's answers to open questions. Made `.githooks/*` executable; gated `apps/*` code edits; protected `*/db/migration/*`; extended `.gitignore`; fixed the API-PLAN table.

@@ -114,7 +114,7 @@ Sources: Maven Central, npm registry, endoflife.date, start.spring.io metadata.
 | Spring Boot | 3.x | 3.5 open-source support ended 2026-06-30; last free release 3.5.16 (2026-06-25). Spring Initializr no longer generates 3.x projects. | **4.2.0** (free support to 2027-12-31) |
 | Next.js | 15 | 15.x support ends 2027-01-31 (last release 15.5.29). | **16.5.x** (LTS, support to 2027-10-22) |
 | Java | 21 | Supported by Boot 3.5 and 4.x | 21 |
-| PostgreSQL | — | — | 17 (`postgres:17-alpine`) |
+| PostgreSQL | — | 18 is the current major | 18 (`postgres:18-alpine`) |
 | Flyway, Testcontainers, Jackson, Hibernate | — | — | Versions managed by the Spring Boot BOM |
 | JWT | — | Spring Security's resource server includes Nimbus JOSE | No separate JWT library |
 | React | — | — | Version required by the chosen Next.js |

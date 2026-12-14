@@ -16,11 +16,16 @@ A multi-restaurant reservation platform. Customers discover participating restau
 - Docker Compose: local development dependencies.
 - Frontend tests: Vitest and Playwright. Backend tests: JUnit 5 and Testcontainers.
 
-This is a proposed architecture, not an implemented system. See `docs/architecture/ARCHITECTURE.md`.
+Versions in use: Spring Boot 4.2 and Next.js 16.5 (owner decision D-016, replacing Boot 3 / Next 15, which are out of or near the end of support). Only the Phase 1 foundation exists. See `docs/architecture/ARCHITECTURE.md` and `docs/PHASE-0-AUDIT.md`.
 
 ## Development commands
 
-No application commands are defined yet. Add exact commands only after the frontend, backend, and database scaffolds exist and have been run.
+Run from the repository root; all were verified on 2026-12-14 (see `docs/verify/VERIFY-2026-12-14-chore-004-foundation.md`).
+
+- Local stack: `cp .env.example .env` (set `DB_PASSWORD`), then `docker compose up -d --build`, or `docker compose up -d db` to run only PostgreSQL.
+- API tests (unit + Testcontainers integration; Docker required): `cd apps/api && ./mvnw verify`
+- Web checks: `cd apps/web && npm run lint && npm run typecheck && npm test`
+- Web end-to-end: `cd apps/web && npm run test:e2e` (first run: `npx playwright install chromium`)
 
 Skeleton guard tests: `python -m unittest discover -s .claude/hooks -p "test_*.py"`
 Traceability check: `python .claude/hooks/trace_check.py`

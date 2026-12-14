@@ -7,11 +7,11 @@
 
 | Level | Tool / framework | Command | Runs in CI |
 |---|---|---|---|
-| Frontend unit/component | Vitest + React Testing Library | TBD after scaffold | Yes |
-| Backend unit | JUnit 5 | TBD after scaffold | Yes |
-| Backend integration | JUnit 5 + Testcontainers (PostgreSQL) | TBD after scaffold | Yes |
+| Frontend unit/component | Vitest + React Testing Library | `cd apps/web && npm test` | Yes |
+| Backend unit (`*Test`) | JUnit 5 | `cd apps/api && ./mvnw test` | Yes |
+| Backend integration (`*IT`) | JUnit 5 + Testcontainers (`postgres:18-alpine`) | `cd apps/api && ./mvnw verify` | Yes |
 | API contract | OpenAPI validation / integration tests | TBD after API contract | Yes |
-| End-to-end | Playwright | TBD after scaffold | Yes |
+| End-to-end | Playwright (desktop + mobile Chromium, standalone production build) | `cd apps/web && npm run test:e2e` | Yes |
 | Security | Dependency scanning + targeted authorization tests | TBD | Yes, where configured |
 | Manual | Accessibility, responsive layout, booking operations checklist | See §4 | No |
 
