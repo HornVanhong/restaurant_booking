@@ -203,6 +203,19 @@ Add a TC row only when its linked SPEC is created; keep `docs/traceability.md` i
 | TC-179 | FR-015, FR-024, FR-026, FR-028, FR-029 | SPEC-006 | e2e | Axe (WCAG 2.0 to 2.2 A and AA) and 320 px on every admin page and the reset page, en and km | No violations; no sideways page scrolling | `apps/web/e2e/admin-accessibility.spec.ts` | Pass (2026-12-14) |
 | TC-180 | FR-015, FR-027, FR-029 | SPEC-006 | e2e | Keyboard only: reject a restaurant, suspend an account, cancel a reservation, submit a bad reset form | All possible; focus visible; errors announced; dialogs return focus | `apps/web/e2e/admin-accessibility.spec.ts` | Pass (2026-12-14) |
 | TC-181 | NFR-009 | SPEC-004 | unit + e2e | Without JavaScript, follow the language link on a restaurant page and on the reservation list; call the proxy with ?lang= on prefixed paths | The same page in the chosen language, cookie set, other query parameters kept; interactive links carry path and query | `apps/web/src/proxy.test.ts`, `apps/web/e2e/localization.spec.ts` | Pass (2026-12-14) |
+| TC-182 | NFR-007 | SPEC-007 | integration | Seed the perf database and count rows | 200 approved restaurants with hours, tables and menu; 84,000 future reservations | `perf/` | Not run |
+| TC-183 | NFR-007 | SPEC-007 | load | 50 users searching for 5 minutes after warm-up | p95 < 300 ms; no failed requests | `perf/load.js` | Not run |
+| TC-184 | NFR-007 | SPEC-007 | load | 50 users asking availability for 5 minutes after warm-up | p95 < 300 ms; no failed requests | `perf/load.js` | Not run |
+| TC-185 | NFR-001 | SPEC-007 | integration | Compare the mapped endpoints with the access table | No endpoint missing from the table and none stale | `apps/api/src/test/java/com/restaurantbooking/api/security/AuthorizationMatrixIT` | Not run |
+| TC-186 | NFR-001 | SPEC-007 | integration | Call every endpoint anonymously, as each role and as another restaurant's owner | Allowed or refused (401, 403, 404) as the table says; refused calls change nothing | `apps/api/src/test/java/com/restaurantbooking/api/security/AuthorizationMatrixIT` | Not run |
+| TC-187 | NFR-005 | SPEC-007 | integration | Send malformed input to every endpoint | 4xx problem documents; no 500, stack trace or class name | `apps/api/src/test/java/com/restaurantbooking/api/security/MalformedInputIT` | Not run |
+| TC-188 | NFR-004, NFR-005 | SPEC-007 | integration | Bootstrap, sign in, refresh and reset a password while capturing logs | No password, token or email in the logs | `apps/api/src/test/java/com/restaurantbooking/api/security/LogRedactionIT` | Not run |
+| TC-189 | NFR-011 | SPEC-007 | e2e | Request public, account, owner, admin and reset pages in en and km | Every response carries the headers of SPEC-007 §2.4 | `apps/web/e2e/security-headers.spec.ts` | Not run |
+| TC-190 | NFR-011 | SPEC-007 | e2e | Run the browser suite with the policy on | No Content-Security-Policy violation on any page visited | `apps/web/e2e/security-headers.spec.ts` | Not run |
+| TC-191 | NFR-005 | SPEC-007 | integration | Read the generated API description | Every operation has a summary, tag, real success status and error responses; public ones need no token | `apps/api/src/test/java/com/restaurantbooking/api/docs/OpenApiIT` | Not run |
+| TC-192 | NFR-005 | SPEC-007 | integration | Compare the generated description with `docs/api/openapi.json` | Identical | `apps/api/src/test/java/com/restaurantbooking/api/docs/OpenApiIT` | Not run |
+| TC-193 | NFR-005 | SPEC-007 | integration | Start with APP_API_DOCS_ENABLED unset | The description and its UI are not served | `apps/api/src/test/java/com/restaurantbooking/api/docs/ApiDocsDisabledIT` | Not run |
+| TC-194 | NFR-004 | SPEC-007 | manual | Run npm audit, OSV-Scanner and gitleaks | No high or critical finding and no secret, or each recorded with the owner's decision | Verify report | Not run |
 
 ## 3. Test Data & Environments
 

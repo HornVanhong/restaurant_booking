@@ -60,7 +60,7 @@ All BR/PRD/FR/NFR items are **Draft**. `AGENTS.md` forbids implementing Draft re
 | G-2 | **Email verification.** BR-Q-007 open. | Defer with email (D-009). |
 | G-3 | **Customer contact phone for the restaurant.** Restaurants need a way to reach a guest. | Require phone on the customer profile; copy name and phone onto the reservation at booking time. |
 | G-4 | **Account deletion and data retention** (BR-Q-010, FR-Q-009). | Not blocking until Phase 9. Soft-delete accounts and anonymise personal fields; keep reservation rows. |
-| G-5 | **Numeric performance targets** (NFR-007). | Not blocking until Phase 8. Proposed: p95 < 300 ms for search and availability, 50 concurrent users, on a dataset of 200 restaurants. |
+| G-5 | **Numeric performance targets** (NFR-007). | **Approved by owner 2026-12-14:** p95 < 300 ms for search and availability, 50 concurrent users, on a dataset of 200 restaurants. |
 | G-6 | **Price level** for discovery cards and filters. | Add a restaurant `price_level` of 1–4 ("$" to "$$$$"). |
 
 ## 3. Architecture and database review

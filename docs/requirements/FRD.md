@@ -2,7 +2,7 @@
 
 > **Project:** Restaurant Booking Platform
 > **Owner:** Project owner
-> **Status:** Approved (2026-12-14); FR-001..FR-014, FR-018..FR-023, FR-025, NFR-001..NFR-005, NFR-008..NFR-010 Verified; FR-015, FR-024, FR-026..FR-029 Approved; post-MVP FR-016 and FR-017 remain Draft
+> **Status:** Approved (2026-12-14); FR-001..FR-015, FR-018..FR-029, NFR-001..NFR-005, NFR-008..NFR-010 Verified; NFR-006, NFR-007, NFR-011 Approved; post-MVP FR-016 and FR-017 remain Draft
 > **Last Updated:** 2026-12-14
 
 MVP requirements below were approved by the project owner on 2026-12-14. FR-016 and FR-017 are post-MVP and remain Draft. An approved requirement is ready for coding only after its SPEC and TC exist (`REQUIREMENT_RULES.md` §6).
@@ -157,7 +157,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Forbidden, invalid action, invalid state transition.
 - **Acceptance criteria:** Given a non-admin owner, when the owner calls an admin-only endpoint, then the system denies the request.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-006)
 
 ### FR-016: Reservation event notifications
 - **Links:** PRD-009
@@ -247,7 +247,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Forbidden, invalid range.
 - **Acceptance criteria:** Given an owner account, when it requests platform statistics, then the system denies the request.
 - **Priority:** Should
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-006)
 
 ### FR-025: Session refresh and logout
 - **Links:** PRD-001
@@ -267,7 +267,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Forbidden, invalid range, invalid filter.
 - **Acceptance criteria:** Given reservations at two restaurants on a date, when an administrator lists that date, then both are returned. Given an owner account, when it requests the list, then the system denies the request.
 - **Priority:** Should
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-006)
 
 ### FR-027: Administrator reservation cancellation
 - **Links:** PRD-008
@@ -277,7 +277,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Forbidden, unknown reservation, already started or final, missing reason.
 - **Acceptance criteria:** Given a confirmed reservation that has not started, when an administrator cancels it with a reason, then it is `CANCELLED` by the platform and the customer sees the reason.
 - **Priority:** Should
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-006)
 
 ### FR-028: Audit log review
 - **Links:** PRD-008
@@ -287,7 +287,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Forbidden, invalid filter.
 - **Acceptance criteria:** Given an administrator suspended a restaurant, when the audit log is filtered by that restaurant, then an event names the administrator, the action and the time.
 - **Priority:** Should
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-006)
 
 ### FR-029: Password reset by administrator-issued link
 - **Links:** PRD-008, PRD-001
@@ -297,7 +297,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Forbidden, invalid or expired link, weak password, rate limit.
 - **Acceptance criteria:** Given a link issued for a user, when the user sets a new password with it, then the new password signs in, the old one does not, and the link no longer works.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-006)
 
 ## 2. Non-Functional Requirements
 
@@ -346,7 +346,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 ### NFR-007: Performance targets
 - **Links:** PRD-002, PRD-004, PRD-005
 - **Category:** Performance
-- **Requirement:** The project owner shall approve measurable p95 latency and expected concurrent-user targets before release; no numeric target is approved yet.
+- **Requirement:** With 50 concurrent users on a dataset of 200 restaurants, the p95 response time of restaurant search and of availability lookup shall be below 300 ms (owner, 2026-12-14; audit G-5).
 - **How verified:** Repeatable load tests against a documented environment and dataset.
 - **Status:** Approved
 
@@ -371,6 +371,13 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **How verified:** Unit and persistence tests on amount round-tripping and validation.
 - **Status:** Verified (2026-12-14, SPEC-002)
 
+### NFR-011: Browser security headers
+- **Links:** PRD-001, PRD-006, PRD-008
+- **Category:** Security
+- **Requirement:** Web pages shall be sent with headers that forbid framing by other sites, stop content-type guessing, restrict where scripts, styles, images and connections may come from to the platform's own origin, and do not send full page addresses to other sites.
+- **How verified:** Header checks and a browser run with no policy violations.
+- **Status:** Approved
+
 ## 3. Data Requirements
 
 Proposed entities are documented in `docs/database/ERD.md`. Personal data includes account identifiers and customer contact details. Access must be role- and assignment-scoped. Retention and deletion rules require a launch-jurisdiction decision. Reservation records should preserve historical references; use status changes/soft deletion where required rather than destructive deletion.
@@ -391,7 +398,7 @@ Proposed entities are documented in `docs/database/ERD.md`. Personal data includ
 - [x] FR-Q-005: Confirm cancellation and no-show policy. **Answer (owner, 2026-12-14):** customer cutoff 2 h before start, restaurant-configurable; restaurant may cancel before start with a reason; owner marks no-show after start (D-005, D-006).
 - [x] FR-Q-006: Confirm exact restaurant owner/staff/admin permission matrix. **Answer (owner, 2026-12-14):** global roles CUSTOMER, RESTAURANT_OWNER, ADMIN; owner access via restaurant membership; no staff role in MVP (D-007).
 - [x] FR-Q-007: Confirm notification provider and MVP inclusion. **Answer (owner, 2026-12-14):** no provider in MVP; admin handles password resets (D-009).
-- [ ] FR-Q-008 (open; needed before Phase 8, audit G-5): Confirm numeric performance and availability objectives.
+- [x] FR-Q-008: Confirm numeric performance and availability objectives. **Answer (owner, 2026-12-14):** p95 < 300 ms for search and availability, 50 concurrent users, 200-restaurant dataset (NFR-007, audit G-5). No uptime (service availability) objective is set; it is raised again with deployment (Phase 9).
 - [ ] FR-Q-009 (open; needed before Phase 9, audit G-4): Confirm data retention, account deletion, and privacy obligations.
 
 ## 6. Change Log
@@ -411,3 +418,7 @@ Proposed entities are documented in `docs/database/ERD.md`. Personal data includ
 | 2026-12-14 | FR-023 | Verified (`docs/verify/VERIFY-2026-12-14-spec-005-owner-dashboard.md`) | Project owner |
 | 2026-12-14 | FR-026..FR-029 | Added as Draft for Phase 7 (SPEC-006): reservation monitoring, administrator cancellation, audit log review, password reset link | Not yet approved |
 | 2026-12-14 | FR-026..FR-029 | Approved for Phase 7, with SPEC-006 and its §9.1 choices | Project owner |
+| 2026-12-14 | FR-015, FR-024, FR-026..FR-029 | Verified (`docs/verify/VERIFY-2026-12-14-spec-006-admin-dashboard.md`) | Project owner |
+| 2026-12-14 | NFR-007 | Numeric targets approved: p95 < 300 ms for search and availability, 50 concurrent users, 200-restaurant dataset (FR-Q-008, BR-Q-009, audit G-5) | Project owner |
+| 2026-12-14 | NFR-011 | Added as Draft for Phase 8 (SPEC-007): browser security headers | Not yet approved |
+| 2026-12-14 | NFR-011 | Approved for Phase 8, with SPEC-007 and its §9.1 choices | Project owner |

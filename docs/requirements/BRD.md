@@ -83,7 +83,7 @@ Targets are proposed release gates, not measured performance claims.
 - [x] BR-Q-006: What reservation duration, grace period, cancellation cutoff, and no-show rules apply? **Answer (owner, 2026-12-14):** restaurant-configurable defaults (D-002, D-006); no-show marked by the owner after start time (D-005).
 - [x] BR-Q-007: Is customer email verification required? Is phone verification required? **Answer (owner, 2026-12-14):** neither in MVP; no email provider (D-009).
 - [x] BR-Q-008: Which notification channels are required for MVP (email only, or SMS/Telegram too)? **Answer (owner, 2026-12-14):** none in MVP (D-009); notifications are post-MVP (PRD-009).
-- [ ] BR-Q-009 (open; needed before Phase 8, audit G-5): What are the expected initial restaurant count and peak booking traffic?
+- [x] BR-Q-009: What are the expected initial restaurant count and peak booking traffic? **Answer (owner, 2026-12-14):** size for 200 restaurants and 50 concurrent users (performance targets in FRD NFR-007).
 - [ ] BR-Q-010 (open; needed before Phase 9, audit G-4): What privacy, consumer-protection, and data-retention requirements apply in the launch jurisdiction?
 
 ## 8. Change Log
