@@ -102,25 +102,25 @@ Status: **Proposed** = the architect's default, which the owner can override whe
 | D-012 | Khmer at launch | `en` and `km` catalogs from Phase 5. Claude drafts Khmer strings; a native speaker reviews before launch. Locale in URL prefix (`/en`, `/km`), English default. | **Needs owner** | Phase 5 |
 | D-013 | Search | Case-insensitive name/description search with PostgreSQL `pg_trgm`; filters: cuisine, city/province, price level, party size; sort by name or newest. | Proposed | Phase 3 |
 | D-014 | Location | Structured address + city/province + optional latitude/longitude. No map provider in MVP. | Proposed | Phase 3 |
-| D-015 | Repository and versions | Monorepo: `apps/api` (Maven wrapper), `apps/web` (npm). Versions in §5. | Proposed | Phase 1 |
+| D-015 | Repository layout | Monorepo: `apps/api` (Maven wrapper), `apps/web` (npm). | Proposed | Phase 1 |
+| D-016 | Framework versions | Brief names Spring Boot 3 and Next.js 15; both are out of or near the end of free support (§5). Proposal: Spring Boot 4.2 and Next.js 16.5. | **Needs owner** | Phase 1 |
 
-## 5. Selected versions (checked against Maven Central and npm on 2026-12-14)
+## 5. Version choice (checked on 2026-12-14)
 
-| Component | Version | Why |
-|---|---|---|
-| Java | 21 (LTS) | Brief |
-| Spring Boot | 3.5.16 | Latest 3.x release; brief requires Boot 3 |
-| springdoc-openapi | 2.10.x | Supports Boot 3.5 |
-| Testcontainers | managed by the Boot 3.5 BOM | Matches Boot's tested set |
-| JWT | Spring Security OAuth2 Resource Server (Nimbus) | Already part of Spring Security; no extra JWT library |
-| PostgreSQL | 17 (container image `postgres:17-alpine`) | Current stable major |
-| Flyway | managed by the Boot 3.5 BOM (+ `flyway-database-postgresql`) | Required for PostgreSQL support in Flyway 10+ |
-| Next.js | 15.5.x | Brief requires 15; latest 15 line |
-| React | 19.1.x | Version Next 15.5 supports |
-| TypeScript | 5.x | TS 7 exists, but Next 15 targets 5.x |
-| Tailwind CSS | 4.x | Current major |
-| Vitest | latest | Frontend unit tests |
-| Playwright | 1.x latest | E2E tests |
+Sources: Maven Central, npm registry, endoflife.date, start.spring.io metadata.
+
+| Component | Brief | Finding | Proposal (D-016) |
+|---|---|---|---|
+| Spring Boot | 3.x | 3.5 open-source support ended 2026-06-30; last free release 3.5.16 (2026-06-25). Spring Initializr no longer generates 3.x projects. | **4.2.0** (free support to 2027-12-31) |
+| Next.js | 15 | 15.x support ends 2027-01-31 (last release 15.5.29). | **16.5.x** (LTS, support to 2027-10-22) |
+| Java | 21 | Supported by Boot 3.5 and 4.x | 21 |
+| PostgreSQL | — | — | 17 (`postgres:17-alpine`) |
+| Flyway, Testcontainers, Jackson, Hibernate | — | — | Versions managed by the Spring Boot BOM |
+| JWT | — | Spring Security's resource server includes Nimbus JOSE | No separate JWT library |
+| React | — | — | Version required by the chosen Next.js |
+| TypeScript | — | 7.0 is out; Next.js tooling targets 5.x | 5.x |
+| Tailwind CSS | — | — | 4.x |
+| Vitest, Playwright | — | — | Latest stable |
 
 ## 6. Roadmap
 
@@ -129,7 +129,7 @@ Each phase ends with tests run, trace check, a verify report under `docs/verify/
 | Phase | Work | Requirements | Gate before starting |
 |---|---|---|---|
 | 0 | Audit, requirement gaps, decision register, guard fixes | CHORE-001, CHORE-005 | None. **This document.** |
-| 1 | Monorepo scaffold: Spring Boot API with health endpoint, Flyway baseline, Docker Compose PostgreSQL, Next.js app with health page, test harnesses (JUnit + Testcontainers, Vitest, Playwright), env templates | CHORE-004 | D-015 (proposed) |
+| 1 | Monorepo scaffold: Spring Boot API with health endpoint, Flyway baseline, Docker Compose PostgreSQL, Next.js app with health page, test harnesses (JUnit + Testcontainers, Vitest, Playwright), env templates | CHORE-004 | D-015, D-016 |
 | 2 | Authentication and authorization: register (customer, owner), login, refresh rotation, logout, `/me`, roles, error format, rate limit, protected routes | FR-001, FR-002, FR-019, FR-025, NFR-004, NFR-005, NFR-001 | Requirements approved; D-004, D-007, D-009, D-010 |
 | 3 | Restaurant management: onboarding + approval, profile, location, cuisines, hours, images, menus, public discovery/search/detail | FR-003–FR-007, FR-018, FR-020–FR-022, NFR-008 | D-003, D-011, D-013, D-014 |
 | 4 | Tables and reservation engine: table CRUD, availability, booking with exclusion constraint, cancel, history, status transitions, concurrency tests | FR-008–FR-014, NFR-002, NFR-003 | D-001, D-002, D-005, D-006 |
