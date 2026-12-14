@@ -3,7 +3,8 @@ import Link from "next/link";
 import { cuisineName } from "@/components/discovery/options";
 import { RestaurantCard } from "@/components/discovery/RestaurantCard";
 import { SearchForm } from "@/components/discovery/SearchForm";
-import { secondaryLinkClass, textLinkClass } from "@/components/ui/styles";
+import { PlateIcon } from "@/components/icons";
+import { emptyClass, secondaryLinkClass, textLinkClass } from "@/components/ui/styles";
 import { publicGet } from "@/lib/api/server";
 import type { Cuisine, Page, RestaurantSummary } from "@/lib/api/types";
 import { pageMetadata } from "@/lib/i18n/metadata";
@@ -26,59 +27,74 @@ export default async function HomePage() {
   const collator = new Intl.Collator(locale);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <h1 className="font-serif text-4xl tracking-tight sm:text-5xl">{t("home.title")}</h1>
-      <p className="mt-3 text-lg text-stone-600">{t("home.intro")}</p>
-      <div className="mt-8">
-        <SearchForm action={href("/restaurants")} locale={locale} t={t} values={new URLSearchParams()} />
+    <>
+      <div className="border-b border-orange-100 bg-linear-to-br from-amber-100 via-orange-50 to-paper">
+        <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
+          <div className="flex items-center justify-between gap-8">
+            <div className="max-w-2xl">
+              <h1 className="font-serif text-4xl tracking-tight text-balance sm:text-6xl">{t("home.title")}</h1>
+              <p className="mt-4 text-lg text-stone-700 sm:text-xl">{t("home.intro")}</p>
+            </div>
+            <PlateIcon className="hidden size-44 shrink-0 text-orange-800/25 lg:block" />
+          </div>
+          <div className="mt-8">
+            <SearchForm action={href("/restaurants")} locale={locale} t={t} values={new URLSearchParams()} />
+          </div>
+        </div>
       </div>
 
-      {cuisines.length > 0 && (
-        <nav aria-labelledby="cuisines-heading" className="mt-10">
-          <h2 id="cuisines-heading" className="text-lg font-semibold">
-            {t("home.cuisines")}
-          </h2>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {[...cuisines]
-              .sort((a, b) => collator.compare(cuisineName(a, locale), cuisineName(b, locale)))
-              .map((c) => (
-                <li key={c.id}>
-                  <Link href={href(`/restaurants?cuisine=${c.slug}`)} className={secondaryLinkClass}>
-                    {cuisineName(c, locale)}
-                  </Link>
+      <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+        {cuisines.length > 0 && (
+          <nav aria-labelledby="cuisines-heading">
+            <h2 id="cuisines-heading" className="font-serif text-2xl tracking-tight">
+              {t("home.cuisines")}
+            </h2>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {[...cuisines]
+                .sort((a, b) => collator.compare(cuisineName(a, locale), cuisineName(b, locale)))
+                .map((c) => (
+                  <li key={c.id}>
+                    <Link
+                      href={href(`/restaurants?cuisine=${c.slug}`)}
+                      className="inline-block rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-medium transition-colors hover:border-orange-700 hover:bg-orange-50 hover:text-orange-900"
+                    >
+                      {cuisineName(c, locale)}
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          </nav>
+        )}
+
+        <section aria-labelledby="newest-heading" className="mt-12">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="newest-heading" className="font-serif text-2xl tracking-tight">
+              {t("home.newest")}
+            </h2>
+            <Link href={href("/restaurants")} className={textLinkClass}>
+              {t("home.seeAll")}
+            </Link>
+          </div>
+          {newest.items.length === 0 ? (
+            <p className={`${emptyClass} mt-4`}>{t("home.none")}</p>
+          ) : (
+            <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {newest.items.map((r) => (
+                <li key={r.id}>
+                  <RestaurantCard restaurant={r} href={href(`/restaurants/${r.slug}`)} locale={locale} t={t} />
                 </li>
               ))}
-          </ul>
-        </nav>
-      )}
+            </ul>
+          )}
+        </section>
 
-      <section aria-labelledby="newest-heading" className="mt-10">
-        <h2 id="newest-heading" className="text-lg font-semibold">
-          {t("home.newest")}
-        </h2>
-        {newest.items.length === 0 ? (
-          <p className="mt-3 text-stone-600">{t("home.none")}</p>
-        ) : (
-          <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {newest.items.map((r) => (
-              <li key={r.id}>
-                <RestaurantCard restaurant={r} href={href(`/restaurants/${r.slug}`)} locale={locale} t={t} />
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="mt-4">
-          <Link href={href("/restaurants")} className={textLinkClass}>
-            {t("home.seeAll")}
+        <p className="mt-12 flex flex-col items-center gap-3 rounded-3xl border border-orange-200 bg-linear-to-br from-orange-50 to-amber-100 px-6 py-8">
+          <PlateIcon className="size-10 text-orange-800/70" />
+          <Link href={href("/register?type=owner")} className={`${secondaryLinkClass} min-h-11`}>
+            {t("home.listYourRestaurant")}
           </Link>
         </p>
-      </section>
-
-      <p className="mt-10">
-        <Link href={href("/register?type=owner")} className={textLinkClass}>
-          {t("home.listYourRestaurant")}
-        </Link>
-      </p>
-    </div>
+      </div>
+    </>
   );
 }

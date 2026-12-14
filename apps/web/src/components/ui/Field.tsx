@@ -25,11 +25,11 @@ export function Field({ label, error, hint, id, className, ...input }: FieldProp
         id={inputId}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className="mt-1.5 block w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-stone-900 shadow-sm transition focus:border-amber-700 aria-[invalid=true]:border-red-600"
+        className={controlClass}
         {...input}
       />
       {hint && !error && (
-        <p id={hintId} className="mt-1.5 text-sm text-stone-500">
+        <p id={hintId} className="mt-1.5 text-sm text-stone-600">
           {hint}
         </p>
       )}

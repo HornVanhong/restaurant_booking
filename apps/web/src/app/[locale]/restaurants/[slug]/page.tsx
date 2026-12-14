@@ -48,8 +48,8 @@ export default async function RestaurantPage({ params, searchParams }: PageProps
   const id = (name: string) => `${name}-${locale}-${slug}`;
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">
-      <h1 className="font-serif text-4xl tracking-tight">{restaurant.name}</h1>
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <h1 className="font-serif text-4xl tracking-tight break-words sm:text-5xl">{restaurant.name}</h1>
       <p className="mt-2 text-stone-600">
         {restaurant.cuisines.map((c) => cuisineName(c, locale)).join(", ")}
         {restaurant.province && ` · ${t(provinceKey(restaurant.province.code))}`}
@@ -71,16 +71,18 @@ export default async function RestaurantPage({ params, searchParams }: PageProps
           <h2 id={id("photos-heading")} className="sr-only">
             {t("restaurant.photos")}
           </h2>
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid grid-cols-2 gap-3">
             {images.map((image, index) => (
-              <li key={image.url}>
+              <li key={image.url} className={index === 0 || images.length === 2 ? "col-span-2" : ""}>
                 <figure>
                   {/* eslint-disable-next-line @next/next/no-img-element -- served by the API at its stored size */}
                   <img
                     src={image.url}
                     alt={image.altText ?? ""}
                     loading={index === 0 ? "eager" : "lazy"}
-                    className="aspect-[4/3] w-full rounded-xl bg-stone-100 object-cover"
+                    className={`w-full rounded-2xl bg-stone-100 object-cover shadow-card ${
+                      index === 0 ? "aspect-[16/9] lg:aspect-[5/2]" : "aspect-[4/3] lg:aspect-[2/1]"
+                    }`}
                   />
                   {!image.altText && (
                     <figcaption className="mt-1 text-sm text-stone-600">
@@ -94,15 +96,17 @@ export default async function RestaurantPage({ params, searchParams }: PageProps
         </section>
       )}
 
-      <section aria-labelledby={id("about-heading")} className={`${cardClass} mt-8`}>
-        <h2 id={id("about-heading")} className="text-lg font-semibold">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_23rem]">
+      <div className="min-w-0 space-y-6">
+      <section aria-labelledby={id("about-heading")} className={cardClass}>
+        <h2 id={id("about-heading")} className="font-serif text-xl tracking-tight">
           {t("restaurant.about")}
         </h2>
         <p className="mt-2 whitespace-pre-line">{restaurant.description || t("restaurant.noDescription")}</p>
       </section>
 
-      <section aria-labelledby={id("contact-heading")} className={`${cardClass} mt-6`}>
-        <h2 id={id("contact-heading")} className="text-lg font-semibold">
+      <section aria-labelledby={id("contact-heading")} className={cardClass}>
+        <h2 id={id("contact-heading")} className="font-serif text-xl tracking-tight">
           {t("restaurant.contact")}
         </h2>
         <dl className="mt-2 grid gap-3 sm:grid-cols-2">
@@ -141,8 +145,8 @@ export default async function RestaurantPage({ params, searchParams }: PageProps
         </dl>
       </section>
 
-      <section aria-labelledby={id("hours-heading")} className={`${cardClass} mt-6`}>
-        <h2 id={id("hours-heading")} className="text-lg font-semibold">
+      <section aria-labelledby={id("hours-heading")} className={cardClass}>
+        <h2 id={id("hours-heading")} className="font-serif text-xl tracking-tight">
           {t("restaurant.hours")}
         </h2>
         <p className="mb-2 text-sm text-stone-600">
@@ -151,15 +155,21 @@ export default async function RestaurantPage({ params, searchParams }: PageProps
         <OpeningHours hours={restaurant.openingHours} locale={locale} t={t} />
       </section>
 
-      <section aria-labelledby={id("menu-heading")} className={`${cardClass} mt-6`}>
-        <h2 id={id("menu-heading")} className="mb-3 text-lg font-semibold">
+      <section aria-labelledby={id("menu-heading")} className={cardClass}>
+        <h2 id={id("menu-heading")} className="mb-3 font-serif text-xl tracking-tight">
           {t("restaurant.menu")}
         </h2>
         <Menu menu={menu} locale={locale} t={t} />
       </section>
 
-      <section id={id("book")} tabIndex={-1} aria-labelledby={id("book-heading")} className={`${cardClass} mt-6`}>
-        <h2 id={id("book-heading")} className="mb-3 text-lg font-semibold">
+      </div>
+      <section
+        id={id("book")}
+        tabIndex={-1}
+        aria-labelledby={id("book-heading")}
+        className={`${cardClass} @container border-t-4 border-t-orange-800`}
+      >
+        <h2 id={id("book-heading")} className="mb-3 font-serif text-xl tracking-tight">
           {t("booking.title")}
         </h2>
         <BookingPanel
@@ -172,6 +182,7 @@ export default async function RestaurantPage({ params, searchParams }: PageProps
           initialParty={Number.isInteger(party) && party > 0 ? party : undefined}
         />
       </section>
+      </div>
     </div>
   );
 }

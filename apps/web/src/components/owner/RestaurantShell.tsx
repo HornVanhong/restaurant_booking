@@ -6,7 +6,7 @@ import { createContext, useContext } from "react";
 
 import { RequireRole } from "@/components/auth/RequireRole";
 import { Loading } from "@/components/ui/Loading";
-import { textLinkClass } from "@/components/ui/styles";
+import { subNavClass, subNavLinkClass, textLinkClass } from "@/components/ui/styles";
 import { getOwnerRestaurant } from "@/lib/api/owner";
 import type { OwnerRestaurant } from "@/lib/api/types";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -84,14 +84,14 @@ function Frame({ id, children }: { id: string; children: React.ReactNode }) {
 
   return (
     <RestaurantContext.Provider value={{ restaurant, setRestaurant: resource.setData, reload: resource.reload }}>
-      <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
+      <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
         <p className="text-sm">{back}</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <p className="font-serif text-xl break-words">{restaurant.name}</p>
+          <p className="font-serif text-2xl tracking-tight break-words">{restaurant.name}</p>
           <RestaurantStatusBadge status={restaurant.status} />
         </div>
-        <nav aria-label={t("owner.sections")} className="mt-4 border-b border-stone-200">
-          <ul className="flex flex-wrap">
+        <nav aria-label={t("owner.sections")} className={subNavClass}>
+          <ul className="flex flex-wrap gap-1">
             {SECTIONS.map(([name, path]) => {
               const target = href(`/owner/restaurants/${id}${path}`);
               return (
@@ -99,7 +99,7 @@ function Frame({ id, children }: { id: string; children: React.ReactNode }) {
                   <Link
                     href={target}
                     aria-current={pathname === target ? "page" : undefined}
-                    className="block border-b-2 border-transparent px-3 py-2 text-sm font-medium text-stone-700 aria-[current=page]:border-amber-800 aria-[current=page]:text-stone-900"
+                    className={subNavLinkClass}
                   >
                     {t(`owner.nav.${name}`)}
                   </Link>

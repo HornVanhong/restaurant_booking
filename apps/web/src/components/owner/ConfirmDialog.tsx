@@ -89,7 +89,7 @@ export function ConfirmDialog(props: Props) {
           e.preventDefault();
           close();
         }}
-        className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-2xl border border-stone-200 p-6 text-left backdrop:bg-stone-900/50"
+        className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-3xl border border-stone-200 p-6 text-left backdrop:bg-stone-950/55"
       >
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           <h2 id={titleId} className="text-lg font-semibold">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { secondaryLinkClass } from "@/components/ui/styles";
 import type { Translate } from "@/lib/i18n/translate";
 
 interface Props {
@@ -11,7 +12,7 @@ interface Props {
 
 export function Pagination({ page, totalPages, hrefFor, t }: Props) {
   if (totalPages <= 1) return null;
-  const link = "rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium hover:bg-stone-50";
+  const link = secondaryLinkClass;
   return (
     <nav aria-label={t("common.pagination")} className="mt-8 flex flex-wrap items-center justify-center gap-3">
       {page > 0 && (

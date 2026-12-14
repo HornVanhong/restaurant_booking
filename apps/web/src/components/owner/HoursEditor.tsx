@@ -330,7 +330,7 @@ function Exceptions({ restaurantId, timeZone, exceptions, reload }: ExceptionsPr
             type="checkbox"
             checked={draft.closed}
             onChange={(e) => set({ closed: e.target.checked })}
-            className="size-5 accent-amber-800"
+            className="size-5 accent-orange-800"
           />
           {t("owner.hours.closedAllDay")}
         </label>

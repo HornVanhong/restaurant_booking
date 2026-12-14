@@ -47,7 +47,7 @@ export function AuditTable({ events, onActor, onRestaurant }: Props) {
         const details = Object.entries(event.details);
         return (
           <li key={event.id} className={`${cardClass} space-y-2`}>
-            <p className="font-medium">{action}</p>
+            <p className="border-b border-stone-100 pb-2 font-semibold">{action}</p>
             <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[10rem_1fr]">
               <dt className="text-stone-600">{t("admin.audit.time")}</dt>
               <dd>{when}</dd>

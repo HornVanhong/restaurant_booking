@@ -41,7 +41,7 @@ export function RequireRole({ roles, children }: { roles?: Role[]; children: Rea
       <section role="alert" className="mx-auto max-w-lg py-16 text-center">
         <h1 className="font-serif text-2xl text-stone-900">{t("auth.noAccessTitle")}</h1>
         <p className="mt-3 text-stone-600">{t("auth.noAccessBody")}</p>
-        <Link href={href(ROLE_HOME[user.role])} className="mt-6 inline-block font-medium text-amber-800 underline">
+        <Link href={href(ROLE_HOME[user.role])} className="mt-6 inline-block font-medium text-orange-800 underline">
           {t("auth.goToAccount")}
         </Link>
       </section>

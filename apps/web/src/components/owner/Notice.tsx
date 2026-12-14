@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { alertClass, successClass } from "@/components/ui/styles";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { MessageKey, Values } from "@/lib/i18n/translate";
 
@@ -51,7 +52,7 @@ export function Notice({ notice }: { notice: NoticeState | null }) {
         tabIndex={-1}
         className={
           notice?.tone === "success"
-            ? "rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+            ? successClass
             : "sr-only"
         }
       >
@@ -63,7 +64,7 @@ export function Notice({ notice }: { notice: NoticeState | null }) {
           ref={error}
           role="alert"
           tabIndex={-1}
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          className={alertClass}
         >
           {text}
         </div>

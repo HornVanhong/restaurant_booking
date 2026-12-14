@@ -111,7 +111,7 @@ export function BookingPanel({ slug, timeZone, booking, initialDate, initialPart
 
   return (
     <div>
-      <form onSubmit={findTimes} noValidate className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-start">
+      <form onSubmit={findTimes} noValidate className="grid gap-4 @xl:grid-cols-[1fr_1fr_auto] @xl:items-start">
         <div>
           <label htmlFor={dateId} className="block text-sm font-medium text-stone-800">
             {t("booking.date")}
@@ -159,7 +159,7 @@ export function BookingPanel({ slug, timeZone, booking, initialDate, initialPart
             ))}
           </select>
         </label>
-        <Button type="submit" busy={result.kind === "loading"} className="sm:mt-7">
+        <Button type="submit" busy={result.kind === "loading"} className="min-h-11 @xl:mt-7">
           {t("booking.findTimes")}
         </Button>
       </form>
@@ -184,11 +184,11 @@ export function BookingPanel({ slug, timeZone, booking, initialDate, initialPart
             <p className="text-sm text-stone-600">
               {t("booking.zoneNote", { zone: zoneLabel(timeZone, new Date(slots[0].startsAt)) })}
             </p>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(5.75rem,1fr))] gap-2">
               {slots.map((slot) => (
                 <label
                   key={slot.startsAt}
-                  className="flex cursor-pointer items-center gap-2 rounded-lg border border-stone-300 bg-white px-3 py-2 has-[:checked]:border-amber-700 has-[:checked]:bg-amber-50"
+                  className="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-300 bg-white px-3 py-2 tabular-nums transition-colors hover:border-orange-700 hover:bg-orange-50 has-[:checked]:border-orange-800 has-[:checked]:bg-orange-100 has-[:checked]:font-semibold"
                 >
                   <input
                     type="radio"
@@ -196,7 +196,7 @@ export function BookingPanel({ slug, timeZone, booking, initialDate, initialPart
                     value={slot.startsAt}
                     checked={selected === slot.startsAt}
                     onChange={() => setSelected(slot.startsAt)}
-                    className="size-4 accent-amber-800"
+                    className="size-4 accent-orange-800"
                   />
                   {formatTime(slot.startsAt, timeZone)}
                 </label>

@@ -12,6 +12,7 @@ import { useFocusFirstInvalid } from "@/components/ui/useFocusFirstInvalid";
 import type { Locale, User } from "@/lib/auth/types";
 import { compact, fromApiError, phoneError, type FieldErrors } from "@/lib/auth/validation";
 import { localizePath } from "@/lib/i18n/config";
+import { successClass } from "@/components/ui/styles";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { MessageKey } from "@/lib/i18n/translate";
 import { replacePage } from "@/lib/navigation";
@@ -64,7 +65,7 @@ export function ProfileForm({ user }: { user: User }) {
     <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-5">
       <FormAlert message={formError && t(formError)} />
       {saved && (
-        <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <p role="status" className={successClass}>
           {t("profile.saved")}
         </p>
       )}

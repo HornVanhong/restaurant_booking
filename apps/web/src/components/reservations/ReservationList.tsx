@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { RequireRole } from "@/components/auth/RequireRole";
-import { cardClass, textLinkClass } from "@/components/ui/styles";
+import { cardClass, emptyClass, subNavClass, subNavLinkClass, textLinkClass } from "@/components/ui/styles";
 import { listMyReservations } from "@/lib/api/booking";
 import { errorMessageKey } from "@/lib/api/errorMessages";
 import type { Page, Reservation } from "@/lib/api/types";
@@ -28,7 +28,7 @@ export function ReservationList() {
 export function ReservationItem({ reservation: r }: { reservation: Reservation }) {
   const { locale, t, href } = useI18n();
   return (
-    <li className={cardClass}>
+    <li className={`${cardClass} border-l-4 border-l-orange-800`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-serif text-lg">
@@ -36,7 +36,7 @@ export function ReservationItem({ reservation: r }: { reservation: Reservation }
               {r.restaurant.name}
             </Link>
           </p>
-          <p>
+          <p className="mt-1 font-medium">
             {formatDate(r.localDate, locale)}, {formatTime(r.startsAt, r.restaurant.timeZone)}
           </p>
           <p className="text-sm text-stone-600">
@@ -45,7 +45,7 @@ export function ReservationItem({ reservation: r }: { reservation: Reservation }
         </div>
         <StatusBadge status={r.status} />
       </div>
-      <p className="mt-3">
+      <p className="mt-3 border-t border-stone-100 pt-3 text-sm">
         <Link href={href(`/account/reservations/${r.id}`)} className={textLinkClass}>
           {t("reservations.view", { reference: r.reference })}
         </Link>
@@ -79,13 +79,13 @@ function ListContent() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="font-serif text-3xl tracking-tight">{t("reservations.title")}</h1>
-      <nav aria-label={t("reservations.tabs")} className="mt-6 flex gap-2 border-b border-stone-200">
+      <nav aria-label={t("reservations.tabs")} className={`${subNavClass} flex flex-wrap gap-1`}>
         {SCOPES.map((s) => (
           <Link
             key={s}
             href={href(`/account/reservations?scope=${s}`)}
             aria-current={s === scope ? "page" : undefined}
-            className="border-b-2 border-transparent px-4 py-2 font-medium text-stone-700 aria-[current=page]:border-amber-800 aria-[current=page]:text-stone-900"
+            className={subNavLinkClass}
           >
             {t(`reservations.${s}`)}
           </Link>
@@ -97,7 +97,7 @@ function ListContent() {
         ) : !page ? (
           <p aria-busy="true">{t("common.loading")}</p>
         ) : page.items.length === 0 ? (
-          <p>
+          <p className={emptyClass}>
             {t(scope === "upcoming" ? "reservations.emptyUpcoming" : "reservations.emptyPast")}{" "}
             <Link href={href("/restaurants")} className={textLinkClass}>
               {t("reservations.findRestaurant")}

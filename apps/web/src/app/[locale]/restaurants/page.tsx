@@ -4,7 +4,7 @@ import { Pagination } from "@/components/discovery/Pagination";
 import { RestaurantCard } from "@/components/discovery/RestaurantCard";
 import { ResultsHeading } from "@/components/discovery/ResultsHeading";
 import { SearchForm } from "@/components/discovery/SearchForm";
-import { textLinkClass } from "@/components/ui/styles";
+import { emptyClass, textLinkClass, warningClass } from "@/components/ui/styles";
 import { toApiSearch } from "@/lib/api/search";
 import { publicGet } from "@/lib/api/server";
 import type { Cuisine, Page, RestaurantSummary } from "@/lib/api/types";
@@ -43,12 +43,12 @@ export default async function RestaurantsPage({ searchParams }: PageProps<"/[loc
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <h1 className="font-serif text-3xl tracking-tight">{t("search.title")}</h1>
+      <h1 className="font-serif text-3xl tracking-tight sm:text-4xl">{t("search.title")}</h1>
       <div className="mt-6">
         <SearchForm action={href("/restaurants")} locale={locale} t={t} values={query} cuisines={cuisines} />
       </div>
       {ignored.length > 0 && (
-        <p role="status" className="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <p role="status" className={`mt-4 ${warningClass}`}>
           {t("search.ignored", {
             filters: ignored.map((name) => (FILTER_LABEL[name] ? t(FILTER_LABEL[name]) : name.slice(0, 30))).join(", "),
           })}
@@ -56,14 +56,14 @@ export default async function RestaurantsPage({ searchParams }: PageProps<"/[loc
       )}
       <ResultsHeading signature={query.toString()}>{t("search.count", { count: results.totalElements })}</ResultsHeading>
       {results.items.length === 0 ? (
-        <p className="mt-3">
+        <p className={`${emptyClass} mt-4`}>
           {t("search.empty")}{" "}
           <Link href={href("/restaurants")} className={textLinkClass}>
             {t("search.clear")}
           </Link>
         </p>
       ) : (
-        <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {results.items.map((r) => (
             <li key={r.id}>
               <RestaurantCard restaurant={r} href={href(`/restaurants/${r.slug}`)} locale={locale} t={t} />

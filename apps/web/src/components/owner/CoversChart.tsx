@@ -62,7 +62,9 @@ export function CoversChart({ title, bars }: { title: string; bars: Bar[] }) {
               >
                 {i === peak && <span className="mb-0.5 text-xs text-stone-700">{bar.value}</span>}
                 <div
-                  className={`w-full max-w-6 shrink-0 rounded-t ${active === i ? "bg-amber-900" : "bg-amber-700"}`}
+                  className={`w-full max-w-6 shrink-0 rounded-t-md bg-linear-to-t transition-colors ${
+                    active === i ? "from-orange-950 to-orange-800" : "from-orange-800 to-orange-600"
+                  }`}
                   style={{ height: `${(bar.value / top) * 100}%` }}
                 />
               </div>

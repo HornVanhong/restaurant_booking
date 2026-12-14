@@ -45,7 +45,7 @@ function Links({ hrefFor }: { hrefFor: (locale: Locale) => string }) {
             lang={locale}
             aria-current={locale === current ? "true" : undefined}
             onClick={(e) => choose(e, locale)}
-            className="inline-block rounded-lg px-2 py-2 text-stone-700 hover:bg-stone-100 aria-[current=true]:font-semibold aria-[current=true]:underline"
+            className="inline-block rounded-lg px-2 py-2 text-stone-700 hover:bg-orange-50 aria-[current=true]:font-semibold aria-[current=true]:underline aria-[current=true]:underline-offset-4"
           >
             {t(`nav.switchTo.${locale}`)}
           </a>

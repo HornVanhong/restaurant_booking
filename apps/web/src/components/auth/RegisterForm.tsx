@@ -93,7 +93,7 @@ export function RegisterForm() {
                 value={type.value}
                 checked={accountType === type.value}
                 onChange={() => setAccountType(type.value)}
-                className="mt-1 size-4 accent-amber-800"
+                className="mt-1 size-4 accent-orange-800"
               />
               <span>
                 <span className="block text-sm font-semibold text-stone-900">{t(type.label)}</span>

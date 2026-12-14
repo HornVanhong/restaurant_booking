@@ -31,11 +31,11 @@ export function OpeningHours({ hours, locale, t }: Props) {
           {WEEKDAYS.map((day) => {
             const intervals = hours.weekly.filter((i) => i.day === day);
             return (
-              <tr key={day} className="border-t border-stone-100 align-top">
-                <th scope="row" className="py-2 pr-4 font-medium">
+              <tr key={day} className="border-t border-stone-100 align-top even:bg-stone-50">
+                <th scope="row" className="rounded-l-lg py-2.5 pr-4 pl-2 font-medium">
                   {weekdayName(day, locale)}
                 </th>
-                <td className="py-2">
+                <td className="rounded-r-lg py-2.5 pr-2 text-right tabular-nums">
                   {intervals.length
                     ? intervals.map((i) => <div key={i.opens}>{range(i.opens, i.closes, t)}</div>)
                     : t("restaurant.closed")}

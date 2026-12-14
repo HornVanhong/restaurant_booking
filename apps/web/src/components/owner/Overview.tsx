@@ -127,7 +127,14 @@ function Checklist({ restaurant: r }: { restaurant: OwnerRestaurant }) {
                 <ul className="mt-2 space-y-1">
                   {group.items.map(([item, done, page]) => (
                     <li key={item} className="flex flex-wrap items-center gap-2">
-                      <span aria-hidden="true">{done ? "✓" : "○"}</span>
+                      <span
+                        aria-hidden="true"
+                        className={`flex size-6 items-center justify-center rounded-full text-sm ${
+                          done ? "bg-emerald-100 text-emerald-800" : "border border-dashed border-stone-400"
+                        }`}
+                      >
+                        {done ? "✓" : "○"}
+                      </span>
                       {done ? (
                         <span>{t(`owner.overview.item.${item}`)}</span>
                       ) : (
@@ -172,7 +179,7 @@ function Today({ restaurant: r }: { restaurant: OwnerRestaurant }) {
         return (
           <section className={`${cardClass} space-y-3`}>
             <h2 className="font-semibold">{t("owner.overview.today", { date: formatDate(date, locale) })}</h2>
-            <p className="flex flex-wrap gap-x-4">
+            <p className="flex flex-wrap gap-2 font-medium [&>span]:rounded-xl [&>span]:bg-orange-50 [&>span]:px-4 [&>span]:py-2 [&>span]:text-orange-900">
               <span>{t("owner.overview.todayReservations", { count: active })}</span>
               <span>{t("owner.overview.todayCovers", { count: figures.totals.covers })}</span>
             </p>

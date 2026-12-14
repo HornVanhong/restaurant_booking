@@ -1,6 +1,6 @@
 import Form from "next/form";
 
-import { controlClass } from "@/components/ui/styles";
+import { cardClass, controlClass, primaryButtonClass } from "@/components/ui/styles";
 import type { Cuisine } from "@/lib/api/types";
 import type { Locale } from "@/lib/i18n/config";
 import type { Translate } from "@/lib/i18n/translate";
@@ -53,7 +53,7 @@ export function SearchForm({ action, locale, t, values, cuisines }: Props) {
       action={action}
       role="search"
       aria-label={t("search.formLabel")}
-      className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      className={`${cardClass} grid gap-4 sm:grid-cols-2 lg:grid-cols-4`}
     >
       <label className="block text-sm font-medium text-stone-800">
         {t("search.name")}
@@ -98,11 +98,8 @@ export function SearchForm({ action, locale, t, values, cuisines }: Props) {
           options={[["name", t("search.sortName")], ["newest", t("search.sortNewest")]]}
         />
       )}
-      <div className="flex items-end">
-        <button
-          type="submit"
-          className="w-full rounded-lg bg-stone-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-stone-800"
-        >
+      <div className={`flex items-end ${cuisines ? "lg:col-span-2" : ""}`}>
+        <button type="submit" className={`${primaryButtonClass} min-h-11 w-full`}>
           {t("search.submit")}
         </button>
       </div>

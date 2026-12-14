@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { RequireRole } from "@/components/auth/RequireRole";
+import { subNavClass, subNavLinkClass } from "@/components/ui/styles";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
 const SECTIONS = [
@@ -29,10 +30,10 @@ function Frame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const root = href("/admin");
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
-      <p className="font-serif text-xl">{t("admin.title")}</p>
-      <nav aria-label={t("admin.sections")} className="mt-4 border-b border-stone-200">
-        <ul className="flex flex-wrap">
+    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+      <p className="font-serif text-2xl tracking-tight">{t("admin.title")}</p>
+      <nav aria-label={t("admin.sections")} className={subNavClass}>
+        <ul className="flex flex-wrap gap-1">
           {SECTIONS.map(([name, path]) => {
             const target = `${root}${path}`;
             const current = path ? pathname === target || pathname.startsWith(`${target}/`) : pathname === target;
@@ -41,7 +42,7 @@ function Frame({ children }: { children: React.ReactNode }) {
                 <Link
                   href={target}
                   aria-current={current ? "page" : undefined}
-                  className="block border-b-2 border-transparent px-3 py-2 text-sm font-medium text-stone-700 aria-[current=page]:border-amber-800 aria-[current=page]:text-stone-900"
+                  className={subNavLinkClass}
                 >
                   {t(`admin.nav.${name}`)}
                 </Link>

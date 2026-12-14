@@ -67,7 +67,7 @@ function DetailContent() {
           ref={announcementRef}
           tabIndex={-1}
           role={announcement.error ? "alert" : "status"}
-          className="mt-4 rounded-lg border border-stone-300 bg-white px-4 py-3"
+          className="mt-4 rounded-xl border border-l-4 border-stone-300 border-l-stone-700 bg-white px-4 py-3"
         >
           {t(announcement.message)}
         </p>
@@ -114,12 +114,15 @@ function ConfirmedBanner({ reference }: { reference: string }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   return (
-    <div role="status" className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4">
+    <div role="status" className="mt-4 rounded-2xl border border-l-4 border-emerald-200 border-l-emerald-700 bg-emerald-50 px-5 py-4">
       <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold text-emerald-900">
         {t("booking.confirmed")}
       </h2>
-      <p>
-        {t("booking.reference")}: <strong>{reference}</strong>
+      <p className="mt-2">
+        {t("booking.reference")}:{" "}
+        <strong className="inline-block rounded-lg border border-emerald-300 bg-white px-2.5 py-0.5 font-mono text-lg tracking-wider break-all">
+          {reference}
+        </strong>
       </p>
     </div>
   );
@@ -141,7 +144,12 @@ function Details({ reservation: r }: { reservation: Reservation }) {
       `${formatDate(r.localDate, locale)}, ${formatTime(r.startsAt, zone)} (${zoneLabel(zone, new Date(r.startsAt))})`,
     ],
     [t("booking.party"), t("booking.people", { count: r.partySize })],
-    [t("booking.reference"), r.reference],
+    [
+      t("booking.reference"),
+      <span key="ref" className="font-mono tracking-wider">
+        {r.reference}
+      </span>,
+    ],
   ];
   if (r.notes) rows.push([t("reservations.notes"), r.notes]);
   if (r.status === "CONFIRMED") rows.push([t("reservations.deadline"), formatDateTime(r.cancellationDeadline, zone, locale)]);

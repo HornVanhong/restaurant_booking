@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReservationStatus } from "@/lib/api/types";
+import { badgeClass } from "@/components/ui/styles";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
 const STYLE: Record<ReservationStatus, { icon: string; className: string }> = {
@@ -15,7 +16,7 @@ export function StatusBadge({ status }: { status: ReservationStatus }) {
   const { t } = useI18n();
   const style = STYLE[status];
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-medium ${style.className}`}>
+    <span className={`${badgeClass} ${style.className}`}>
       <span aria-hidden="true">{style.icon}</span>
       {t(`reservations.statusName.${status}`)}
     </span>

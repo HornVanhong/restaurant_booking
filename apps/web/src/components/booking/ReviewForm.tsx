@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
-import { cardClass, controlClass, textLinkClass } from "@/components/ui/styles";
+import { alertClass, cardClass, controlClass, textLinkClass } from "@/components/ui/styles";
 import { createReservation } from "@/lib/api/booking";
 import { errorMessageKey, fieldErrorKeys } from "@/lib/api/errorMessages";
 import { ApiError } from "@/lib/api/errors";
@@ -92,7 +92,7 @@ export function ReviewForm({ restaurant, date, partySize, startsAt }: Props) {
 
   return (
     <div className="space-y-6">
-      <dl className={`${cardClass} grid gap-4 sm:grid-cols-2`}>
+      <dl className={`${cardClass} grid gap-4 border-t-4 border-t-orange-800 sm:grid-cols-2`}>
         <div>
           <dt className="text-sm text-stone-600">{t("booking.restaurantLabel")}</dt>
           <dd className="font-medium">{restaurant.name}</dd>
@@ -121,7 +121,7 @@ export function ReviewForm({ restaurant, date, partySize, startsAt }: Props) {
 
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         {error && (
-          <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          <div role="alert" className={alertClass}>
             <p>{t(error.message)}</p>
             {slotGone && (
               <Link href={backHref} className={textLinkClass}>

@@ -81,7 +81,7 @@ export function UserList() {
             <p role="status" className="text-sm text-stone-600">
               {page.items.length === 0 ? t("admin.users.none") : t("admin.users.count", { count: page.totalElements })}
             </p>
-            <ul className="space-y-3">
+            <ul className="grid gap-3 md:grid-cols-2">
               {page.items.map((user) => (
                 <li key={user.id} className={`${cardClass} space-y-1`}>
                   <div className="flex flex-wrap items-start justify-between gap-2">

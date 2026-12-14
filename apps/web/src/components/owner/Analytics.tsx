@@ -62,9 +62,9 @@ export function Analytics({ restaurantId, timeZone }: { restaurantId: string; ti
 
 function Tile({ label, value, note }: { label: string; value: number; note?: string }) {
   return (
-    <div className="rounded-xl border border-stone-200 bg-white p-4">
+    <div className="rounded-2xl border border-stone-200 border-t-4 border-t-orange-800 bg-white p-4 shadow-card">
       <dt className="text-sm text-stone-600">{label}</dt>
-      <dd className="mt-1 text-3xl font-semibold">{value}</dd>
+      <dd className="mt-1 font-serif text-3xl font-semibold tabular-nums">{value}</dd>
       {note && <dd className="mt-1 text-sm text-stone-600">{note}</dd>}
     </div>
   );
@@ -117,14 +117,14 @@ function Results({ data }: { data: Figures }) {
             role="region"
             aria-label={t(unit === "month" ? "owner.analytics.tableMonth" : "owner.analytics.tableDay")}
             tabIndex={0}
-            className="relative max-h-96 overflow-auto rounded-xl border border-stone-200 bg-white"
+            className="relative max-h-96 overflow-auto rounded-2xl border border-stone-200 bg-white shadow-card"
           >
             <table className="w-full text-sm">
               <caption className="px-3 py-2 text-left font-semibold">
                 {t(unit === "month" ? "owner.analytics.tableMonth" : "owner.analytics.tableDay")}
               </caption>
               <thead>
-                <tr className="border-b border-stone-200 text-left">
+                <tr className="border-b border-stone-200 bg-stone-100 text-left">
                   <th scope="col" className="px-3 py-2">
                     {period}
                   </th>
@@ -140,7 +140,7 @@ function Results({ data }: { data: Figures }) {
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.key} className="border-b border-stone-100">
+                  <tr key={row.key} className="border-b border-stone-100 even:bg-stone-50 hover:bg-orange-50">
                     <th scope="row" className="px-3 py-1.5 text-left font-normal">
                       {label(row.key)}
                     </th>

@@ -132,11 +132,11 @@ function Group({ title, total, rows }: { title: string; total: number; rows: (re
   const { t } = useI18n();
   const id = useId();
   return (
-    <section aria-labelledby={id} className={cardClass}>
+    <section aria-labelledby={id} className={`${cardClass} border-t-4 border-t-orange-800`}>
       <h2 id={id} className="text-sm font-medium text-stone-600">
         {title}
       </h2>
-      <p className="mt-1 text-3xl font-semibold">{total}</p>
+      <p className="mt-1 font-serif text-4xl font-semibold tabular-nums">{total}</p>
       <table className="mt-3 w-full text-sm">
         <caption className="sr-only">{title}</caption>
         <thead className="sr-only">

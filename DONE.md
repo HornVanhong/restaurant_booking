@@ -134,3 +134,9 @@
 - **Work:** the admin statistics no longer count deleted accounts. FR-030..FR-032 and NFR-012 marked Verified by the owner.
 - **Verification:** `docs/verify/VERIFY-2026-12-15-spec-008-deployment.md` §6.
 - **Verified by:** Claude (Sonnet 5.5)
+
+## 2026-12-15 - CHORE-018 visual and UX polish
+- **Req IDs:** CHORE-018 (NFR-006, NFR-009, NFR-011 rechecked)
+- **Work:** styling and layout of the customer, owner and admin screens in `apps/web`. No API, route or behaviour changes.
+- **Verification:** `docs/verify/VERIFY-2026-12-15-chore-018-ui-polish.md`.
+- **Verified by:** Claude (Sonnet 5.5)
