@@ -48,8 +48,10 @@ docker compose up -d db
 | `:3000/api/v1/**` | Forwarded by Next.js to the API (same-origin API) |
 | `POST /api/v1/auth/register`, `/login`, `/refresh`, `/logout` | Accounts and sessions (SPEC-001) |
 | `GET`/`PATCH /api/v1/me` | Signed-in user's profile |
-| `GET /api/v1/restaurants`, `/restaurants/{slug}`, `/restaurants/{slug}/menu`, `/cuisines`, `/media/{key}` | Public search, detail, menu, cuisines, images (SPEC-002) |
-| `/api/v1/owner/restaurants/**` | Owner: restaurants, submission, hours, images, menu (`RESTAURANT_OWNER`, own restaurants only) |
+| `GET /api/v1/restaurants`, `/restaurants/{slug}`, `/restaurants/{slug}/menu`, `/cuisines`, `/media/{key}` | Public search (incl. `partySize`), detail, menu, cuisines, images (SPEC-002, SPEC-003) |
+| `GET /api/v1/restaurants/{slug}/availability?date=&partySize=` | Public: bookable times for a local date (SPEC-003) |
+| `POST /api/v1/restaurants/{slug}/reservations`, `/api/v1/me/reservations/**` | Customer: book (optional `Idempotency-Key`), list, view, cancel (`CUSTOMER`) |
+| `/api/v1/owner/restaurants/**` | Owner: restaurants, submission, hours, images, menu, booking settings, tables, reservations (`RESTAURANT_OWNER`, own restaurants only) |
 | `/api/v1/admin/restaurants/**`, `/admin/cuisines`, `/admin/audit-events` | Admin: review, cuisines, audit log (`ADMIN`) |
 | `GET :8080/api/v1/docs`, `:8080/api/v1/docs/ui` | OpenAPI document and Swagger UI |
 

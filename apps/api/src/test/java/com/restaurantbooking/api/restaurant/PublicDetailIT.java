@@ -60,7 +60,8 @@ class PublicDetailIT {
 				.returnResult(Map.class).getResponseBody();
 
 		Restaurants.assertKeys(detail, "id", "slug", "name", "priceLevel", "province", "locality", "cuisines",
-				"coverImage", "description", "phone", "website", "timeZone", "address", "images", "openingHours");
+				"coverImage", "description", "phone", "website", "timeZone", "address", "images", "openingHours",
+				"booking"); // "booking" added by SPEC-003 §2.10 (TC-097)
 		Restaurants.assertKeys((Map<?, ?>) detail.get("address"), "line", "locality", "province", "latitude", "longitude");
 		assertThat(detail.get("website")).isEqualTo("https://example.com/menu");
 		assertThat(detail.get("timeZone")).isEqualTo("Asia/Phnom_Penh");

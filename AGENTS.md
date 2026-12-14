@@ -16,7 +16,7 @@ A multi-restaurant reservation platform. Customers discover participating restau
 - Docker Compose: local development dependencies.
 - Frontend tests: Vitest and Playwright. Backend tests: JUnit 5 and Testcontainers.
 
-Versions in use: Spring Boot 4.2 and Next.js 16.5 (owner decision D-016, replacing Boot 3 / Next 15, which are out of or near the end of support). Phases 1 (foundation), 2 (authentication, SPEC-001) and 3 (restaurant management and discovery, SPEC-002) are implemented. See `docs/architecture/ARCHITECTURE.md` and `docs/PHASE-0-AUDIT.md`.
+Versions in use: Spring Boot 4.2 and Next.js 16.5 (owner decision D-016, replacing Boot 3 / Next 15, which are out of or near the end of support). Phases 1 (foundation), 2 (authentication, SPEC-001), 3 (restaurant management and discovery, SPEC-002) and 4 (tables, availability and reservations, SPEC-003) are implemented. See `docs/architecture/ARCHITECTURE.md` and `docs/PHASE-0-AUDIT.md`.
 
 ## Development commands
 

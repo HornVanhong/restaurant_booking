@@ -25,7 +25,17 @@ public enum ErrorCode {
 	CUISINE_IN_USE(HttpStatus.CONFLICT, "Cuisine in use"),
 	IMAGE_LIMIT_REACHED(HttpStatus.CONFLICT, "Image limit reached"),
 	MENU_LIMIT_REACHED(HttpStatus.CONFLICT, "Menu limit reached"),
+	SLOT_UNAVAILABLE(HttpStatus.CONFLICT, "Slot unavailable"),
+	OVERLAPPING_RESERVATION(HttpStatus.CONFLICT, "Overlapping reservation"),
+	RESERVATION_LIMIT_REACHED(HttpStatus.CONFLICT, "Reservation limit reached"),
+	CANCELLATION_WINDOW_PASSED(HttpStatus.CONFLICT, "Cancellation window passed"),
+	TABLE_LABEL_TAKEN(HttpStatus.CONFLICT, "Table label already in use"),
+	TABLE_IN_USE(HttpStatus.CONFLICT, "Table in use"),
+	TABLE_LIMIT_REACHED(HttpStatus.CONFLICT, "Table limit reached"),
+	TIME_ZONE_LOCKED(HttpStatus.CONFLICT, "Time zone locked"),
 	PROFILE_INCOMPLETE(HttpStatus.UNPROCESSABLE_CONTENT, "Profile incomplete"),
+	SLOT_NOT_OFFERED(HttpStatus.UNPROCESSABLE_CONTENT, "Slot not offered"),
+	IDEMPOTENCY_KEY_REUSED(HttpStatus.UNPROCESSABLE_CONTENT, "Idempotency key reused"),
 	RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "Too many requests"),
 	INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Internal error");
 

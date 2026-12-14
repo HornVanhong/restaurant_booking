@@ -43,6 +43,11 @@ public interface RestaurantRepository extends JpaRepository<Restaurant, UUID> {
 	@Query("select count(r) > 0 from Restaurant r where r.slug = :slug and r.id <> :exceptId")
 	boolean slugTakenByOther(String slug, UUID exceptId);
 
+	/** SPEC-003 §2.9: whether a time-zone change must be refused. */
+	@Query(value = "SELECT EXISTS (SELECT 1 FROM reservations WHERE restaurant_id = :id AND status = 'CONFIRMED' "
+			+ "AND starts_at >= :now)", nativeQuery = true)
+	boolean hasUpcomingReservations(UUID id, java.time.Instant now);
+
 	@Query("select count(r) > 0 from Restaurant r join r.cuisines c where c.id = :cuisineId")
 	boolean usesCuisine(UUID cuisineId);
 }

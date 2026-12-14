@@ -87,9 +87,15 @@ public class OwnerRestaurantService {
 	@Transactional
 	public OwnerRestaurantView update(Actor actor, UUID id, RestaurantInput in) {
 		Restaurant restaurant = access.requireOwned(id, actor);
+		String zoneBefore = restaurant.getTimeZone();
 		List<FieldError> errors = new ArrayList<>();
 		String slug = editor.requestedSlug(in, errors);
 		editor.apply(restaurant, in, false, errors);
+		if (!restaurant.getTimeZone().equals(zoneBefore) && restaurants.hasUpcomingReservations(id, clock.instant())) {
+			// SPEC-003 §2.9: upcoming reservations were booked against the current zone.
+			throw new ApiException(ErrorCode.TIME_ZONE_LOCKED,
+					"The time zone cannot change while the restaurant has upcoming confirmed reservations.");
+		}
 		if (slug != null) {
 			if (restaurants.slugTakenByOther(slug, id)) {
 				throw slugTaken();

@@ -2,6 +2,18 @@
 
 > **Last Updated:** 2026-12-14
 
+## 2026-12-14 - Phase 4 tables, availability and reservations
+- **Req IDs:** CHORE-008 — FR-004 (`partySize`), FR-005 (`booking` block, TC-053), FR-006, FR-007 (time-zone lock), FR-008, FR-009, FR-010, FR-011, FR-012, FR-013, FR-014, NFR-001, NFR-002, NFR-003, NFR-005, NFR-008 (SPEC-003)
+- **Work:**
+  - Flyway `V4__reservations.sql`: booking settings on `restaurants`; `dining_tables`; `reservations` with the exclusion constraint `reservations_no_overlap`, a composite table FK and a per-customer idempotency index. `guest_phone` is nullable.
+  - Domain: `SlotCalculator` (wall-clock grid, DST gap and overlap) and `TableAllocator`.
+  - JDBC repositories.
+  - Services and endpoints for owner settings and tables, public availability, customer booking (lock, recheck, retry on `23P01`/`40P01`, Idempotency-Key replay), the customer's list, detail and cancel, and the owner's list, cancel, complete and no-show with audit.
+  - Time-zone lock; `partySize` discovery filter; public `booking` block.
+- **Fixed during verification:** concurrent conflicting inserts could deadlock (`40P01`) and return 500 (no overbooking); these are now retried. V4 constraint name clash renamed before first apply.
+- **Verification:** `docs/verify/VERIFY-2026-12-14-spec-003-reservations.md`. API 93 unit + 96 integration tests, web 40 unit + 10 e2e, guard tests OK, trace check OK, HTTP smoke test on the rebuilt stack. TC-070–TC-099 and TC-053 Pass. Traceability: FR-004, FR-006, FR-008–FR-014, NFR-001, NFR-002, NFR-003, NFR-005, NFR-008 Verified (FRD statuses await the owner).
+- **Verified by:** Claude (Opus 5.5)
+
 ## 2026-12-14 - Phase 4 specification
 - **Req IDs:** CHORE-003 — FR-004 (`partySize`), FR-006, FR-008, FR-009, FR-010, FR-011, FR-012, FR-013, FR-014, NFR-001, NFR-002, NFR-003, NFR-005, NFR-008
 - **Work:** `docs/specs/SPEC-003-tables-availability-reservations.md`; TC-070–TC-099 in TEST-PLAN (Not run); traceability rows linked, FR-009–FR-014, NFR-002, NFR-003 moved from Approved-Unspecified to Approved. Owner set FR-003, FR-005, FR-007, FR-018, FR-020, FR-021, FR-022, NFR-010 to Verified in the FRD.

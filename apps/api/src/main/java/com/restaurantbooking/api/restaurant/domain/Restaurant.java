@@ -15,6 +15,7 @@ import com.restaurantbooking.api.common.error.ErrorCode;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -78,6 +79,9 @@ public class Restaurant {
 
 	@Column(name = "approved_at")
 	private Instant approvedAt;
+
+	@Embedded
+	private BookingSettings bookingSettings = new BookingSettings();
 
 	@Version
 	private long version;
@@ -204,6 +208,10 @@ public class Restaurant {
 		this.weeklyHours.addAll(intervals);
 	}
 
+	public void replaceBookingSettings(BookingSettings settings) {
+		this.bookingSettings = settings;
+	}
+
 	public void touch(Instant now) {
 		this.updatedAt = now;
 	}
@@ -268,6 +276,10 @@ public class Restaurant {
 
 	public String getStatusReason() {
 		return statusReason;
+	}
+
+	public BookingSettings getBookingSettings() {
+		return bookingSettings;
 	}
 
 	public Instant getApprovedAt() {

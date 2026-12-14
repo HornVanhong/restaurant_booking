@@ -19,6 +19,7 @@ import com.restaurantbooking.api.restaurant.application.PublicRestaurantQuery.So
 import com.restaurantbooking.api.restaurant.application.RestaurantViews.CuisineView;
 import com.restaurantbooking.api.restaurant.application.RestaurantViews.RestaurantDetail;
 import com.restaurantbooking.api.restaurant.application.RestaurantViews.RestaurantSummary;
+import com.restaurantbooking.api.restaurant.domain.BookingSettings;
 import com.restaurantbooking.api.restaurant.domain.Province;
 import com.restaurantbooking.api.restaurant.domain.Slugs;
 
@@ -29,8 +30,8 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping("/api/v1")
 public class PublicRestaurantController {
 
-	private static final Set<String> SEARCH_PARAMS = Set.of("q", "cuisine", "province", "priceLevel", "sort", "page",
-			"size");
+	private static final Set<String> SEARCH_PARAMS = Set.of("q", "cuisine", "province", "priceLevel", "partySize", "sort",
+			"page", "size");
 	private static final Pattern PRICE_LEVELS = Pattern.compile("^[1-4](,[1-4])*$");
 
 	private final PublicRestaurantQuery query;
@@ -67,6 +68,10 @@ public class PublicRestaurantController {
 				params.error("priceLevel", "must be one or more of 1, 2, 3, 4 separated by commas");
 			}
 		}
+		Integer partySize = null;
+		if (params.string("partySize") != null) {
+			partySize = params.integer("partySize", 0, 1, BookingSettings.MAX_PARTY_SIZE);
+		}
 		Sort sort = Sort.name;
 		String sortText = params.string("sort");
 		if (sortText != null) {
@@ -80,7 +85,7 @@ public class PublicRestaurantController {
 		int page = params.page();
 		int size = params.size();
 		params.validate();
-		return query.search(new SearchCriteria(q, cuisine, province, levels, sort, page, size));
+		return query.search(new SearchCriteria(q, cuisine, province, levels, partySize, sort, page, size));
 	}
 
 	@GetMapping("/restaurants/{slug}")

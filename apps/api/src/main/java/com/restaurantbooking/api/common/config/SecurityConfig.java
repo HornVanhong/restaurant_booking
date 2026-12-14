@@ -71,7 +71,10 @@ class SecurityConfig {
 				if (docsEnabled) {
 					auth.requestMatchers("/api/v1/docs", "/api/v1/docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
 				}
-				// Public discovery and images (SPEC-002 §3.3); read-only.
+				// Booking and own reservations: customers only (SPEC-003 §2.8; D-004 no guest booking).
+				auth.requestMatchers(HttpMethod.POST, "/api/v1/restaurants/*/reservations").hasRole("CUSTOMER");
+				auth.requestMatchers("/api/v1/me/reservations", "/api/v1/me/reservations/**").hasRole("CUSTOMER");
+				// Public discovery, availability and images (SPEC-002 §3.3, SPEC-003 §3.3); read-only.
 				auth.requestMatchers(HttpMethod.GET, "/api/v1/restaurants", "/api/v1/restaurants/**", "/api/v1/cuisines",
 						"/api/v1/media/**").permitAll();
 				auth.requestMatchers("/api/v1/admin/**").hasRole("ADMIN");

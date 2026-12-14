@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import com.restaurantbooking.api.restaurant.domain.BookingSettings;
 import com.restaurantbooking.api.restaurant.domain.Cuisine;
 import com.restaurantbooking.api.restaurant.domain.DailyInterval;
 import com.restaurantbooking.api.restaurant.domain.LocalTimes;
@@ -127,6 +128,16 @@ public final class RestaurantViews {
 	public record RestaurantDetail(UUID id, String slug, String name, Integer priceLevel, ProvinceView province,
 			String locality, List<CuisineView> cuisines, ImageRef coverImage, String description, String phone,
 			String website, String timeZone, AddressView address, List<PublicImage> images,
-			OpeningHoursView openingHours) {
+			OpeningHoursView openingHours, BookingInfoView booking) {
+	}
+
+	/** Public booking policy of a restaurant (SPEC-003 §3.4). {@code bookable}: it has an active table. */
+	public record BookingInfoView(int partySizeMin, int partySizeMax, int horizonDays, int slotIntervalMinutes,
+			int durationMinutes, int customerCancelCutoffMinutes, boolean bookable) {
+
+		static BookingInfoView of(BookingSettings s, boolean bookable) {
+			return new BookingInfoView(s.partySizeMin(), s.partySizeMax(), s.horizonDays(), s.slotIntervalMinutes(),
+					s.durationMinutes(), s.customerCancelCutoffMinutes(), bookable);
+		}
 	}
 }

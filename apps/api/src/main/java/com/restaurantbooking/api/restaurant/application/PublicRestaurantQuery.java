@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.restaurantbooking.api.common.error.ApiException;
 import com.restaurantbooking.api.common.web.PageResponse;
 import com.restaurantbooking.api.restaurant.application.RestaurantViews.AddressView;
+import com.restaurantbooking.api.restaurant.application.RestaurantViews.BookingInfoView;
 import com.restaurantbooking.api.restaurant.application.RestaurantViews.CuisineView;
 import com.restaurantbooking.api.restaurant.application.RestaurantViews.ExceptionView;
 import com.restaurantbooking.api.restaurant.application.RestaurantViews.ImageRef;
@@ -40,8 +41,8 @@ public class PublicRestaurantQuery {
 		name, newest
 	}
 
-	public record SearchCriteria(String q, String cuisine, String province, List<Integer> priceLevels, Sort sort,
-			int page, int size) {
+	public record SearchCriteria(String q, String cuisine, String province, List<Integer> priceLevels,
+			Integer partySize, Sort sort, int page, int size) {
 	}
 
 	private final NamedParameterJdbcTemplate jdbc;
@@ -82,6 +83,13 @@ public class PublicRestaurantQuery {
 			where.append(" AND r.price_level IN (:levels)");
 			params.addValue("levels", c.priceLevels());
 		}
+		if (c.partySize() != null) {
+			// SPEC-003 §2.10: within the restaurant's party limits and seatable at one active table (D-001, D-013).
+			where.append(" AND :party BETWEEN r.party_size_min AND r.party_size_max AND EXISTS (SELECT 1 FROM "
+					+ "dining_tables t WHERE t.restaurant_id = r.id AND t.active AND t.min_capacity <= :party "
+					+ "AND t.capacity >= :party)");
+			params.addValue("party", c.partySize());
+		}
 		String order = c.sort() == Sort.newest ? " ORDER BY r.approved_at DESC, r.id" : " ORDER BY lower(r.name), r.id";
 		Long total = jdbc.queryForObject("SELECT count(*) FROM restaurants r" + where, params, Long.class);
 		record Row(UUID id, String slug, String name, Integer priceLevel, String province, String locality) {
@@ -116,9 +124,12 @@ public class PublicRestaurantQuery {
 				.stream().map(ExceptionView::of).toList();
 		OpeningHoursView hours = new OpeningHoursView(r.getWeeklyHours().stream().map(WeeklyIntervalView::of).toList(),
 				upcoming);
+		Boolean bookable = jdbc.queryForObject(
+				"SELECT EXISTS (SELECT 1 FROM dining_tables WHERE restaurant_id = :id AND active)",
+				new MapSqlParameterSource("id", r.getId()), Boolean.class);
 		return new RestaurantDetail(r.getId(), r.getSlug(), r.getName(), r.getPriceLevel(), ProvinceView.of(r.getProvince()),
 				r.getLocality(), cuisines, cover, r.getDescription(), r.getPhone(), r.getWebsite(), r.getTimeZone(),
-				AddressView.of(r), images, hours);
+				AddressView.of(r), images, hours, BookingInfoView.of(r.getBookingSettings(), Boolean.TRUE.equals(bookable)));
 	}
 
 	/** The approved restaurant with this slug; any other status is indistinguishable from an unknown slug. */

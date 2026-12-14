@@ -42,3 +42,12 @@
 - Named Docker volumes are created with the mount point's ownership from the image: create the directory and `chown` it in the Dockerfile so the non-root user can write.
 - The integration tests share one database and the bootstrap admin is limited to 5 logins per minute; tests reuse one admin session and filter results by a unique name token.
 
+## 2026-12-14 - Reservations (SPEC-003)
+- An exclusion constraint does not only raise `23P01`. Two concurrent inserts that conflict can wait on each other and fail with a deadlock (`40P01`, which Spring turns into `PessimisticLockingFailureException`). Retry both. Run concurrency tests several times: a single green run hid this, and 2 of 3 repeats returned 500.
+- The PostgreSQL driver is a runtime dependency, so `PSQLException` cannot be referenced. Read `SQLException.getSQLState()` from `NestedExceptionUtils.getMostSpecificCause(ex)`, and tell unique indexes apart by the constraint name in the message.
+- Naming a table check `<table>_<column>_check` can collide with the name PostgreSQL generates for a column-level `CHECK` on that column (`42710 already exists`). Give table-level checks descriptive names.
+- Idempotency: two requests with the same key serialize on the customer row lock. The second must recheck the key *after* the lock; otherwise it sees the first reservation as an overlap and returns 409 instead of a replay.
+- `SELECT ... FOR UPDATE` with joins locks every joined row; use `FOR UPDATE OF <alias>` to lock only the reservation.
+- A Hibernate native query auto-flushes dirty entities first. The time-zone lock check runs after the change is applied in memory, so it relies on the transaction rolling back when it throws.
+- Concurrency ITs need real parallel HTTP requests (JDK `HttpClient` against `@LocalServerPort`, started together by a latch). `RestTestClient` calls in a loop are sequential.
+

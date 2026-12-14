@@ -3,7 +3,7 @@
 > **Implements:** FR-008 (booking rules and evaluating hours), FR-009, FR-010, FR-011, FR-012, FR-013, FR-014, NFR-002, NFR-003; the `partySize` filter of FR-004 (D-013); the Phase 4 part of FR-006, NFR-001, NFR-005 and NFR-008
 > **Decisions:** D-001, D-002, D-005, D-006, D-007, D-010, D-011, D-013 (`docs/PHASE-0-AUDIT.md` §4)
 > **Author / role:** Claude (Opus 5.5) / architect
-> **Status:** Approved (written under the owner's instruction of 2026-12-14 to specify Phase 4); the §9.1 choices need owner approval before CHORE-008 starts
+> **Status:** Approved (written under the owner's instruction of 2026-12-14 to specify Phase 4); §9.1 choices approved by the owner on 2026-12-14
 > **Last Updated:** 2026-12-14
 
 ---
@@ -23,13 +23,15 @@ Customers see and cancel their own reservations within the cancellation window (
 | Package | Contents |
 |---|---|
 | `restaurant.domain` | `BookingSettings` (embeddable on `Restaurant`) |
-| `booking.domain` | `DiningTable`, `Reservation`, `ReservationStatus`, `CancelledBy`, `SlotCalculator` (pure), `TableAllocator` (pure), `ReservationReference` |
-| `booking.infrastructure` | `DiningTableRepository`, `ReservationRepository`, `ReservationInserter` (JDBC insert that maps SQLState `23P01`) |
-| `booking.application` | `BookingSettingsService`, `TableService`, `AvailabilityService`, `ReservationService` (create, customer reads, customer cancel), `OwnerReservationService` |
-| `booking.api` | `OwnerBookingSettingsController`, `OwnerTableController`, `PublicAvailabilityController`, `CustomerReservationController`, `OwnerReservationController`, DTO records |
+| `booking.domain` | `ReservationStatus`, `CancelledBy`, `SlotCalculator` (pure), `TableAllocator` (pure), `ReservationReference` |
+| `booking.infrastructure` | `DiningTableRepository` and `ReservationRepository`: `NamedParameterJdbcTemplate` repositories that return records (`TableRow`, `ReservationRow`) |
+| `booking.application` | `BookingSettingsService`, `TableService`, `AvailabilityService`, `ReservationService` (create with the retry loop, customer reads, customer cancel), `OwnerReservationService`, `BookingViews` (response records) |
+| `booking.api` | `OwnerBookingController` (settings and tables), `OwnerReservationController`, `PublicAvailabilityController`, `CustomerReservationController`, `Dates` (strict date parsing) |
+
+As built: tables and reservations have no JPA entities. Locking (`FOR UPDATE`), the exclusion-constraint insert and the SQLState checks need exact SQL, so the booking module uses JDBC repositories that return records. `Restaurant` stays a JPA entity, and `BookingSettings` is embedded in it.
 
 The rules from SPEC-001 and SPEC-002 still hold:
-- Entities stay in `application`; controllers exchange records only.
+- Entities stay in `application`; controllers exchange records only. (The booking module has no entities; see above.)
 - Owner paths go through `RestaurantAccess`.
 - Services read the time from the injected `Clock`.
 - PATCH bodies use setter classes (absent = unchanged, `null` = clear), per BUG-002 and `LESSONS_LEARNED.md`.
@@ -121,10 +123,11 @@ Examples (the unit tests TC-073 and TC-074 use these):
       - `status = CONFIRMED`;
       - `ends_at = startsAt + duration` and `blocked_until = ends_at + buffer`;
       - `time_zone` = the restaurant's current zone;
-      - `guest_name` = the customer's `displayName` and `guest_phone` = their profile phone, both snapshots (§9.1 #7);
+      - `guest_name` = the customer's `displayName` and `guest_phone` = their profile phone, both snapshots (§9.1 #7). The profile phone is optional (SPEC-001), so `guest_phone` is nullable and a customer without a phone can book; owners then see `"phone": null`;
       - `reference`: 8 random characters from the Crockford base-32 alphabet. A collision on the unique index generates a new reference and retries the insert.
 5. **Retry on conflict.**
    - **Conflicting commit:** a concurrent transaction may commit an overlapping row on the same table first. The insert then fails with SQLState `23P01` from the exclusion constraint.
+   - **Deadlock:** two inserts that conflict under the exclusion constraint can wait on each other. PostgreSQL then aborts one of them with SQLState `40P01` (deadlock) instead of `23P01`. This is retried the same way, after a random 5–50 ms pause.
    - **Retry:** the attempt rolls back and runs again from step 4.1, in a new transaction, at most 5 attempts in total.
    - **Out of attempts:** the response is `409 SLOT_UNAVAILABLE`.
    - **Guarantee:** the constraint, not the application check, is what makes overbooking impossible. The retry only finds the next free table.
@@ -282,7 +285,7 @@ Flyway `V4__reservations.sql`. `btree_gist` is already installed by V1.
   - `starts_at`, `ends_at`, `blocked_until` (all `timestamptz`);
   - `time_zone varchar(64)`;
   - `status varchar(12) CHECK IN ('CONFIRMED','CANCELLED','COMPLETED','NO_SHOW')`;
-  - `guest_name varchar(100)`, `guest_phone varchar(20)`, `notes varchar(500)`;
+  - `guest_name varchar(100) NOT NULL`, `guest_phone varchar(20)` (nullable: the profile phone is optional), `notes varchar(500)`;
   - `idempotency_key varchar(100)`, `request_hash char(64)`;
   - `cancelled_by varchar(12) CHECK IN ('CUSTOMER','RESTAURANT','ADMIN')`, `cancellation_reason varchar(500)`;
   - `status_changed_at`, `status_changed_by_user_id → users`;
@@ -403,7 +406,7 @@ Flyway `V4__reservations.sql`. `btree_gist` is already installed by V1.
 
 ## 9. Open Questions
 
-### 9.1 Choices made in this SPEC (need owner approval)
+### 9.1 Choices made in this SPEC (approved by owner 2026-12-14)
 
 1. **Calendar date.** Slots belong to the local calendar date they start on. The after-midnight part of a Saturday overnight interval is listed under Sunday.
 2. **DST rules.** Local times inside a DST gap are not offered. The repeated hour on a fall-back night is offered once (the first occurrence). Durations are real elapsed minutes.
@@ -428,3 +431,12 @@ Flyway `V4__reservations.sql`. `btree_gist` is already installed by V1.
 - Notifications on booking or cancellation: FR-016 (post-MVP; D-009).
 - Owner analytics: FR-023, Phase 6.
 - A booking rate limit and load targets: Phase 8 (NFR-007, FR-Q-008).
+
+## 10. As-built notes (CHORE-008, 2026-12-14)
+
+These implementation details differ from or add to the text above. None changes an interface, a rule or a §9.1 choice.
+
+1. **JDBC repositories.** Tables and reservations are read and written through JDBC repositories that return records, not JPA entities (§2.1).
+2. **Deadlock retry.** Under load, two conflicting inserts can deadlock (SQLState `40P01`) instead of raising `23P01`. TC-081 showed this: in 2 of 3 repeated runs a losing request returned `500`, although no overbooking occurred. Creation now retries `40P01` within the same 5-attempt limit (§2.6).
+3. **Constraint name.** The cancellation consistency check is named `reservations_cancellation_consistency`. The first name, `reservations_cancelled_by_check`, collided with the name PostgreSQL generates for the column check on `cancelled_by`, and V4 failed to apply. V4 had not been applied anywhere when it was renamed.
+4. **`guest_phone`.** Nullable, per the owner's note of 2026-12-14 (§2.6, §4).
