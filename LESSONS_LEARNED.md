@@ -19,3 +19,15 @@
 - PostgreSQL 18 images store data under `/var/lib/postgresql/<major>/`; mount the volume at `/var/lib/postgresql`.
 - Host port 5432 may already be taken on a developer machine; set `DB_PORT` in `.env` (for example `55432`).
 - macOS has no `timeout` command; do not use it in scripts meant for macOS.
+
+## 2026-12-14 - Authentication (SPEC-001)
+- The Next.js rewrite proxy does not add `X-Forwarded-For` and passes a client-supplied one through unchanged (`base-server.js` only sets it with `??=`; external rewrites skip even that). Never key security decisions on the client IP seen behind it; see BUG-001 / audit D-017.
+- Strict refresh-token reuse detection signs users out if two tabs refresh with the same cookie. Serialise refreshes with one in-flight promise per tab and `navigator.locks` across tabs.
+- Next.js renders its own empty `role="alert"` route announcer; scope Playwright alert locators to `getByRole("main")`.
+- A client route guard that redirects anonymous users to `/login?next=…` races an explicit sign-out's own navigation. Track a "signing out" state that resets on route change.
+- `eslint-plugin-react-hooks` rejects `setState` inside `useEffect`; reset state on prop/route change during render instead.
+- `@testing-library/react` only auto-cleans the DOM when Vitest globals are on; this project registers `cleanup` in `vitest.setup.ts`.
+- Hibernate schema validation rejects a `String` field mapped to `char(n)` (`bpchar`); use `varchar(n)`.
+- With Spring Security active, unknown paths and wrong methods return `401` for anonymous callers before Spring MVC sees them; tests for `404`/`405` mapping must authenticate.
+- Spring Boot 4 uses Jackson 3 (`tools.jackson.*`); annotations stay in `com.fasterxml.jackson.annotation`.
+- Testcontainers can fail once with `Could not connect to Ryuk` (Docker socket broken pipe); rerun before debugging code.

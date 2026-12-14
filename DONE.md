@@ -2,6 +2,12 @@
 
 > **Last Updated:** 2026-12-14
 
+## 2026-12-14 - Phase 2 authentication and authorization
+- **Req IDs:** CHORE-006 — FR-001, FR-002, FR-019, FR-025, NFR-001 (role level), NFR-004, NFR-005 (SPEC-001)
+- **Work:** API: registration (customer/owner), login, rotating refresh tokens with reuse detection, logout, `/me` profile, role rules for `/api/v1/admin/**` and `/api/v1/owner/**`, RFC 9457 errors, login/registration rate limits plus a per-account login limit, admin bootstrap, OpenAPI at `/api/v1/docs`, Flyway `V2__identity.sql`. Web: in-memory access token, single-flight and cross-tab-locked refresh, `AuthProvider`, `RequireRole`, `/login`, `/register`, `/account`, `/owner`, `/admin`.
+- **Verification:** `docs/verify/VERIFY-2026-12-14-spec-001-authentication.md`. API 25 unit + 41 integration tests, web 40 unit + 10 e2e, lint/typecheck clean, trace check OK. TC-001–TC-036 Pass. Open: BUG-001 (client IP behind the web proxy).
+- **Verified by:** Claude (Opus 5.5)
+
 ## 2026-12-14 - Phase 2 specification
 - **Req IDs:** CHORE-003 (FR-001, FR-002, FR-019, FR-025, NFR-001, NFR-004, NFR-005)
 - **Work:** `docs/specs/SPEC-001-authentication-authorization.md`; TC-001–TC-035 in `docs/tests/TEST-PLAN.md`; matrix rows for the seven requirements moved to `Approved` with SPEC/TC links. Handed to developer role as CHORE-006.

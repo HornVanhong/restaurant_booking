@@ -2,7 +2,7 @@
 
 A multi-restaurant reservation platform for Cambodia: customers find restaurants and book tables, restaurant owners manage their venues and bookings, and administrators run the platform. No online payments in the initial release.
 
-**Status:** project foundation (Phase 1) only. The API serves health checks and database migrations; the web app serves a placeholder page and health checks. No booking features exist yet. Roadmap: `docs/PHASE-0-AUDIT.md` §6; tasks: `TODO.md`.
+**Status:** Phases 1–2 done. Customers and restaurant owners can register, sign in, stay signed in across reloads, sign out, and edit their profile; the API enforces roles. Restaurants and booking do not exist yet. Roadmap: `docs/PHASE-0-AUDIT.md` §6; tasks: `TODO.md`.
 
 ## Requirements
 
@@ -14,7 +14,7 @@ A multi-restaurant reservation platform for Cambodia: customers find restaurants
 
 ```bash
 git config core.hooksPath .githooks       # enable repository guards (once per clone)
-cp .env.example .env                      # then set DB_PASSWORD in .env
+cp .env.example .env                      # then set DB_PASSWORD and APP_JWT_SECRET in .env
 (cd apps/web && npm ci)
 ```
 
@@ -46,6 +46,11 @@ docker compose up -d db
 | `GET :3000/healthz` | Web server is running |
 | `GET :3000/healthz/ready` | Web server can reach a ready API; `503` otherwise |
 | `:3000/api/v1/**` | Forwarded by Next.js to the API (same-origin API) |
+| `POST /api/v1/auth/register`, `/login`, `/refresh`, `/logout` | Accounts and sessions (SPEC-001) |
+| `GET`/`PATCH /api/v1/me` | Signed-in user's profile |
+| `GET :8080/api/v1/docs`, `:8080/api/v1/docs/ui` | OpenAPI document and Swagger UI |
+
+Web pages: `/register`, `/login`, `/account`, `/owner` (restaurant owners), `/admin` (administrators). Open the app at `http://localhost:3000`. The refresh cookie is `Secure`; browsers accept it over plain HTTP on `localhost`, which the e2e tests exercise.
 
 ## Configuration
 
@@ -54,6 +59,11 @@ Set in `.env` (see `.env.example`). Compose and the natively run API both read t
 | Variable | Default | Meaning |
 |---|---|---|
 | `DB_PASSWORD` | none (required) | PostgreSQL password |
+| `APP_JWT_SECRET` | none (required) | Base64 HMAC key for access tokens, at least 32 bytes (`openssl rand -base64 48`) |
+| `APP_JWT_ISSUER` | `restaurant-booking-api` | Access-token issuer |
+| `APP_BOOTSTRAP_ADMIN_EMAIL`, `APP_BOOTSTRAP_ADMIN_PASSWORD` | empty | If both set, creates this administrator at API start when the email is not yet registered |
+| `APP_AUTH_COOKIE_SECURE` | `true` | `Secure` flag on the refresh cookie |
+| `APP_API_DOCS_ENABLED` | `true` | Serve OpenAPI docs; set `false` in production |
 | `DB_NAME` | `restaurant_booking` | Database name |
 | `DB_USERNAME` | `restaurant_booking` | Database user |
 | `DB_HOST` | `localhost` | Database host for the API (Compose sets `db`) |
@@ -69,6 +79,7 @@ python3 -m unittest discover -s .claude/hooks -p "test_*.py"   # guard self-test
 python3 .claude/hooks/trace_check.py                          # requirement traceability
 (cd apps/api && ./mvnw verify)                                # API unit + integration tests (needs Docker)
 (cd apps/web && npm run lint && npm run typecheck && npm test) # web lint, types, unit tests
+docker compose up -d db api                                   # e2e needs the API and database
 (cd apps/web && npx playwright install chromium && npm run test:e2e)  # web end-to-end tests
 ```
 

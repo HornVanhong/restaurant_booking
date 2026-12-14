@@ -1,0 +1,10 @@
+# Test-only settings. The secret below is a throwaway value for Testcontainers runs, not a real credential.
+app:
+  auth:
+    jwt:
+      secret: dGVzdC1vbmx5LWp3dC1zZWNyZXQtZm9yLWludGVncmF0aW9uLXRlc3RzLTEyMzQ1Njc4OTA=
+    rate-limit:
+      registrations: 100000
+    bootstrap-admin:
+      email: Admin@Test.Example
+      password: bootstrap-admin-password

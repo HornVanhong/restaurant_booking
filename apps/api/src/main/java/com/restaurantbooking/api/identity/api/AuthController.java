@@ -1,0 +1,78 @@
+package com.restaurantbooking.api.identity.api;
+
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.restaurantbooking.api.common.error.ApiException;
+import com.restaurantbooking.api.common.error.ErrorCode;
+import com.restaurantbooking.api.identity.api.AuthDtos.AuthResponse;
+import com.restaurantbooking.api.identity.api.AuthDtos.LoginRequest;
+import com.restaurantbooking.api.identity.api.AuthDtos.RegisterRequest;
+import com.restaurantbooking.api.identity.application.AuthSession;
+import com.restaurantbooking.api.identity.application.AuthenticationService;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+
+@RestController
+@RequestMapping("/api/v1/auth")
+public class AuthController {
+
+	/** Required on cookie-authenticated endpoints; a cross-site form cannot send it (SPEC-001 §2.5). */
+	public static final String CSRF_HEADER = "X-CSRF-Guard";
+
+	private final AuthenticationService auth;
+	private final RefreshCookies cookies;
+
+	public AuthController(AuthenticationService auth, RefreshCookies cookies) {
+		this.auth = auth;
+		this.cookies = cookies;
+	}
+
+	@PostMapping("/register")
+	ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest body, HttpServletRequest request) {
+		AuthSession session = auth.register(body.accountType().role(), body.email(), body.password(), body.displayName(),
+				body.phone(), request.getRemoteAddr());
+		return respond(HttpStatus.CREATED, session);
+	}
+
+	@PostMapping("/login")
+	ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest body, HttpServletRequest request) {
+		return respond(HttpStatus.OK, auth.login(body.email(), body.password(), request.getRemoteAddr()));
+	}
+
+	@PostMapping("/refresh")
+	ResponseEntity<AuthResponse> refresh(@CookieValue(name = RefreshCookies.NAME, required = false) String token,
+			@RequestHeader(name = CSRF_HEADER, required = false) String guard) {
+		requireCsrfHeader(guard);
+		return respond(HttpStatus.OK, auth.refresh(token));
+	}
+
+	@PostMapping("/logout")
+	ResponseEntity<Void> logout(@CookieValue(name = RefreshCookies.NAME, required = false) String token,
+			@RequestHeader(name = CSRF_HEADER, required = false) String guard) {
+		requireCsrfHeader(guard);
+		auth.logout(token);
+		return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, cookies.clear().toString()).build();
+	}
+
+	private ResponseEntity<AuthResponse> respond(HttpStatus status, AuthSession session) {
+		return ResponseEntity.status(status)
+				.header(HttpHeaders.SET_COOKIE, cookies.issue(session.refreshToken().value(), session.refreshToken().expiresAt()).toString())
+				.header(HttpHeaders.CACHE_CONTROL, "no-store")
+				.body(AuthResponse.of(session));
+	}
+
+	private static void requireCsrfHeader(String guard) {
+		if (!"1".equals(guard)) {
+			throw new ApiException(ErrorCode.CSRF_HEADER_MISSING, "The " + CSRF_HEADER + " header is required.");
+		}
+	}
+}

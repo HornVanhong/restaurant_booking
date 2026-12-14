@@ -2,18 +2,27 @@ package com.restaurantbooking.api;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@AutoConfigureRestTestClient
-@Import(TestcontainersConfiguration.class)
+import com.restaurantbooking.api.support.IntegrationTest;
+import com.restaurantbooking.api.support.TestApi;
+
+@IntegrationTest
 class HealthEndpointIT {
 
 	@Autowired
 	private RestTestClient client;
+
+	@Autowired
+	private JdbcTemplate jdbc;
+
+	@Value("${app.auth.bootstrap-admin.email}")
+	private String adminEmail;
+
+	@Value("${app.auth.bootstrap-admin.password}")
+	private String adminPassword;
 
 	@Test
 	void healthIsUp() {
@@ -44,9 +53,23 @@ class HealthEndpointIT {
 
 	@Test
 	void sensitiveActuatorEndpointsAreNotExposed() {
+		String admin = new TestApi(client, jdbc).login(adminEmail, adminPassword).bearer();
 		for (String path : new String[] {"/actuator/env", "/actuator/beans", "/actuator/configprops", "/actuator/heapdump"}) {
-			client.get().uri(path).exchange().expectStatus().isNotFound();
+			client.get().uri(path).exchange().expectStatus().isUnauthorized();
+			// Not served even to an administrator: the endpoint is not exposed at all.
+			client.get().uri(path).header("Authorization", admin).exchange().expectStatus().isNotFound();
 		}
+	}
+
+
+	@Test
+	void openApiDocumentIsPublishedWithAuthEndpoints() {
+		client.get().uri("/api/v1/docs").exchange()
+				.expectStatus().isOk()
+				.expectBody().jsonPath("$.info.title").isEqualTo("Restaurant Booking Platform API")
+				.jsonPath("$.paths['/api/v1/auth/login']").exists()
+				.jsonPath("$.paths['/api/v1/me']").exists()
+				.jsonPath("$.components.securitySchemes.bearer.scheme").isEqualTo("bearer");
 	}
 
 }

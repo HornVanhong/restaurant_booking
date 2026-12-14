@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Fraunces, Geist } from "next/font/google";
+
+import { AuthProvider } from "@/components/auth/AuthProvider";
+import { SiteHeader } from "@/components/SiteHeader";
+
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const serif = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Restaurant Booking Platform",
@@ -14,8 +16,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={`${sans.variable} ${serif.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col bg-stone-50 font-sans text-stone-900">
+        <AuthProvider>
+          <SiteHeader />
+          <main className="flex flex-1 flex-col">{children}</main>
+        </AuthProvider>
+      </body>
     </html>
   );
 }

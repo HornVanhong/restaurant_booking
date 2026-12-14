@@ -103,6 +103,7 @@ All decisions except the production image-storage provider (D-008) were approved
 | D-013 | Search | Case-insensitive name/description search with PostgreSQL `pg_trgm`; filters: cuisine, city/province, price level, party size; sort by name or newest. | **Approved by owner 2026-12-14** | Phase 3 |
 | D-014 | Location | Structured address + city/province + optional latitude/longitude. No map provider in MVP. | **Approved by owner 2026-12-14** | Phase 3 |
 | D-015 | Repository layout | Monorepo: `apps/api` (Maven wrapper), `apps/web` (npm). | **Approved by owner 2026-12-14** | Phase 1 |
+| D-017 | Edge proxy and client IP | Found in Phase 2 verification (BUG-001): the Next.js rewrite proxy passes client-supplied `X-Forwarded-For` through and adds none, so per-IP rate limits are spoofable or shared. Proposal: in deployment, an edge reverse proxy (TLS termination) routes `/api/v1/**` to the API and the rest to the web app, and overwrites `X-Forwarded-For`; only the edge is publicly exposed. | **Needs owner** | Phase 9 |
 | D-016 | Framework versions | Brief names Spring Boot 3 and Next.js 15; both are out of or near the end of free support (§5). Spring Boot 4.2 and Next.js 16.5. | **Approved by owner 2026-12-14** | Phase 1 |
 
 ## 5. Version choice (checked on 2026-12-14)

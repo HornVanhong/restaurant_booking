@@ -70,10 +70,13 @@ Duplicate email returns `409 EMAIL_ALREADY_REGISTERED`. This discloses that the 
 
 In-memory fixed window per API instance (`LoginRateLimiter`, injectable `Clock`):
 - Login: 5 attempts per 60 s per (client IP, normalized email); counted before the password check.
+- Login, per account: 20 attempts per 15 min per normalized email, regardless of IP. Added during implementation (2026-12-14) because the client IP behind the Next.js proxy can be spoofed (see below); it bounds password guessing on one account. Additive to D-004.
 - Registration: 10 per 60 s per client IP.
 - Exceeded: `429 RATE_LIMITED` with `Retry-After` seconds.
 
 Client IP = `HttpServletRequest.getRemoteAddr()` with `server.forward-headers-strategy=native` (Tomcat trusts `X-Forwarded-For` only from private-network proxies such as the Next.js server). Limits are per instance; a shared store is needed before running more than one API instance (Phase 9).
+
+**Known limitation (BUG-001, found in verification):** the Next.js rewrite proxy forwards a client-supplied `X-Forwarded-For` unchanged and adds none when it is absent. Behind it, the API sees either a spoofable value or the web server's own address. Per-IP limits are therefore not reliable until an edge proxy that overwrites `X-Forwarded-For` sits in front of web and API (audit D-017, Phase 9). The per-account login limit above does not depend on the IP.
 
 ### 2.9 Authorization rules (NFR-001, role level)
 
@@ -179,7 +182,7 @@ CREATE TABLE refresh_tokens (
   id          uuid PRIMARY KEY,
   user_id     uuid NOT NULL REFERENCES users(id),
   family_id   uuid NOT NULL,
-  token_hash  char(64) NOT NULL UNIQUE,
+  token_hash  varchar(64) NOT NULL UNIQUE,
   created_at  timestamptz NOT NULL,
   expires_at  timestamptz NOT NULL,
   used_at     timestamptz,
@@ -204,6 +207,7 @@ New configuration (`.env.example`): `APP_JWT_SECRET` (required), `APP_JWT_ISSUER
 | Unknown email vs wrong password | Identical status, code, and body |
 | Suspended user, correct password | `403 ACCOUNT_SUSPENDED`; wrong password still `401` |
 | 6th login attempt in 60 s for same IP+email | `429` with `Retry-After`, even with the correct password |
+| 21st login attempt in 15 min for one email, each from a different claimed IP | `429` (per-account limit) |
 | Refresh cookie missing, unknown, expired, or revoked | `401 REFRESH_TOKEN_INVALID` |
 | Rotated refresh token presented again | `401 REFRESH_TOKEN_REUSED`; whole family revoked |
 | Same refresh token sent twice concurrently | Exactly one `200` |
@@ -227,6 +231,7 @@ New configuration (`.env.example`): `APP_JWT_SECRET` (required), `APP_JWT_ISSUER
 | FR-001: Given invalid credentials, when login is attempted, then access is denied without revealing account details | TC-006 | integration |
 | FR-001: disabled account is denied | TC-007 | integration |
 | FR-001 / D-004: login rate limit | TC-008 | integration |
+| FR-001: per-account login limit is independent of client IP | TC-036 | integration |
 | FR-019: owner self-registration creates `RESTAURANT_OWNER` | TC-011 | integration |
 | FR-019: Given a request for the administrator role, then no administrator is created | TC-012 | integration |
 | D-007: first admin comes only from bootstrap config | TC-013 | integration |

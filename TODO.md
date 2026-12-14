@@ -1,6 +1,6 @@
 # TODO - Restaurant Booking Platform
 
-> **Status:** Phase 2 (SPEC-001) in progress
+> **Status:** Phase 2 verified; next: Phase 3 SPEC (CHORE-003) and CHORE-007
 > **Last Updated:** 2026-12-14
 
 ## Critical rules
@@ -17,10 +17,10 @@
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |---|---|---|---|---|---|
 | CHORE-003 | Write SPECs and TCs per phase (`/spec-to-tests`); Phase 2 done (SPEC-001), Phase 3 next | FR-001 | - | ready | - |
-| CHORE-006 | Phase 2: implement SPEC-001 (auth, sessions, profile, roles) | FR-001, FR-002, FR-019, FR-025, NFR-001, NFR-004, NFR-005 | claude | in-progress | 2026-12-14 |
 | CHORE-007 | Phase 3: restaurant management, menus, images, discovery | FR-003, FR-007, FR-018, FR-020 | - | blocked | - |
 | CHORE-008 | Phase 4: tables and reservation engine with concurrency tests | FR-010, FR-011, NFR-002 | - | blocked | - |
 | CHORE-009 | Phases 5–7: customer, owner, admin frontends | PRD-002, PRD-006, PRD-008 | - | blocked | - |
+| BUG-001 | Client IP behind the Next.js proxy is spoofable/shared, so per-IP rate limits are unreliable. Mitigated by the per-account login limit (TC-036); full fix needs an edge proxy (audit D-017) | FR-001, NFR-004 | - | blocked | - |
 | CHORE-011 | Add CI workflow running the verified commands from `AGENTS.md` | - | - | ready | - |
 | CHORE-010 | Phases 8–9: quality hardening and deployment preparation (no deploy without approval) | NFR-007 | - | blocked | - |
 
