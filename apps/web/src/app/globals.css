@@ -4,3 +4,49 @@
   --font-sans: var(--font-geist-sans);
   --font-serif: var(--font-fraunces);
 }
+
+/* The rules below are unlayered on purpose: they must win over utility classes. */
+
+/* Visible keyboard focus on every interactive element (NFR-006). */
+/* Chromium puts focus inside a date field's parts, so the field itself never matches :focus-visible. */
+:focus-visible,
+input[type="date"]:focus-within {
+  outline: 2px solid var(--color-amber-700);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -5rem;
+  z-index: 50;
+  border-radius: 0.5rem;
+  background: var(--color-stone-900);
+  padding: 0.5rem 1rem;
+  color: white;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* Khmer needs its own font and more line height, or vowel signs above and below get clipped (NFR-009). */
+:lang(km),
+:lang(km) .font-sans,
+:lang(km) .font-serif {
+  font-family: var(--font-noto-khmer), var(--font-geist-sans), sans-serif;
+}
+
+:lang(km) :is(h1, h2, h3, h4, p, li, td, th, dt, dd, label, legend, a, span, div, button, input, select, textarea) {
+  line-height: 1.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

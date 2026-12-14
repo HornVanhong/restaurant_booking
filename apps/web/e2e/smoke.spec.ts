@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-test("home page renders", async ({ page }) => {
+test("home page renders in the default language", async ({ page }) => {
   await page.goto("/");
 
+  await expect(page).toHaveURL(/\/en$/);
   await expect(page).toHaveTitle("Restaurant Booking Platform");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Restaurant Booking Platform");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find a table in Cambodia");
 });
 
 test("liveness endpoint reports UP", async ({ request }) => {

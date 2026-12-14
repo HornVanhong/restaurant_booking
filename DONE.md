@@ -2,6 +2,13 @@
 
 > **Last Updated:** 2026-12-14
 
+## 2026-12-14 - Phase 5 customer frontend
+- **Req IDs:** CHORE-009 — customer interface of FR-001, FR-002, FR-003, FR-004, FR-005, FR-010, FR-011, FR-012, FR-013, FR-018, FR-025, NFR-002; NFR-006, NFR-009 (SPEC-004)
+- **Work:** every page under `/en` or `/km` with a locale proxy and typed message catalogs; home, search and restaurant pages rendered on the server; booking panel, review and confirmation with idempotency keys; reservation list, detail and cancel dialog; account and profile; keyboard, focus, form-error and reflow support. FRD NFR-006 now records WCAG 2.2 Level AA.
+- **Fixed during verification:** Khmer dates shown in English in Chrome; a language change leaving the other page mounted (duplicate `<main>` and ids); registration from a `/km` link switching to English; header links moving under the pointer; date fields with no focus outline; a permanent "Loading…" without JavaScript. Also hardened `safeNext` against control characters (present since Phase 2).
+- **Verification:** `docs/verify/VERIFY-2026-12-14-spec-004-customer-frontend.md`. API 93 unit + 96 integration tests, web 81 unit + 62 e2e runs, guard tests OK, trace check OK. TC-100–TC-119, TC-121 and TC-122 Pass; TC-120 not run (CHORE-014). NFR-009 Verified in traceability (FRD status awaits the owner); NFR-006 stays Approved.
+- **Verified by:** Claude (Sonnet 5.5)
+
 ## 2026-12-14 - Phase 5 specification
 - **Req IDs:** CHORE-003 — customer interface of FR-001, FR-002, FR-003, FR-004, FR-005, FR-010, FR-011, FR-012, FR-013, FR-018, FR-025, NFR-002; NFR-006, NFR-009 (PRD-001 to PRD-005, PRD-015; D-012)
 - **Work:**

@@ -3,7 +3,7 @@
 > **Implements:** the customer interface of PRD-001 to PRD-005 and PRD-015, on top of the verified APIs of FR-001 to FR-005, FR-010 to FR-013, FR-018 and FR-025; NFR-006 (accessibility); NFR-009 (localization)
 > **Decisions:** D-004, D-012, D-013, D-016; SPEC-001 §2.11 (browser session), SPEC-003 §3 (booking API)
 > **Author / role:** Claude (Opus 5.5) / architect
-> **Status:** Approved (written under the owner's instruction of 2026-12-14 to specify Phase 5); §9.1 choices await owner approval
+> **Status:** Approved (written under the owner's instruction of 2026-12-14 to specify Phase 5); §9.1 choices approved by the owner on 2026-12-14
 > **Last Updated:** 2026-12-14
 
 ---
@@ -343,7 +343,7 @@ Existing tests updated by this SPEC:
 
 ## 9. Open Questions
 
-### 9.1 Choices made in this SPEC (need owner approval)
+### 9.1 Choices made in this SPEC (approved by owner 2026-12-14)
 
 1. **Locale in the URL for every page.** All pages live under `/en` or `/km`, including auth, owner and admin. Bare URLs redirect using the cookie, then `Accept-Language`, then English. Old links keep working through the redirect.
 2. **No i18n library.** Typed catalogs plus `Intl` cover the needs (no plurals in Khmer, few in English), with no runtime dependency, and TypeScript enforces key parity.
@@ -369,3 +369,26 @@ Existing tests updated by this SPEC:
 - Caching, performance budgets and Lighthouse targets: Phase 8 (NFR-007, FR-Q-008).
 - Maps and directions: not in the MVP (D-014).
 - Notifications (FR-016) and reviews (FR-017): post-MVP.
+
+## 10. As-built notes (CHORE-009, 2026-12-14)
+
+None of these changes an approved §9.1 choice. Each departs from, or adds to, the design text above.
+
+| § | As built | Why |
+|---|---|---|
+| 2.1, 2.4, 2.9 | Home, search and detail set `export const instant = false` and have no Suspense boundary or `loading.tsx`. Pages that render in the browser have a Suspense fallback with `aria-busy` | A streamed fallback would leave those pages empty without JavaScript |
+| 2.2 | The proxy sets `rb_locale` only on document requests, and not on `/{l}/login` or `/{l}/register` | Link prefetches must not change the language, and §9.1 #13 needs a browser that can still have no cookie at sign-in |
+| 2.2, 2.8 | Every change of language is a full page load (plain link or `location` call) | With `cacheComponents`, a client-side change kept the other-language layout mounted but hidden: two `<main>`, duplicate ids |
+| 2.2 | Registration saves the page's language to the new account and never switches language | A new account defaults to `en`, which sent a visitor on `/km/register` to English. `POST /auth/register` has no language field |
+| 2.3 | Khmer month and weekday names and the Khmer USD pattern are built into `format.ts`. `formatTime` and `zoneLabel` take no locale; the zone shows as "GMT+7" in both languages | Chrome has no Khmer date or number data and silently falls back to English |
+| 2.3, 3.2 | `translate()` also takes the locale (plural rules). Client components use `useI18n()` (`locale`, `t`, `href`), not `useT()` | |
+| 2.3 | Khmer font and line height are applied with `:lang(km)` rules, not by changing `--font-sans` | The Tailwind theme uses `@theme inline` |
+| 2.5 | A gallery image without alt text gets the caption "Photo {n} of {name}"; an image with alt text has no caption | A caption repeating the alt text is read twice |
+| 2.5, 5 | An unknown restaurant returns HTTP `200` with `noindex` and the localized 404, drawn by JavaScript. Unknown paths return `404`, also drawn by JavaScript. Both are blank without JavaScript | Next.js 16 with `cacheComponents` sends the status before a request-time `notFound()` |
+| 2.6 | When the chosen time is already inside the cancellation window, the review page says the booking cannot be cancelled online | "You can cancel until {a past time}" is misleading |
+| 2.7 | The idempotency key is 32 hex characters from `crypto.getRandomValues`; it is also cleared after a success | `crypto.randomUUID` does not exist on a plain-http LAN address |
+| 2.9 | Ids of server-rendered sections carry the locale and slug; client ids use `useId`. Signed-in content is keyed by account | Earlier pages stay mounted for back navigation |
+| 2.10 | The signed-out header links keep their space while the session is checked | The language links moved under the pointer when those links appeared |
+| 5 | Without JavaScript the booking panel shows only the "Enable JavaScript" message | A loading message would never go away |
+| 7 | `safeNext` also rejects backslashes and control characters | `/\t/evil.example` passed the previous check |
+| 8 | Also added: `src/lib/navigation.ts`, and `compose.e2e.yaml` (raises the auth rate limits for e2e runs only) | All test browsers share one IP address |

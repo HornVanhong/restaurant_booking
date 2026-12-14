@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 import { apiFetch } from "@/lib/api/client";
 import { CSRF_HEADER, clearSession, onSessionChange, refreshSession, setSession } from "@/lib/auth/session";
@@ -24,17 +24,18 @@ export const AuthContext = createContext<AuthContextValue | null>(null);
 
 const CHANNEL = "rb-auth";
 
+/** Calls `onChange` when the path changes. Separate so only this leaf waits for the URL during prerendering. */
+function RouteChange({ onChange }: { onChange: () => void }) {
+  const pathname = usePathname();
+  useEffect(() => onChange(), [pathname, onChange]);
+  return null;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [signingOut, setSigningOut] = useState(false);
-  const pathname = usePathname();
-  const [signOutPathname, setSignOutPathname] = useState(pathname);
-  // Reset on route change, adjusting state during render (https://react.dev/learn/you-might-not-need-an-effect).
-  if (pathname !== signOutPathname) {
-    setSignOutPathname(pathname);
-    setSigningOut(false);
-  }
+  const endSignOut = useCallback(() => setSigningOut(false), []);
 
   useEffect(() => {
     const unsubscribe = onSessionChange((session) => {
@@ -97,7 +98,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     () => ({ status, user, signingOut, login, register, logout, updateProfile }),
     [status, user, signingOut, login, register, logout, updateProfile],
   );
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      <Suspense>
+        <RouteChange onChange={endSignOut} />
+      </Suspense>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth(): AuthContextValue {

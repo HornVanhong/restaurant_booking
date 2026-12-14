@@ -8,7 +8,7 @@ import { RequireRole } from "./RequireRole";
 const replace = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace }),
-  usePathname: () => "/owner",
+  usePathname: () => "/en/owner",
 }));
 
 describe("RequireRole (TC-032)", () => {
@@ -21,7 +21,7 @@ describe("RequireRole (TC-032)", () => {
       </WithAuth>,
     );
 
-    expect(replace).toHaveBeenCalledWith("/login?next=%2Fowner");
+    expect(replace).toHaveBeenCalledWith("/en/login?next=%2Fen%2Fowner");
     expect(screen.queryByText("secret")).not.toBeInTheDocument();
   });
 
@@ -55,7 +55,7 @@ describe("RequireRole (TC-032)", () => {
     );
 
     expect(screen.getByRole("alert")).toHaveTextContent("You don’t have access to this page");
-    expect(screen.getByRole("link", { name: "Go to your account" })).toHaveAttribute("href", "/account");
+    expect(screen.getByRole("link", { name: "Go to your account" })).toHaveAttribute("href", "/en/account");
     expect(screen.queryByText("secret")).not.toBeInTheDocument();
   });
 

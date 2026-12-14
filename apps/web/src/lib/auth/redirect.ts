@@ -3,6 +3,9 @@
  * (`//evil.example`, `/\evil.example`, `https://…`).
  */
 export function safeNext(next: string | null | undefined): string | null {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return null;
+  // Browsers strip tabs and newlines from URLs, which would turn "/\t/evil.example" into "//evil.example".
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\") || /[\u0000-\u001f\u007f]/.test(next)) {
+    return null;
+  }
   return next;
 }

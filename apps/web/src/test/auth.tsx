@@ -2,6 +2,9 @@ import { vi } from "vitest";
 
 import { AuthContext, type AuthContextValue } from "@/components/auth/AuthProvider";
 import type { User } from "@/lib/auth/types";
+import { getMessages } from "@/lib/i18n/catalog";
+import type { Locale } from "@/lib/i18n/config";
+import { I18nProvider } from "@/lib/i18n/I18nProvider";
 
 export const testUser = (overrides: Partial<User> = {}): User => ({
   id: "u1",
@@ -27,6 +30,16 @@ export function authValue(overrides: Partial<AuthContextValue> = {}): AuthContex
   };
 }
 
-export function WithAuth({ value, children }: { value: AuthContextValue; children: React.ReactNode }) {
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+interface Props {
+  value: AuthContextValue;
+  locale?: Locale;
+  children: React.ReactNode;
+}
+
+export function WithAuth({ value, locale = "en", children }: Props) {
+  return (
+    <I18nProvider locale={locale} messages={getMessages(locale)}>
+      <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+    </I18nProvider>
+  );
 }

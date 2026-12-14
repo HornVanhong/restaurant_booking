@@ -23,7 +23,7 @@ export function Field({ label, error, hint, id, className, ...input }: FieldProp
         id={inputId}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className="mt-1.5 block w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-stone-900 shadow-sm outline-none transition focus:border-amber-700 focus:ring-2 focus:ring-amber-700/20 aria-[invalid=true]:border-red-600"
+        className="mt-1.5 block w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-stone-900 shadow-sm transition focus:border-amber-700 aria-[invalid=true]:border-red-600"
         {...input}
       />
       {hint && !error && (

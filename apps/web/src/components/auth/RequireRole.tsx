@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 
 import type { Role } from "@/lib/auth/types";
 import { ROLE_HOME } from "@/lib/auth/types";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 import { useAuth } from "./AuthProvider";
 
@@ -17,18 +18,20 @@ export function RequireRole({ roles, children }: { roles?: Role[]; children: Rea
   const { status, user, signingOut } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const { t, href } = useI18n();
 
   useEffect(() => {
     // After an explicit sign-out the caller navigates away; don't race it with a login redirect.
     if (status === "anonymous" && !signingOut) {
-      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+      const next = `${pathname}${window.location.search}`;
+      router.replace(`${href("/login")}?next=${encodeURIComponent(next)}`);
     }
-  }, [status, signingOut, router, pathname]);
+  }, [status, signingOut, router, pathname, href]);
 
   if (status === "loading" || status === "anonymous" || !user) {
     return (
       <p className="py-16 text-center text-stone-500" aria-busy="true">
-        Loading…
+        {t("common.loading")}
       </p>
     );
   }
@@ -36,14 +39,15 @@ export function RequireRole({ roles, children }: { roles?: Role[]; children: Rea
   if (roles && !roles.includes(user.role)) {
     return (
       <section role="alert" className="mx-auto max-w-lg py-16 text-center">
-        <h1 className="font-serif text-2xl text-stone-900">You don’t have access to this page</h1>
-        <p className="mt-3 text-stone-600">This area is for a different type of account.</p>
-        <Link href={ROLE_HOME[user.role]} className="mt-6 inline-block font-medium text-amber-800 underline">
-          Go to your account
+        <h1 className="font-serif text-2xl text-stone-900">{t("auth.noAccessTitle")}</h1>
+        <p className="mt-3 text-stone-600">{t("auth.noAccessBody")}</p>
+        <Link href={href(ROLE_HOME[user.role])} className="mt-6 inline-block font-medium text-amber-800 underline">
+          {t("auth.goToAccount")}
         </Link>
       </section>
     );
   }
 
-  return <>{children}</>;
+  // Keyed by account: a kept (hidden) page never shows one user's form state to the next one.
+  return <Fragment key={user.id}>{children}</Fragment>;
 }

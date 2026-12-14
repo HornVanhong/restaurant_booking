@@ -1,0 +1,177 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { cache } from "react";
+
+import { BookingPanel } from "@/components/booking/BookingPanel";
+import { cuisineName, provinceKey } from "@/components/discovery/options";
+import { PriceLevel } from "@/components/discovery/RestaurantCard";
+import { Menu } from "@/components/restaurant/Menu";
+import { OpeningHours } from "@/components/restaurant/OpeningHours";
+import { cardClass, primaryLinkClass, textLinkClass } from "@/components/ui/styles";
+import { publicGet } from "@/lib/api/server";
+import type { PublicMenu, RestaurantDetail } from "@/lib/api/types";
+import { zoneLabel } from "@/lib/i18n/format";
+import { getI18n } from "@/lib/i18n/server";
+
+export const instant = false;
+
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+// One fetch shared by the metadata and the page. Anything that isn't a slug can't reach the API path.
+const getDetail = cache((slug: string) => {
+  if (!SLUG.test(slug)) notFound();
+  return publicGet<RestaurantDetail>(`/restaurants/${slug}`);
+});
+
+export async function generateMetadata({ params }: PageProps<"/[locale]/restaurants/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const restaurant = await getDetail(slug);
+  return {
+    title: restaurant.name,
+    alternates: { languages: { en: `/en/restaurants/${slug}`, km: `/km/restaurants/${slug}` } },
+  };
+}
+
+const first = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
+
+export default async function RestaurantPage({ params, searchParams }: PageProps<"/[locale]/restaurants/[slug]">) {
+  const { slug } = await params;
+  const { locale, t } = await getI18n();
+  const restaurant = await getDetail(slug);
+  const menu = await publicGet<PublicMenu>(`/restaurants/${slug}/menu`);
+  const query = await searchParams;
+  const party = Number(first(query.partySize));
+  const address = restaurant.address;
+  const website = restaurant.website && /^https?:\/\//i.test(restaurant.website) ? restaurant.website : null;
+  const images = [...restaurant.images].sort((a, b) => Number(b.cover) - Number(a.cover));
+  // Earlier restaurant pages stay mounted but hidden, so ids carry this page's own suffix.
+  const id = (name: string) => `${name}-${locale}-${slug}`;
+
+  return (
+    <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">
+      <h1 className="font-serif text-4xl tracking-tight">{restaurant.name}</h1>
+      <p className="mt-2 text-stone-600">
+        {restaurant.cuisines.map((c) => cuisineName(c, locale)).join(", ")}
+        {restaurant.province && ` · ${t(provinceKey(restaurant.province.code))}`}
+        {restaurant.priceLevel ? (
+          <>
+            {" · "}
+            <PriceLevel level={restaurant.priceLevel} t={t} />
+          </>
+        ) : null}
+      </p>
+      <p className="mt-4">
+        <a href={`#${id("book")}`} className={primaryLinkClass}>
+          {t("restaurant.bookTable")}
+        </a>
+      </p>
+
+      {images.length > 0 && (
+        <section aria-labelledby={id("photos-heading")} className="mt-8">
+          <h2 id={id("photos-heading")} className="sr-only">
+            {t("restaurant.photos")}
+          </h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {images.map((image, index) => (
+              <li key={image.url}>
+                <figure>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- served by the API at its stored size */}
+                  <img
+                    src={image.url}
+                    alt={image.altText ?? ""}
+                    loading={index === 0 ? "eager" : "lazy"}
+                    className="aspect-[4/3] w-full rounded-xl bg-stone-100 object-cover"
+                  />
+                  {!image.altText && (
+                    <figcaption className="mt-1 text-sm text-stone-600">
+                      {t("restaurant.photoCaption", { number: index + 1, name: restaurant.name })}
+                    </figcaption>
+                  )}
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section aria-labelledby={id("about-heading")} className={`${cardClass} mt-8`}>
+        <h2 id={id("about-heading")} className="text-lg font-semibold">
+          {t("restaurant.about")}
+        </h2>
+        <p className="mt-2 whitespace-pre-line">{restaurant.description || t("restaurant.noDescription")}</p>
+      </section>
+
+      <section aria-labelledby={id("contact-heading")} className={`${cardClass} mt-6`}>
+        <h2 id={id("contact-heading")} className="text-lg font-semibold">
+          {t("restaurant.contact")}
+        </h2>
+        <dl className="mt-2 grid gap-3 sm:grid-cols-2">
+          <div>
+            <dt className="text-sm text-stone-600">{t("restaurant.phone")}</dt>
+            <dd>
+              {restaurant.phone ? (
+                <a href={`tel:${restaurant.phone}`} className={textLinkClass}>
+                  {restaurant.phone}
+                </a>
+              ) : (
+                t("common.notProvided")
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-sm text-stone-600">{t("restaurant.website")}</dt>
+            <dd className="break-all">
+              {website ? (
+                <a href={website} target="_blank" rel="noopener noreferrer" className={textLinkClass}>
+                  {t("restaurant.visitWebsite")}
+                </a>
+              ) : (
+                t("common.notProvided")
+              )}
+            </dd>
+          </div>
+          <div className="sm:col-span-2">
+            <dt className="text-sm text-stone-600">{t("restaurant.address")}</dt>
+            <dd>
+              {[address?.line, address?.locality, address?.province && t(provinceKey(address.province.code))]
+                .filter(Boolean)
+                .join(", ") || t("common.notProvided")}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section aria-labelledby={id("hours-heading")} className={`${cardClass} mt-6`}>
+        <h2 id={id("hours-heading")} className="text-lg font-semibold">
+          {t("restaurant.hours")}
+        </h2>
+        <p className="mb-2 text-sm text-stone-600">
+          {t("restaurant.localTimeNote", { zone: zoneLabel(restaurant.timeZone) })}
+        </p>
+        <OpeningHours hours={restaurant.openingHours} locale={locale} t={t} />
+      </section>
+
+      <section aria-labelledby={id("menu-heading")} className={`${cardClass} mt-6`}>
+        <h2 id={id("menu-heading")} className="mb-3 text-lg font-semibold">
+          {t("restaurant.menu")}
+        </h2>
+        <Menu menu={menu} locale={locale} t={t} />
+      </section>
+
+      <section id={id("book")} tabIndex={-1} aria-labelledby={id("book-heading")} className={`${cardClass} mt-6`}>
+        <h2 id={id("book-heading")} className="mb-3 text-lg font-semibold">
+          {t("booking.title")}
+        </h2>
+        <BookingPanel
+          // New values in the URL (the "choose another time" link) start the panel afresh.
+          key={`${slug}|${first(query.date) ?? ""}|${first(query.partySize) ?? ""}`}
+          slug={slug}
+          timeZone={restaurant.timeZone}
+          booking={restaurant.booking}
+          initialDate={first(query.date)}
+          initialParty={Number.isInteger(party) && party > 0 ? party : undefined}
+        />
+      </section>
+    </div>
+  );
+}

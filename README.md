@@ -2,7 +2,7 @@
 
 A multi-restaurant reservation platform for Cambodia: customers find restaurants and book tables, restaurant owners manage their venues and bookings, and administrators run the platform. No online payments in the initial release.
 
-**Status:** Phases 1–3 done. Customers and restaurant owners can register, sign in and edit their profile. Through the API, owners create restaurants (profile, location, cuisines, opening hours, photos, menu) and submit them; administrators approve, reject or suspend them and manage cuisines; anyone can search and view approved restaurants. Owner and admin screens come in Phases 5–7; tables and booking in Phase 4. Roadmap: `docs/PHASE-0-AUDIT.md` §6; tasks: `TODO.md`.
+**Status:** Phases 1–5 implemented. In English or Khmer, anyone can search and view approved restaurants; customers book a table, see their reservations and cancel them. Through the API, owners manage restaurants, tables, opening hours, menus and reservations, and administrators approve restaurants. Owner and admin screens come in Phases 6–7. Roadmap: `docs/PHASE-0-AUDIT.md` §6; tasks: `TODO.md`.
 
 ## Requirements
 
@@ -55,7 +55,7 @@ docker compose up -d db
 | `/api/v1/admin/restaurants/**`, `/admin/cuisines`, `/admin/audit-events` | Admin: review, cuisines, audit log (`ADMIN`) |
 | `GET :8080/api/v1/docs`, `:8080/api/v1/docs/ui` | OpenAPI document and Swagger UI |
 
-Web pages: `/register`, `/login`, `/account`, `/owner` (restaurant owners), `/admin` (administrators). Open the app at `http://localhost:3000`. The refresh cookie is `Secure`; browsers accept it over plain HTTP on `localhost`, which the e2e tests exercise.
+Web pages live under `/en` or `/km`; a link without a language redirects to one (cookie `rb_locale`, then `Accept-Language`, then English): `/`, `/restaurants`, `/restaurants/{slug}`, `/register`, `/login`, `/account`, `/account/reservations`, `/account/profile`, `/owner` (restaurant owners), `/admin` (administrators). Open the app at `http://localhost:3000`. The refresh cookie is `Secure`; browsers accept it over plain HTTP on `localhost`, which the e2e tests exercise.
 
 ## Configuration
 
@@ -85,11 +85,14 @@ python3 -m unittest discover -s .claude/hooks -p "test_*.py"   # guard self-test
 python3 .claude/hooks/trace_check.py                          # requirement traceability
 (cd apps/api && ./mvnw verify)                                # API unit + integration tests (needs Docker)
 (cd apps/web && npm run lint && npm run typecheck && npm test) # web lint, types, unit tests
-docker compose up -d db api                                   # e2e needs the API and database
+docker compose -f compose.yaml -f compose.e2e.yaml up -d --build db api  # e2e stack: raised auth rate limits
 (cd apps/web && npx playwright install chromium && npm run test:e2e)  # web end-to-end tests
+docker compose up -d db api                                   # back to the normal limits
 ```
 
 How we work (requirements → spec → test → verify): see `AGENTS.md` and `docs/WORKFLOW.md`.
+
+The end-to-end tests create their own data and approve it with the bootstrap admin, so set `APP_BOOTSTRAP_ADMIN_EMAIL` and `APP_BOOTSTRAP_ADMIN_PASSWORD` in `.env` first.
 
 ## Project layout
 

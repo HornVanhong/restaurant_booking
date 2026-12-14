@@ -299,7 +299,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 ### NFR-006: Accessibility
 - **Links:** PRD-002, PRD-003, PRD-004, PRD-005
 - **Category:** Accessibility
-- **Requirement:** Customer-facing reservation journeys shall support keyboard operation, visible focus, semantic labels, and accessible form errors. Target conformance level is to be confirmed.
+- **Requirement:** Customer-facing reservation journeys shall support keyboard operation, visible focus, semantic labels, and accessible form errors. Target conformance level: WCAG 2.2 Level AA.
 - **How verified:** Automated accessibility checks plus manual keyboard and screen-reader review.
 - **Status:** Approved
 
@@ -364,3 +364,4 @@ Proposed entities are documented in `docs/database/ERD.md`. Personal data includ
 | 2026-12-14 | FR-001, FR-002, FR-019, FR-025, NFR-004 | Verified (`docs/verify/VERIFY-2026-12-14-spec-001-authentication.md`). NFR-001 and NFR-005 stay Approved until restaurant and reservation endpoints are verified (Phases 3–4) | Project owner |
 | 2026-12-14 | FR-003, FR-005, FR-007, FR-018, FR-020, FR-021, FR-022, NFR-010 | Verified (`docs/verify/VERIFY-2026-12-14-spec-002-restaurants.md`). FR-004, FR-006, FR-008, NFR-001, NFR-005, NFR-008 stay Approved until Phase 4 covers tables, availability, reservations and their isolation, validation and audit cases | Project owner |
 | 2026-12-14 | FR-004, FR-006, FR-008..FR-014, NFR-001, NFR-002, NFR-003, NFR-005, NFR-008 | Verified (`docs/verify/VERIFY-2026-12-14-spec-003-reservations.md`). FR-015, FR-023, FR-024, NFR-006, NFR-007, NFR-009 stay Approved | Project owner |
+| 2026-12-14 | NFR-006 | Target conformance level recorded: WCAG 2.2 Level AA (SPEC-004 §9.1 #10). NFR-006 stays Approved until the manual screen-reader review TC-120 is recorded | Project owner |

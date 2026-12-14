@@ -67,6 +67,6 @@ describe("LoginForm (TC-033)", () => {
 
     fill("dara@example.com", "correct horse battery");
 
-    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/owner"));
+    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/en/owner"));
   });
 });

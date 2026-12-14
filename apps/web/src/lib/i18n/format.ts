@@ -1,0 +1,107 @@
+import type { Locale } from "./config";
+
+/**
+ * Chromium browsers ship no Khmer date or number data and silently fall back to English, so Khmer text is built here
+ * from the CLDR names. This also makes the server and the browser render the same strings. Digits are Latin in both
+ * languages (SPEC-004 §9.1 #3).
+ */
+const TAG = "en-GB-u-nu-latn";
+const KM_MONTHS = [
+  "មករា",
+  "កុម្ភៈ",
+  "មីនា",
+  "មេសា",
+  "ឧសភា",
+  "មិថុនា",
+  "កក្កដា",
+  "សីហា",
+  "កញ្ញា",
+  "តុលា",
+  "វិច្ឆិកា",
+  "ធ្នូ",
+];
+/** Monday first. */
+const KM_WEEKDAYS = ["ចន្ទ", "អង្គារ", "ពុធ", "ព្រហស្បតិ៍", "សុក្រ", "សៅរ៍", "អាទិត្យ"];
+
+const asUtcDate = (localDate: string) => new Date(`${localDate}T00:00:00Z`);
+
+/** A `YYYY-MM-DD` calendar date in words. Read in UTC so the day never shifts. */
+export function formatDate(localDate: string, locale: Locale): string {
+  const date = asUtcDate(localDate);
+  if (locale === "km") {
+    const weekday = KM_WEEKDAYS[(date.getUTCDay() + 6) % 7];
+    return `${weekday} ${date.getUTCDate()} ${KM_MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+  }
+  return new Intl.DateTimeFormat(TAG, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}
+
+/** Wall-clock time of an instant in the restaurant's zone (never the browser's, §9.1 #9). Same in both languages. */
+export function formatTime(instant: string, zone: string): string {
+  return new Intl.DateTimeFormat(TAG, {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: zone,
+  }).format(new Date(instant));
+}
+
+export function formatDateTime(instant: string, zone: string, locale: Locale): string {
+  return `${formatDate(localDateIn(instant, zone), locale)}, ${formatTime(instant, zone)}`;
+}
+
+/** For example "GMT+7", in both languages. */
+export function zoneLabel(zone: string, at: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat(TAG, { timeZone: zone, timeZoneName: "short" }).formatToParts(at);
+  return parts.find((p) => p.type === "timeZoneName")?.value ?? zone;
+}
+
+/** Exact decimal strings in, exact formatting out: no floating-point parsing (NFR-010). */
+export function formatMoney(money: { amount: string; currency: string }, locale: Locale): string {
+  const format = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: money.currency,
+    currencyDisplay: "narrowSymbol",
+  });
+  const amount = money.amount as `${number}`;
+  if (locale !== "km") return format.format(amount);
+  // Khmer writes the symbol after the number.
+  const parts = format.formatToParts(amount);
+  const number = parts.filter((p) => p.type !== "currency" && p.type !== "literal").map((p) => p.value);
+  return `${number.join("")}${parts.find((p) => p.type === "currency")?.value ?? ""}`;
+}
+
+/** 1 = Monday … 7 = Sunday (SPEC-002 §2.2). 2024-01-01 was a Monday. */
+export function weekdayName(isoDay: number, locale: Locale): string {
+  if (locale === "km") return KM_WEEKDAYS[isoDay - 1];
+  return new Intl.DateTimeFormat(TAG, { weekday: "long", timeZone: "UTC" }).format(
+    new Date(Date.UTC(2024, 0, isoDay)),
+  );
+}
+
+/** The calendar date of an instant in a zone, as `YYYY-MM-DD`. */
+export function localDateIn(instant: string | Date, zone: string): string {
+  const parts = new Intl.DateTimeFormat("en-CA-u-nu-latn", {
+    timeZone: zone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date(instant));
+  const get = (type: string) => parts.find((p) => p.type === type)!.value;
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+
+export function todayIn(zone: string, now: Date = new Date()): string {
+  return localDateIn(now, zone);
+}
+
+export function addDays(localDate: string, days: number): string {
+  const date = asUtcDate(localDate);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}

@@ -37,7 +37,7 @@
 | NFR-006 | PRD-002, PRD-003, PRD-004, PRD-005 | BR-001, BR-002 | SPEC-004 | TC-116, TC-117, TC-118, TC-120 | Approved |
 | NFR-007 | PRD-002, PRD-004, PRD-005 | BR-001, BR-002 | - | - | Approved-Unspecified |
 | NFR-008 | PRD-006, PRD-007, PRD-008 | BR-003, BR-004, BR-005 | SPEC-002, SPEC-003 | TC-068, TC-098 | Verified |
-| NFR-009 | PRD-015 | BR-001, BR-002 | SPEC-004 | TC-100, TC-101, TC-102, TC-107, TC-115, TC-121 | Approved |
+| NFR-009 | PRD-015 | BR-001, BR-002 | SPEC-004 | TC-100, TC-101, TC-102, TC-107, TC-115, TC-121 | Verified |
 | NFR-010 | PRD-011 | BR-003 | SPEC-002 | TC-061, TC-062 | Verified |
 
 ## Notes on partly specified rows
@@ -48,5 +48,5 @@
 - FR-005, FR-007: Verified for their SPEC-002 scope. SPEC-003 adds TC-097 (public `booking` block) and TC-095 (time-zone lock) as extensions; if either fails in CHORE-008, raise a BUG and review the status with the owner.
 - NFR-001, NFR-005: cross-cutting. Each phase adds tenant-isolation and input-validation TCs for its new endpoints. Owner decision 2026-12-14: they stay Approved until the restaurant and reservation endpoints are verified (Phases 3–4).
 - Phase 5 (SPEC-004) adds customer-interface TCs (TC-100–TC-122) to rows whose API is already Verified: FR-001, FR-002, FR-003, FR-004, FR-005, FR-010, FR-011, FR-012, FR-013, FR-018, FR-025, NFR-002. Those rows stay Verified for their API scope; if a SPEC-004 TC fails in CHORE-009, raise a BUG and review the status with the owner.
-- NFR-006: Approved with SPEC-004. It becomes Verified only when TC-116–TC-118 pass and the manual screen-reader review TC-120 is recorded (SPEC-004 §9.1 #11).
-- NFR-009: Approved with SPEC-004. The native-speaker review of the Khmer catalog is a launch gate (D-012), tracked in TODO, not part of NFR-009's TCs.
+- NFR-006: TC-116–TC-118 passed in CHORE-009 (2026-12-14). It stays Approved until the manual screen-reader review TC-120 is recorded (SPEC-004 §9.1 #11).
+- NFR-009: Verified on its SPEC-004 TCs in CHORE-009 (2026-12-14); the FRD status awaits the owner. The native-speaker review of the Khmer catalog is a launch gate (D-012), tracked in TODO, not part of NFR-009's TCs.

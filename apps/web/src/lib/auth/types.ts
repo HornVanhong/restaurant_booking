@@ -1,6 +1,8 @@
 export type Role = "CUSTOMER" | "RESTAURANT_OWNER" | "ADMIN";
 export type AccountType = "CUSTOMER" | "RESTAURANT_OWNER";
-export type Locale = "en" | "km";
+import type { Locale } from "@/lib/i18n/config";
+
+export type { Locale };
 
 export interface User {
   id: string;
@@ -33,7 +35,7 @@ export interface ProfileUpdate {
   preferredLocale?: Locale;
 }
 
-/** Where each role lands after signing in. */
+/** Where each role lands after signing in (without the locale prefix). */
 export const ROLE_HOME: Record<Role, string> = {
   CUSTOMER: "/account",
   RESTAURANT_OWNER: "/owner",

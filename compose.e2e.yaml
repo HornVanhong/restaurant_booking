@@ -1,0 +1,9 @@
+# End-to-end tests only. Every test browser reaches the API from one address, so the normal auth rate limits would
+# block the suite. Never use this file for a deployment.
+#   docker compose -f compose.yaml -f compose.e2e.yaml up -d --build db api
+services:
+  api:
+    environment:
+      APP_AUTH_RATELIMIT_REGISTRATIONS: "1000"
+      APP_AUTH_RATELIMIT_LOGINATTEMPTS: "1000"
+      APP_AUTH_RATELIMIT_ACCOUNTLOGINATTEMPTS: "1000"

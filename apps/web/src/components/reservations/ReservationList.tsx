@@ -1,0 +1,133 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+
+import { RequireRole } from "@/components/auth/RequireRole";
+import { cardClass, textLinkClass } from "@/components/ui/styles";
+import { listMyReservations } from "@/lib/api/booking";
+import { errorMessageKey } from "@/lib/api/errorMessages";
+import type { Page, Reservation } from "@/lib/api/types";
+import { formatDate, formatTime } from "@/lib/i18n/format";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import type { MessageKey } from "@/lib/i18n/translate";
+
+import { StatusBadge } from "./StatusBadge";
+
+const SCOPES = ["upcoming", "past"] as const;
+
+export function ReservationList() {
+  return (
+    <RequireRole roles={["CUSTOMER"]}>
+      <ListContent />
+    </RequireRole>
+  );
+}
+
+export function ReservationItem({ reservation: r }: { reservation: Reservation }) {
+  const { locale, t, href } = useI18n();
+  return (
+    <li className={cardClass}>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <p className="font-serif text-lg">
+            <Link href={href(`/restaurants/${r.restaurant.slug}`)} className="underline">
+              {r.restaurant.name}
+            </Link>
+          </p>
+          <p>
+            {formatDate(r.localDate, locale)}, {formatTime(r.startsAt, r.restaurant.timeZone)}
+          </p>
+          <p className="text-sm text-stone-600">
+            {t("booking.people", { count: r.partySize })} · {t("booking.reference")} {r.reference}
+          </p>
+        </div>
+        <StatusBadge status={r.status} />
+      </div>
+      <p className="mt-3">
+        <Link href={href(`/account/reservations/${r.id}`)} className={textLinkClass}>
+          {t("reservations.view", { reference: r.reference })}
+        </Link>
+      </p>
+    </li>
+  );
+}
+
+function ListContent() {
+  const { t, href } = useI18n();
+  const search = useSearchParams();
+  const scope = search.get("scope") === "past" ? "past" : "upcoming";
+  const pageNumber = Math.max(0, Math.trunc(Number(search.get("page")) || 0));
+  const request = `${scope}|${pageNumber}`;
+  const [loaded, setLoaded] = useState<{ request: string; page?: Page<Reservation>; error?: MessageKey } | null>(null);
+
+  useEffect(() => {
+    let stale = false;
+    listMyReservations(scope, pageNumber)
+      .then((page) => !stale && setLoaded({ request, page }))
+      .catch((err: unknown) => !stale && setLoaded({ request, error: errorMessageKey(err) }));
+    return () => {
+      stale = true;
+    };
+  }, [request, scope, pageNumber]);
+
+  const current = loaded?.request === request ? loaded : null;
+  const page = current?.page;
+  const pageHref = (n: number) => href(`/account/reservations?scope=${scope}&page=${n}`);
+
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
+      <h1 className="font-serif text-3xl tracking-tight">{t("reservations.title")}</h1>
+      <nav aria-label={t("reservations.tabs")} className="mt-6 flex gap-2 border-b border-stone-200">
+        {SCOPES.map((s) => (
+          <Link
+            key={s}
+            href={href(`/account/reservations?scope=${s}`)}
+            aria-current={s === scope ? "page" : undefined}
+            className="border-b-2 border-transparent px-4 py-2 font-medium text-stone-700 aria-[current=page]:border-amber-800 aria-[current=page]:text-stone-900"
+          >
+            {t(`reservations.${s}`)}
+          </Link>
+        ))}
+      </nav>
+      <div className="mt-6">
+        {current?.error ? (
+          <p role="alert">{t(current.error)}</p>
+        ) : !page ? (
+          <p aria-busy="true">{t("common.loading")}</p>
+        ) : page.items.length === 0 ? (
+          <p>
+            {t(scope === "upcoming" ? "reservations.emptyUpcoming" : "reservations.emptyPast")}{" "}
+            <Link href={href("/restaurants")} className={textLinkClass}>
+              {t("reservations.findRestaurant")}
+            </Link>
+          </p>
+        ) : (
+          <>
+            <ul className="space-y-4">
+              {page.items.map((r) => (
+                <ReservationItem key={r.id} reservation={r} />
+              ))}
+            </ul>
+            {page.totalPages > 1 && (
+              <nav aria-label={t("common.pagination")} className="mt-6 flex items-center justify-center gap-4">
+                {page.page > 0 && (
+                  <Link href={pageHref(page.page - 1)} className={textLinkClass}>
+                    {t("common.previous")}
+                  </Link>
+                )}
+                <span aria-current="page">{t("common.pageOf", { page: page.page + 1, total: page.totalPages })}</span>
+                {page.page + 1 < page.totalPages && (
+                  <Link href={pageHref(page.page + 1)} className={textLinkClass}>
+                    {t("common.next")}
+                  </Link>
+                )}
+              </nav>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

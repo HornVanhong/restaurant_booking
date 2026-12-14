@@ -51,3 +51,13 @@
 - A Hibernate native query auto-flushes dirty entities first. The time-zone lock check runs after the change is applied in memory, so it relies on the transaction rolling back when it throws.
 - Concurrency ITs need real parallel HTTP requests (JDK `HttpClient` against `@LocalServerPort`, started together by a latch). `RestTestClient` calls in a loop are sequential.
 
+## 2026-12-14 - Customer frontend (SPEC-004)
+- Chrome has no Khmer `Intl` date, number or collation data (checked in 159 and 160): it silently formats in English. Node has it, so server-rendered checks pass while browser-rendered text is wrong. Assert on text drawn in the browser, and look at screenshots.
+- With `cacheComponents`, Next.js keeps earlier routes mounted but hidden (React `<Activity>`), including the whole layout when the `[locale]` root param changes. Use a full page load to change language, `useId` or page-specific ids, and `getByRole` or `filter({ visible: true })` in Playwright.
+- With `cacheComponents`, a request-time `notFound()` keeps status `200`, and the not-found view needs JavaScript.
+- A page behind a streamed Suspense fallback is empty without JavaScript; `export const instant = false` without Suspense renders it fully.
+- Cookie writes in `proxy.ts` run for link prefetches too. Only record a preference when `sec-fetch-dest` is `document`.
+- Header items that appear after the session check can move other links under a click. It showed up as an e2e test that failed now and then.
+- Playwright: text matching skips `<noscript>`; `getByLabel` includes `<option>` text for a select wrapped in its label, so use `getByRole("combobox")`.
+- Chromium date inputs don't match `:focus-visible` (focus is inside their parts); style `:focus-within` too.
+- The API's per-IP auth limits block a parallel e2e run; use `compose.e2e.yaml` and never send spoofed `X-Forwarded-For`.
