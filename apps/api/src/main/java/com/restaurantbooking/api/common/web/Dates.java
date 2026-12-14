@@ -1,14 +1,12 @@
-package com.restaurantbooking.api.booking.api;
+package com.restaurantbooking.api.common.web;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 
-import com.restaurantbooking.api.common.web.QueryParams;
-
 /** Strict {@code YYYY-MM-DD} query parameters: {@code 2027-02-30} is an error, not 2027-02-28. */
-final class Dates {
+public final class Dates {
 
 	private static final DateTimeFormatter STRICT = DateTimeFormatter.ofPattern("uuuu-MM-dd")
 			.withResolverStyle(ResolverStyle.STRICT);
@@ -16,7 +14,7 @@ final class Dates {
 	private Dates() {
 	}
 
-	static LocalDate parse(QueryParams params, String name) {
+	public static LocalDate parse(QueryParams params, String name) {
 		String text = params.string(name);
 		if (text == null) {
 			return null;

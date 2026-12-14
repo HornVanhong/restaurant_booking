@@ -65,6 +65,12 @@ public class ImageService {
 		return views(restaurantId);
 	}
 
+	/** For an administrator's review; the caller has checked that the restaurant exists. */
+	@Transactional(readOnly = true)
+	public List<ImageView> forReview(UUID restaurantId) {
+		return views(restaurantId);
+	}
+
 	@Transactional
 	public ImageView upload(Actor actor, UUID restaurantId, MultipartFile file, String altTextInput) {
 		String altText = altText(altTextInput);

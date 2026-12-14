@@ -5,6 +5,7 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -66,6 +67,12 @@ public class ReservationRepository {
 	public Optional<ReservationRow> findForRestaurant(UUID restaurantId, UUID id, boolean forUpdate) {
 		return one(SELECT + " WHERE rv.id = :id AND rv.restaurant_id = :r" + (forUpdate ? " FOR UPDATE OF rv" : ""),
 				new MapSqlParameterSource("id", id).addValue("r", restaurantId));
+	}
+
+	/** Not scoped to a customer or restaurant: for administrators only. */
+	public Optional<ReservationRow> findForAdmin(UUID id, boolean forUpdate) {
+		return one(SELECT + " WHERE rv.id = :id" + (forUpdate ? " FOR UPDATE OF rv" : ""),
+				new MapSqlParameterSource("id", id));
 	}
 
 	public Optional<ReservationRow> findByIdempotencyKey(UUID customerId, String key) {
@@ -154,6 +161,37 @@ public class ReservationRepository {
 		if (statuses != null && !statuses.isEmpty()) {
 			where.append(" AND rv.status IN (:statuses)");
 			params.addValue("statuses", statuses.stream().map(Enum::name).toList());
+		}
+		return page(where.toString(), " ORDER BY rv.starts_at, rv.id", params, page, size);
+	}
+
+	/** Either {@code reference}, or restaurant-local days {@code from}..{@code to}. The other filters are optional. */
+	public record AdminFilter(LocalDate from, LocalDate to, ReservationStatus status, UUID restaurantId,
+			String reference) {
+	}
+
+	public Page pageForAdmin(AdminFilter filter, int page, int size) {
+		StringBuilder where = new StringBuilder(" WHERE true");
+		MapSqlParameterSource params = new MapSqlParameterSource();
+		if (filter.reference() != null) {
+			where.append(" AND rv.reference = :reference");
+			params.addValue("reference", filter.reference());
+		}
+		else {
+			// No zone is more than a day from UTC, so the wide bounds use the index and the date test is exact.
+			where.append(" AND rv.starts_at >= :lower AND rv.starts_at < :upper")
+					.append(" AND CAST(rv.starts_at AT TIME ZONE rv.time_zone AS date) BETWEEN :from AND :to");
+			params.addValue("lower", Timestamp.from(filter.from().minusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant()))
+					.addValue("upper", Timestamp.from(filter.to().plusDays(2).atStartOfDay(ZoneOffset.UTC).toInstant()))
+					.addValue("from", filter.from()).addValue("to", filter.to());
+		}
+		if (filter.status() != null) {
+			where.append(" AND rv.status = :status");
+			params.addValue("status", filter.status().name());
+		}
+		if (filter.restaurantId() != null) {
+			where.append(" AND rv.restaurant_id = :r");
+			params.addValue("r", filter.restaurantId());
 		}
 		return page(where.toString(), " ORDER BY rv.starts_at, rv.id", params, page, size);
 	}

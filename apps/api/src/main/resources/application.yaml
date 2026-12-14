@@ -76,6 +76,7 @@ app:
     rate-limit:
       login-attempts: 5
       registrations: 10
+      password-resets: 10
       window: 60s
       account-login-attempts: 20
       account-window: 15m

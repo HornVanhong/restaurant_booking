@@ -45,7 +45,7 @@ class AuthorizationIT {
 		api = new TestApi(client, jdbc);
 	}
 
-	@Test // TC-024: no admin route exists yet, so passing authorization shows up as 404 instead of 403
+	@Test // TC-024
 	void onlyAdminsPassAdminRoutes() {
 		TestApi.Session customer = api.register("CUSTOMER");
 		TestApi.Session owner = api.register("RESTAURANT_OWNER");
@@ -54,7 +54,7 @@ class AuthorizationIT {
 		get("/api/v1/admin/users", customer.bearer()).expectStatus().isForbidden()
 				.expectBody().jsonPath("$.code").isEqualTo("FORBIDDEN");
 		get("/api/v1/admin/users", owner.bearer()).expectStatus().isForbidden();
-		get("/api/v1/admin/users", admin.bearer()).expectStatus().isNotFound();
+		get("/api/v1/admin/users", admin.bearer()).expectStatus().isOk();
 		get("/api/v1/admin/users", null).expectStatus().isUnauthorized();
 	}
 

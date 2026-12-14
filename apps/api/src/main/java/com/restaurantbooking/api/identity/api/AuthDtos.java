@@ -49,6 +49,9 @@ public final class AuthDtos {
 	public record LoginRequest(@NotBlank @Size(max = 254) String email, @NotBlank @Size(max = 1000) String password) {
 	}
 
+	public record PasswordResetRequest(@NotBlank @Size(max = 200) String token, @NotNull @ValidPassword String password) {
+	}
+
 	/**
 	 * Absent fields are left unchanged. For {@code phone}, JSON {@code null} clears it. A class with setters, not a
 	 * record: Jackson fills an absent {@code Optional} record component with {@code Optional.empty()}, which made an

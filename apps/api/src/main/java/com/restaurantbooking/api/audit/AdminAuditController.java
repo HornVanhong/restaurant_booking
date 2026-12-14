@@ -7,7 +7,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.restaurantbooking.api.audit.AuditLog.AuditEventView;
+import com.restaurantbooking.api.audit.AuditLog.AuditFilter;
+import com.restaurantbooking.api.common.web.Dates;
 import com.restaurantbooking.api.common.web.PageResponse;
+import com.restaurantbooking.api.common.web.PlatformTime;
 import com.restaurantbooking.api.common.web.QueryParams;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -25,12 +28,20 @@ public class AdminAuditController {
 
 	@GetMapping
 	PageResponse<AuditEventView> list(HttpServletRequest request) {
-		QueryParams params = new QueryParams(request.getParameterMap(), Set.of("restaurantId", "action", "page", "size"));
+		QueryParams params = new QueryParams(request.getParameterMap(),
+				Set.of("restaurantId", "action", "actorId", "from", "to", "page", "size"));
 		var restaurantId = params.uuid("restaurantId");
 		var action = params.enumValue("action", AuditAction.class);
+		var actorId = params.uuid("actorId");
+		var from = Dates.parse(params, "from");
+		var to = Dates.parse(params, "to");
+		if (from != null && to != null && to.isBefore(from)) {
+			params.error("to", "must not be before from");
+		}
 		int page = params.page();
 		int size = params.size();
 		params.validate();
-		return audit.find(restaurantId, action, page, size);
+		return audit.find(new AuditFilter(restaurantId, action, actorId, PlatformTime.startOf(from), PlatformTime.endOf(to)),
+				page, size);
 	}
 }

@@ -2,6 +2,12 @@
 
 > **Last Updated:** 2026-12-14
 
+## 2026-12-14 - Phase 7 admin dashboard
+- **Req IDs:** CHORE-012 — FR-015, FR-024, FR-026, FR-027, FR-028, FR-029; administrator interface of FR-020 and FR-022 (SPEC-006)
+- **Work:** `V5__admin.sql`; account, password-link, reservation, statistics and restaurant-content endpoints; actor and date filters on the audit log; a live check that the acting administrator is still active; administrator screens in `en` and `km` and the public `/reset-password` page. The admin placeholder is gone.
+- **Verification:** `docs/verify/VERIFY-2026-12-14-spec-006-admin-dashboard.md`.
+- **Verified by:** Claude (Sonnet 5.5)
+
 ## 2026-12-14 - BUG-004 language links before hydration
 - **Req IDs:** BUG-004, NFR-009 (TC-181)
 - **Work:** the server-rendered language links are `?lang=en|km`; `proxy.ts` redirects them to the same page in that language.

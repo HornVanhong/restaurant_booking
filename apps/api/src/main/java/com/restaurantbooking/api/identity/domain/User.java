@@ -77,6 +77,21 @@ public class User {
 		this.updatedAt = now;
 	}
 
+	public void suspend(Instant now) {
+		this.status = AccountStatus.SUSPENDED;
+		this.updatedAt = now;
+	}
+
+	public void reactivate(Instant now) {
+		this.status = AccountStatus.ACTIVE;
+		this.updatedAt = now;
+	}
+
+	public void changePassword(String passwordHash, Instant now) {
+		this.passwordHash = passwordHash;
+		this.updatedAt = now;
+	}
+
 	public UUID getId() {
 		return id;
 	}

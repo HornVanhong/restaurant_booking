@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.restaurantbooking.api.booking.application.BookingViews.AnalyticsView;
 import com.restaurantbooking.api.booking.application.OwnerAnalyticsService;
+import com.restaurantbooking.api.common.web.Dates;
 import com.restaurantbooking.api.common.web.Actor;
 import com.restaurantbooking.api.common.web.QueryParams;
 

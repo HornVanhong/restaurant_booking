@@ -19,6 +19,7 @@ import com.restaurantbooking.api.common.error.ApiException;
 import com.restaurantbooking.api.common.error.ApiException.FieldError;
 import com.restaurantbooking.api.common.web.Actor;
 import com.restaurantbooking.api.restaurant.application.RestaurantViews.ExceptionView;
+import com.restaurantbooking.api.restaurant.application.RestaurantViews.OpeningHoursView;
 import com.restaurantbooking.api.restaurant.application.RestaurantViews.WeeklyHoursView;
 import com.restaurantbooking.api.restaurant.domain.DailyInterval;
 import com.restaurantbooking.api.restaurant.domain.LocalTimes;
@@ -27,6 +28,7 @@ import com.restaurantbooking.api.restaurant.domain.OpeningHoursRules;
 import com.restaurantbooking.api.restaurant.domain.Restaurant;
 import com.restaurantbooking.api.restaurant.domain.WeeklyInterval;
 import com.restaurantbooking.api.restaurant.infrastructure.OpeningExceptionRepository;
+import com.restaurantbooking.api.restaurant.infrastructure.RestaurantRepository;
 
 /** Weekly hours and date exceptions in restaurant local time (FR-008 hours part, D-011, SPEC-002 §2.5). */
 @Service
@@ -35,12 +37,15 @@ public class OpeningHoursService {
 	static final int MAX_EXCEPTION_DAYS_AHEAD = 365;
 
 	private final RestaurantAccess access;
+	private final RestaurantRepository restaurants;
 	private final OpeningExceptionRepository exceptions;
 	private final AuditLog audit;
 	private final Clock clock;
 
-	OpeningHoursService(RestaurantAccess access, OpeningExceptionRepository exceptions, AuditLog audit, Clock clock) {
+	OpeningHoursService(RestaurantAccess access, RestaurantRepository restaurants, OpeningExceptionRepository exceptions,
+			AuditLog audit, Clock clock) {
 		this.access = access;
+		this.restaurants = restaurants;
 		this.exceptions = exceptions;
 		this.audit = audit;
 		this.clock = clock;
@@ -115,6 +120,16 @@ public class OpeningHoursService {
 		LocalDate today = today(restaurant);
 		return exceptions.findBetween(restaurantId, today, today.plusDays(MAX_EXCEPTION_DAYS_AHEAD)).stream()
 				.map(ExceptionView::of).toList();
+	}
+
+	/** Weekly hours and upcoming exceptions of any restaurant, for an administrator's review. */
+	@Transactional(readOnly = true)
+	public OpeningHoursView forReview(UUID restaurantId) {
+		Restaurant restaurant = restaurants.findById(restaurantId).orElseThrow(ApiException::notFound);
+		LocalDate today = today(restaurant);
+		return new OpeningHoursView(WeeklyHoursView.of(restaurant).weekly(),
+				exceptions.findBetween(restaurantId, today, today.plusDays(MAX_EXCEPTION_DAYS_AHEAD)).stream()
+						.map(ExceptionView::of).toList());
 	}
 
 	@Transactional

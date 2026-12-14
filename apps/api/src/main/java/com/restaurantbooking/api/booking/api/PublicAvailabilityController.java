@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.restaurantbooking.api.booking.application.AvailabilityService;
 import com.restaurantbooking.api.booking.application.BookingViews.AvailabilityView;
+import com.restaurantbooking.api.common.web.Dates;
 import com.restaurantbooking.api.common.web.QueryParams;
 import com.restaurantbooking.api.restaurant.domain.BookingSettings;
 

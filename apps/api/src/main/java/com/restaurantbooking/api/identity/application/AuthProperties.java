@@ -20,13 +20,13 @@ public record AuthProperties(
 	}
 
 	/**
-	 * {@code loginAttempts} per (IP, email) and {@code registrations} per IP use {@code window}.
+	 * {@code loginAttempts} per (IP, email), {@code registrations} and {@code passwordResets} per IP use {@code window}.
 	 * {@code accountLoginAttempts} per email uses {@code accountWindow} and does not depend on the client IP, which a
 	 * client can spoof through the web proxy until an edge proxy sets X-Forwarded-For (BUG-001).
 	 */
 	public record RateLimit(@DefaultValue("5") int loginAttempts, @DefaultValue("10") int registrations,
 			@DefaultValue("60s") Duration window, @DefaultValue("20") int accountLoginAttempts,
-			@DefaultValue("15m") Duration accountWindow) {
+			@DefaultValue("15m") Duration accountWindow, @DefaultValue("10") int passwordResets) {
 	}
 
 	public record BootstrapAdmin(String email, String password) {

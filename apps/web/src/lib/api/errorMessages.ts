@@ -29,6 +29,9 @@ const BY_CODE: Record<string, MessageKey> = {
   TABLE_IN_USE: "errors.TABLE_IN_USE",
   TABLE_LIMIT_REACHED: "errors.TABLE_LIMIT_REACHED",
   NOT_FOUND: "errors.notFound",
+  RESET_LINK_INVALID: "errors.RESET_LINK_INVALID",
+  CUISINE_NAME_TAKEN: "errors.CUISINE_NAME_TAKEN",
+  CUISINE_IN_USE: "errors.CUISINE_IN_USE",
 };
 
 /** The API's English text is never shown: every failure maps to a catalog message (SPEC-004 §3.3). */

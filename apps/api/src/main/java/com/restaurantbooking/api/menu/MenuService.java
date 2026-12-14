@@ -166,6 +166,12 @@ public class MenuService {
 		return menu(restaurantId);
 	}
 
+	/** The whole menu, hidden entries included, for an administrator's review. */
+	@Transactional(readOnly = true)
+	public OwnerMenu forReview(UUID restaurantId) {
+		return menu(restaurantId);
+	}
+
 	@Transactional
 	public SectionView createSection(Actor actor, UUID restaurantId, SectionInput in) {
 		access.requireOwnedForUpdate(restaurantId, actor);

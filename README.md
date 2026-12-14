@@ -53,9 +53,11 @@ docker compose up -d db
 | `POST /api/v1/restaurants/{slug}/reservations`, `/api/v1/me/reservations/**` | Customer: book (optional `Idempotency-Key`), list, view, cancel (`CUSTOMER`) |
 | `/api/v1/owner/restaurants/**` | Owner: restaurants, submission, hours, images, menu, booking settings, tables, reservations, booking figures (`RESTAURANT_OWNER`, own restaurants only) |
 | `/api/v1/admin/restaurants/**`, `/admin/cuisines`, `/admin/audit-events` | Admin: review, cuisines, audit log (`ADMIN`) |
+| `/api/v1/admin/users/**`, `/admin/reservations/**`, `/admin/statistics` | Admin: accounts, reservations, platform counts (`ADMIN`) |
+| `/api/v1/auth/password-reset` | Public: set a password with a one-time link |
 | `GET :8080/api/v1/docs`, `:8080/api/v1/docs/ui` | OpenAPI document and Swagger UI |
 
-Web pages live under `/en` or `/km`; a link without a language redirects to one (cookie `rb_locale`, then `Accept-Language`, then English): `/`, `/restaurants`, `/restaurants/{slug}`, `/register`, `/login`, `/account`, `/account/reservations`, `/account/profile`, `/owner` (restaurant owners; `/owner/restaurants/new` and `/owner/restaurants/{id}` with `reservations`, `analytics`, `profile`, `hours`, `photos`, `menu`, `tables`, `booking`), `/admin` (administrators). Open the app at `http://localhost:3000`. The refresh cookie is `Secure`; browsers accept it over plain HTTP on `localhost`, which the e2e tests exercise.
+Web pages live under `/en` or `/km`; a link without a language redirects to one (cookie `rb_locale`, then `Accept-Language`, then English): `/`, `/restaurants`, `/restaurants/{slug}`, `/register`, `/login`, `/account`, `/account/reservations`, `/account/profile`, `/owner` (restaurant owners; `/owner/restaurants/new` and `/owner/restaurants/{id}` with `reservations`, `analytics`, `profile`, `hours`, `photos`, `menu`, `tables`, `booking`), `/admin` (administrators; with `restaurants`, `users`, `reservations`, `audit`, `cuisines`), `/reset-password` (one-time link from an administrator). Open the app at `http://localhost:3000`. The refresh cookie is `Secure`; browsers accept it over plain HTTP on `localhost`, which the e2e tests exercise.
 
 ## Configuration
 

@@ -44,8 +44,8 @@ class AuditLogIT {
 		assertThat(events).extracting(e -> e.get("action")).containsExactly("RESTAURANT_REJECTED",
 				"RESTAURANT_SUBMITTED", "RESTAURANT_UPDATED", "HOURS_UPDATED", "RESTAURANT_CREATED");
 		Map<String, Object> rejected = events.get(0);
-		Restaurants.assertKeys(rejected, "id", "occurredAt", "actorUserId", "actorRole", "action", "targetType",
-				"targetId", "restaurantId", "details");
+		Restaurants.assertKeys(rejected, "id", "occurredAt", "actorUserId", "actorRole", "actorName", "action",
+				"targetType", "targetId", "targetName", "restaurantId", "restaurantName", "details");
 		assertThat(rejected).containsEntry("actorUserId", admin.userId().toString()).containsEntry("actorRole", "ADMIN")
 				.containsEntry("targetType", "RESTAURANT").containsEntry("targetId", id.toString());
 		assertThat((Map<String, Object>) rejected.get("details")).containsEntry("reason", "Blurry photos")

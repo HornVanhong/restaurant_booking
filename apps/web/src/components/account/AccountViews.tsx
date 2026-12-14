@@ -109,26 +109,3 @@ function ProfileContent() {
     </div>
   );
 }
-
-export function AdminView() {
-  return (
-    <RequireRole roles={["ADMIN"]}>
-      <AdminPlaceholder />
-    </RequireRole>
-  );
-}
-
-/** Phase 7 builds this area (SPEC-004 §9.1 #14). */
-function AdminPlaceholder() {
-  const { user } = useAuth();
-  const { t } = useI18n();
-  return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">
-      <h1 className="font-serif text-3xl tracking-tight">{t("admin.title")}</h1>
-      <p className="mt-2 text-stone-600">{t("account.signedInAs", { name: user?.displayName ?? "" })}</p>
-      <div className="mt-8 rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center">
-        <p className="font-medium">{t("admin.empty")}</p>
-      </div>
-    </div>
-  );
-}

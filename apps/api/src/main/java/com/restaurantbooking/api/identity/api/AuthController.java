@@ -14,9 +14,11 @@ import com.restaurantbooking.api.common.error.ApiException;
 import com.restaurantbooking.api.common.error.ErrorCode;
 import com.restaurantbooking.api.identity.api.AuthDtos.AuthResponse;
 import com.restaurantbooking.api.identity.api.AuthDtos.LoginRequest;
+import com.restaurantbooking.api.identity.api.AuthDtos.PasswordResetRequest;
 import com.restaurantbooking.api.identity.api.AuthDtos.RegisterRequest;
 import com.restaurantbooking.api.identity.application.AuthSession;
 import com.restaurantbooking.api.identity.application.AuthenticationService;
+import com.restaurantbooking.api.identity.application.PasswordResetService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -30,9 +32,11 @@ public class AuthController {
 
 	private final AuthenticationService auth;
 	private final RefreshCookies cookies;
+	private final PasswordResetService passwordResets;
 
-	public AuthController(AuthenticationService auth, RefreshCookies cookies) {
+	public AuthController(AuthenticationService auth, RefreshCookies cookies, PasswordResetService passwordResets) {
 		this.auth = auth;
+		this.passwordResets = passwordResets;
 		this.cookies = cookies;
 	}
 
@@ -46,6 +50,13 @@ public class AuthController {
 	@PostMapping("/login")
 	ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest body, HttpServletRequest request) {
 		return respond(HttpStatus.OK, auth.login(body.email(), body.password(), request.getRemoteAddr()));
+	}
+
+	/** Public: the one-time token is the credential (FR-029). No cookie is read or set. */
+	@PostMapping("/password-reset")
+	ResponseEntity<Void> resetPassword(@Valid @RequestBody PasswordResetRequest body, HttpServletRequest request) {
+		passwordResets.reset(body.token(), body.password(), request.getRemoteAddr());
+		return ResponseEntity.noContent().build();
 	}
 
 	@PostMapping("/refresh")

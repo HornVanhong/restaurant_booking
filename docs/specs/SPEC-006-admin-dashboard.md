@@ -183,6 +183,12 @@ No change to existing columns. A new administrator's `password_hash` is the hash
 7. **Include a cuisine screen** (FR-022's API has no screen yet). It was not in the Phase 7 request.
 8. **Reviewers see photos, hours and menu** of a restaurant before approving it (new read-only endpoint).
 
+### 9.1a As built (2026-12-14)
+
+- Audit items also carry `targetName`: the display name when the event is about an account.
+- A booking-reference search in the reservation screen looks at all dates; the screen says so.
+- The restaurant and person filters are set from links and from "Only this restaurant" / "Only this person" buttons; there is no picker.
+
 ### 9.2 Deferred or not in scope
 
 - Changing an account's role; deleting accounts or restaurants (retention is open, FR-Q-009); impersonation; exporting data.

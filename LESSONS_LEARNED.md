@@ -72,3 +72,10 @@
 
 ## 2026-12-14 - Links in a Suspense fallback (BUG-004)
 - A fallback for `usePathname`/`useSearchParams` is what the server sends, so it cannot know the path. A query-only href (`?lang=km`) stays on the current page without knowing it; `proxy.ts` then redirects. Without JavaScript it is the only version a visitor gets, so test it with `javaScriptEnabled: false`.
+
+## 2026-12-14 - Admin dashboard (SPEC-006)
+- A test that used "404 means authorization passed" breaks when the route arrives (`AuthorizationIT`, TC-024). Expect it to need updating when a placeholder path gets built.
+- Access tokens outlive a suspension by 15 minutes, so admin routes check the account in the database on every request (`ActiveAdminCheck`). A test cannot call them with a token for a user that does not exist.
+- Screens that show catalogue data (cuisines, provinces) must use `cuisineName` and `provinceKey`; the API's `name`/`nameEn` is English. Axe and "page is Khmer" checks did not notice, so TC-178 now asserts both names.
+- Admin pages have two `role="status"` elements (the notice region and the result count) and the section nav adds `listitem`s: filter by text in e2e locators.
+- The local database keeps every e2e run's rows, including administrator accounts made by TC-172. Search by a unique word in e2e tests; never count absolute totals.

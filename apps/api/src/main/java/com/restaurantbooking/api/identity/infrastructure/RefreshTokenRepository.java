@@ -48,4 +48,9 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID
 	@Modifying(clearAutomatically = true, flushAutomatically = true)
 	@Query("update RefreshToken t set t.revokedAt = :now where t.familyId = :familyId and t.revokedAt is null")
 	int revokeFamily(@Param("familyId") UUID familyId, @Param("now") Instant now);
+
+	/** Ends every session of an account (suspension, password reset). */
+	@Modifying(clearAutomatically = true, flushAutomatically = true)
+	@Query("update RefreshToken t set t.revokedAt = :now where t.userId = :userId and t.revokedAt is null")
+	int revokeAllForUser(@Param("userId") UUID userId, @Param("now") Instant now);
 }

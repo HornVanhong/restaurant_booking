@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
 	VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "Validation failed"),
 	MALFORMED_REQUEST(HttpStatus.BAD_REQUEST, "Malformed request"),
+	RESET_LINK_INVALID(HttpStatus.BAD_REQUEST, "Reset link invalid"),
 	UNAUTHENTICATED(HttpStatus.UNAUTHORIZED, "Authentication required"),
 	INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "Invalid credentials"),
 	REFRESH_TOKEN_INVALID(HttpStatus.UNAUTHORIZED, "Session expired"),
