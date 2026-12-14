@@ -1,0 +1,9 @@
+#!/bin/sh
+# Protected-path guard on staged files. Enable hooks once: git config core.hooksPath .githooks
+ROOT=$(git rev-parse --show-toplevel)
+# The same guard scripts live in .claude/hooks and .codex/hooks; use whichever this project kept.
+HOOKS="$ROOT/.claude/hooks"; [ -d "$HOOKS" ] || HOOKS="$ROOT/.codex/hooks"
+FILES=$(git diff --cached --name-only --diff-filter=ACMRD)
+[ -z "$FILES" ] && exit 0
+# shortcut: word-splitting breaks on file names with spaces; switch to -z + xargs if you have them.
+sh "$HOOKS/run.sh" protected_paths.py $FILES

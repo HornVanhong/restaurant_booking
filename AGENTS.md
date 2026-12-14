@@ -1,0 +1,60 @@
+# AGENTS.md
+
+Instructions for every AI coding agent and human working in this repository. This file is the single source of truth.
+
+## Project overview
+
+**Project:** Restaurant Booking Platform.
+
+A multi-restaurant reservation platform. Customers discover participating restaurants and request table reservations. Restaurant owners manage their own restaurant profile, tables, opening hours, and reservations. Platform administrators manage access and platform-wide operations. The initial release does not process online payments.
+
+### Planned architecture
+
+- `apps/web`: Next.js + React + TypeScript customer experience and role-based dashboards.
+- `apps/api`: Java 21 + Spring Boot REST API.
+- PostgreSQL: persistent relational data; Flyway owns schema migrations.
+- Docker Compose: local development dependencies.
+- Frontend tests: Vitest and Playwright. Backend tests: JUnit 5 and Testcontainers.
+
+This is a proposed architecture, not an implemented system. See `docs/architecture/ARCHITECTURE.md`.
+
+## Development commands
+
+No application commands are defined yet. Add exact commands only after the frontend, backend, and database scaffolds exist and have been run.
+
+Skeleton guard tests: `python -m unittest discover -s .claude/hooks -p "test_*.py"`
+Traceability check: `python .claude/hooks/trace_check.py`
+
+## Session protocol
+
+1. Read `TODO.md` and relevant `LESSONS_LEARNED.md` entries.
+2. Claim a ready task before editing implementation files.
+3. Read linked requirements and approved SPEC/TC artifacts before coding.
+4. Do not implement Draft or Review requirements as if they were approved.
+5. At handoff, run relevant tests and trace checks, update TODO/DONE, and record evidence.
+
+## Requirement workflow
+
+`BRD (BR) → PRD → FRD (FR/NFR) → SPEC → TC → code → VERIFY`. Human project owner approval is required before implementation design is treated as binding. Never silently change an Approved requirement; create a change request and stop for approval.
+
+## Project-specific rules
+
+- Tenant isolation: a restaurant owner may access only restaurants explicitly assigned to that owner. Enforce this in backend authorization and data access, not only in the UI.
+- Reservation correctness: availability checks and reservation creation must be concurrency-safe. A successful booking must not overbook a table or time slot.
+- Time handling: store instants consistently (UTC) and retain the restaurant's IANA time zone for business-hour and display calculations. Do not assume all restaurants use the server's time zone.
+- Authorization: derive identity and roles from the authenticated server-side principal; never trust role, owner, restaurant, price, or reservation status values supplied by the browser without authorization and validation.
+- Secrets: never commit credentials, tokens, or real customer data.
+- Database changes: use reviewed Flyway migrations; do not edit an already-applied migration.
+- API errors: use a consistent documented error format and avoid leaking stack traces or sensitive data.
+- No payment collection in the initial release. Do not add payment fields or flows without an approved change request.
+- No invented verification: report only commands actually run and results actually observed.
+
+## Definition of done
+
+- Linked acceptance criteria are covered by tests.
+- Relevant unit, integration, and end-to-end tests pass.
+- `python .claude/hooks/trace_check.py` passes.
+- A verification report records commands and evidence.
+- Requirement status and TODO/DONE are updated.
+
+See `docs/WORKFLOW.md`, `docs/requirements/REQUIREMENT_RULES.md`, and `docs/agents/ROLES.md`.
