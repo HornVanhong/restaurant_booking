@@ -1,5 +1,6 @@
 package com.restaurantbooking.api.admin;
 
+import com.restaurantbooking.api.common.web.ApiDoc;
 import java.util.List;
 import java.util.UUID;
 
@@ -34,6 +35,7 @@ class AdminRestaurantContentController {
 			OwnerMenu menu) {
 	}
 
+	@ApiDoc("Photos, hours and menu of a restaurant under review")
 	@GetMapping("/api/v1/admin/restaurants/{id}/content")
 	Content content(@PathVariable UUID id) {
 		OpeningHoursView opening = hours.forReview(id); // 404 for an unknown restaurant

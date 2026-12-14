@@ -61,15 +61,4 @@ class HealthEndpointIT {
 		}
 	}
 
-
-	@Test
-	void openApiDocumentIsPublishedWithAuthEndpoints() {
-		client.get().uri("/api/v1/docs").exchange()
-				.expectStatus().isOk()
-				.expectBody().jsonPath("$.info.title").isEqualTo("Restaurant Booking Platform API")
-				.jsonPath("$.paths['/api/v1/auth/login']").exists()
-				.jsonPath("$.paths['/api/v1/me']").exists()
-				.jsonPath("$.components.securitySchemes.bearer.scheme").isEqualTo("bearer");
-	}
-
 }

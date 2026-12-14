@@ -1,5 +1,6 @@
 package com.restaurantbooking.api.admin;
 
+import com.restaurantbooking.api.common.web.ApiDoc;
 import java.util.Set;
 import java.util.UUID;
 
@@ -47,6 +48,7 @@ class AdminUserController {
 	record CreateAdminInput(@NotNull @ValidEmail String email, @NotBlank @Size(max = 100) String displayName) {
 	}
 
+	@ApiDoc(value = "Search accounts", query = { "q", "role", "status", "page", "size" })
 	@GetMapping
 	PageResponse<UserSummary> list(HttpServletRequest request) {
 		QueryParams params = new QueryParams(request.getParameterMap(), Set.of("q", "role", "status", "page", "size"));
@@ -59,27 +61,32 @@ class AdminUserController {
 		return users.list(q, role, status, page, size);
 	}
 
+	@ApiDoc("Read an account")
 	@GetMapping("/{id}")
 	UserDetail get(@PathVariable UUID id) {
 		return users.get(id);
 	}
 
+	@ApiDoc(value = "Create an administrator and a one-time password link", success = 201, errors = 409)
 	@PostMapping
 	ResponseEntity<CreatedAdmin> create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CreateAdminInput body) {
 		return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore())
 				.body(users.createAdmin(Actor.of(jwt), body.email(), body.displayName()));
 	}
 
+	@ApiDoc(value = "Suspend an account and end its sessions", errors = 409)
 	@PostMapping("/{id}/suspend")
 	UserDetail suspend(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @RequestBody ReasonInput body) {
 		return users.suspend(Actor.of(jwt), id, Reasons.require(body));
 	}
 
+	@ApiDoc(value = "Reactivate a suspended account", errors = 409)
 	@PostMapping("/{id}/reactivate")
 	UserDetail reactivate(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
 		return users.reactivate(Actor.of(jwt), id);
 	}
 
+	@ApiDoc(value = "Issue a one-time password link", errors = 409)
 	@PostMapping("/{id}/password-reset")
 	ResponseEntity<IssuedLink> passwordReset(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
 		return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(users.issuePasswordLink(Actor.of(jwt), id));

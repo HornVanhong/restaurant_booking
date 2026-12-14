@@ -1,5 +1,6 @@
 package com.restaurantbooking.api.booking.api;
 
+import com.restaurantbooking.api.common.web.ApiDoc;
 import java.net.URI;
 import java.util.Set;
 import java.util.UUID;
@@ -37,6 +38,7 @@ public class CustomerReservationController {
 		this.reservations = reservations;
 	}
 
+	@ApiDoc(value = "Book a table; repeating an Idempotency-Key returns the first booking", success = { 201, 200 }, errors = { 409, 422 })
 	@PostMapping("/api/v1/restaurants/{slug}/reservations")
 	ResponseEntity<CustomerReservationView> create(@AuthenticationPrincipal Jwt jwt, @PathVariable String slug,
 			@RequestHeader(name = "Idempotency-Key", required = false) String idempotencyKey,
@@ -49,6 +51,7 @@ public class CustomerReservationController {
 				.body(created.reservation());
 	}
 
+	@ApiDoc(value = "List the customer's own reservations", query = { "scope", "page", "size" })
 	@GetMapping("/api/v1/me/reservations")
 	PageResponse<CustomerReservationView> list(@AuthenticationPrincipal Jwt jwt, HttpServletRequest request) {
 		QueryParams params = new QueryParams(request.getParameterMap(), LIST_PARAMS);
@@ -62,11 +65,13 @@ public class CustomerReservationController {
 		return reservations.list(Actor.of(jwt), !"past".equals(scope), page, size);
 	}
 
+	@ApiDoc("Read one of the customer's reservations")
 	@GetMapping("/api/v1/me/reservations/{id}")
 	CustomerReservationView get(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
 		return reservations.get(Actor.of(jwt), id);
 	}
 
+	@ApiDoc(value = "Cancel one of the customer's reservations", errors = 409)
 	@PostMapping("/api/v1/me/reservations/{id}/cancel")
 	CustomerReservationView cancel(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
 			@RequestBody(required = false) ReasonInput body) {

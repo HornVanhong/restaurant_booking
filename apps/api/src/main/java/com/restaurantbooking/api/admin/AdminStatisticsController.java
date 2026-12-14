@@ -1,5 +1,6 @@
 package com.restaurantbooking.api.admin;
 
+import com.restaurantbooking.api.common.web.ApiDoc;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -38,6 +39,7 @@ class AdminStatisticsController {
 	}
 
 	/** One snapshot, so the three sets of counts belong to the same moment. */
+	@ApiDoc(value = "Platform counts, for all time or a date range", query = { "from", "to" })
 	@GetMapping("/api/v1/admin/statistics")
 	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 	public Statistics statistics(HttpServletRequest request) {

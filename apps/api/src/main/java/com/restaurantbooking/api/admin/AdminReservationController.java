@@ -1,5 +1,6 @@
 package com.restaurantbooking.api.admin;
 
+import com.restaurantbooking.api.common.web.ApiDoc;
 import java.time.LocalDate;
 import java.util.Locale;
 import java.util.Set;
@@ -34,6 +35,7 @@ class AdminReservationController {
 		this.reservations = reservations;
 	}
 
+	@ApiDoc(value = "List reservations of all restaurants", query = { "from", "to", "status", "restaurantId", "reference", "page", "size" })
 	@GetMapping
 	PageResponse<AdminReservationView> list(HttpServletRequest request) {
 		QueryParams params = new QueryParams(request.getParameterMap(),
@@ -50,6 +52,7 @@ class AdminReservationController {
 				reference == null ? null : reference.strip().toUpperCase(Locale.ROOT), page, size);
 	}
 
+	@ApiDoc(value = "Cancel a confirmed reservation that has not started", errors = 409)
 	@PostMapping("/{id}/cancel")
 	AdminReservationView cancel(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @RequestBody ReasonInput body) {
 		return reservations.cancel(Actor.of(jwt), id, Reasons.require(body));

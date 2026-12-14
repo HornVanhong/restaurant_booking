@@ -1,0 +1,4 @@
+# Accepted findings (docs/verify/VERIFY-2026-12-14-spec-007-quality-hardening.md). Both are labelled throwaway JWT
+# secrets that only sign tokens inside test runs.
+c4d95efa3e270710a3d301a2c1d32cbd73cfa48a:apps/api/src/test/java/com/restaurantbooking/api/identity/application/AccessTokenServiceTest.java:generic-api-key:22
+c4d95efa3e270710a3d301a2c1d32cbd73cfa48a:apps/api/src/test/resources/application-test.yaml:generic-api-key:5

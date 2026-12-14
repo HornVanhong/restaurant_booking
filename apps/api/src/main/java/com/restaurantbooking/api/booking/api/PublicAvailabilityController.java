@@ -1,5 +1,6 @@
 package com.restaurantbooking.api.booking.api;
 
+import com.restaurantbooking.api.common.web.ApiDoc;
 import java.time.LocalDate;
 import java.util.Set;
 
@@ -27,6 +28,7 @@ public class PublicAvailabilityController {
 		this.availability = availability;
 	}
 
+	@ApiDoc(value = "Times with a free table on a date", query = { "date*", "partySize*" })
 	@GetMapping("/api/v1/restaurants/{slug}/availability")
 	AvailabilityView availability(@PathVariable String slug, HttpServletRequest request) {
 		QueryParams params = new QueryParams(request.getParameterMap(), PARAMS);

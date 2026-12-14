@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import path from "node:path";
 
 import { resolveApiOrigin } from "./src/lib/config";
+import { securityHeaders } from "./src/lib/securityHeaders";
 
 const nextConfig: NextConfig = {
   output: "standalone",
@@ -18,6 +19,10 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  // NFR-011. API responses get theirs from Spring Security.
+  async headers() {
+    return [{ source: "/:path((?!api/).*)", headers: securityHeaders(process.env.NODE_ENV === "development") }];
   },
   // Same-origin API: the browser calls /api/v1/** and Next.js forwards it to Spring Boot.
   // Rewrites are resolved at build time, so API_ORIGIN must be set when running `next build`.

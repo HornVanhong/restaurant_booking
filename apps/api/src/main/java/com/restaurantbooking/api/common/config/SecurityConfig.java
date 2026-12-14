@@ -48,7 +48,7 @@ class SecurityConfig {
 	@Bean
 	SecurityFilterChain apiSecurity(HttpSecurity http, JsonMapper json,
 			org.springframework.core.env.Environment env) throws Exception {
-		boolean docsEnabled = env.getProperty("springdoc.api-docs.enabled", Boolean.class, true);
+		boolean docsEnabled = env.getProperty("springdoc.api-docs.enabled", Boolean.class, false);
 		AuthenticationEntryPoint unauthenticated = (request, response, ex) -> {
 			response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
 			write(json, request, response, ErrorCode.UNAUTHENTICATED, "Authentication is required.");

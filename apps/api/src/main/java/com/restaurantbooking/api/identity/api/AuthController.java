@@ -1,5 +1,6 @@
 package com.restaurantbooking.api.identity.api;
 
+import com.restaurantbooking.api.common.web.ApiDoc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,6 +41,7 @@ public class AuthController {
 		this.cookies = cookies;
 	}
 
+	@ApiDoc(value = "Register a customer or restaurant owner", success = 201, errors = { 409, 429 })
 	@PostMapping("/register")
 	ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest body, HttpServletRequest request) {
 		AuthSession session = auth.register(body.accountType().role(), body.email(), body.password(), body.displayName(),
@@ -47,18 +49,21 @@ public class AuthController {
 		return respond(HttpStatus.CREATED, session);
 	}
 
+	@ApiDoc(value = "Sign in with email and password", errors = { 401, 403, 429 })
 	@PostMapping("/login")
 	ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest body, HttpServletRequest request) {
 		return respond(HttpStatus.OK, auth.login(body.email(), body.password(), request.getRemoteAddr()));
 	}
 
 	/** Public: the one-time token is the credential (FR-029). No cookie is read or set. */
+	@ApiDoc(value = "Set a password with a one-time link", success = 204, errors = 429)
 	@PostMapping("/password-reset")
 	ResponseEntity<Void> resetPassword(@Valid @RequestBody PasswordResetRequest body, HttpServletRequest request) {
 		passwordResets.reset(body.token(), body.password(), request.getRemoteAddr());
 		return ResponseEntity.noContent().build();
 	}
 
+	@ApiDoc(value = "Exchange the refresh cookie for a new access token", errors = { 401, 403 })
 	@PostMapping("/refresh")
 	ResponseEntity<AuthResponse> refresh(@CookieValue(name = RefreshCookies.NAME, required = false) String token,
 			@RequestHeader(name = CSRF_HEADER, required = false) String guard) {
@@ -66,6 +71,7 @@ public class AuthController {
 		return respond(HttpStatus.OK, auth.refresh(token));
 	}
 
+	@ApiDoc(value = "End the session of the refresh cookie", success = 204, errors = 403)
 	@PostMapping("/logout")
 	ResponseEntity<Void> logout(@CookieValue(name = RefreshCookies.NAME, required = false) String token,
 			@RequestHeader(name = CSRF_HEADER, required = false) String guard) {

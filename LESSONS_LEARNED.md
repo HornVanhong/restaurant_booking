@@ -79,3 +79,11 @@
 - Screens that show catalogue data (cuisines, provinces) must use `cuisineName` and `provinceKey`; the API's `name`/`nameEn` is English. Axe and "page is Khmer" checks did not notice, so TC-178 now asserts both names.
 - Admin pages have two `role="status"` elements (the notice region and the result count) and the section nav adds `listitem`s: filter by text in e2e locators.
 - The local database keeps every e2e run's rows, including administrator accounts made by TC-172. Search by a unique word in e2e tests; never count absolute totals.
+
+## 2026-12-14 - Quality hardening (SPEC-007)
+- OSV-Scanner on `pom.xml` alone lists only the declared dependencies (20 here, against 116 resolved). Scan a CycloneDX list of the whole tree.
+- springdoc describes only what it can see: success statuses set in the method body, query parameters read by hand and error responses are missing. `@ApiDoc` states them, and `OpenApiIT` fails when the committed `openapi.json` differs.
+- The authorization matrix fails when an endpoint is added without a row. Add the row with the endpoint.
+- A security header test needs a provoked violation, or an empty violation list proves nothing.
+- k6 reports `http_reqs` per second over the whole run, warm-up and other scenarios included. Divide the count by the measured duration.
+- A customer may hold 5 upcoming reservations, so a booking load test needs more accounts than bookings / 5.

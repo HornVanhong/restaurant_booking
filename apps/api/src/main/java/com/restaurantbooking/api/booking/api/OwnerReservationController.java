@@ -1,5 +1,6 @@
 package com.restaurantbooking.api.booking.api;
 
+import com.restaurantbooking.api.common.web.ApiDoc;
 import java.time.LocalDate;
 import java.util.EnumSet;
 import java.util.Set;
@@ -38,6 +39,7 @@ public class OwnerReservationController {
 		this.reservations = reservations;
 	}
 
+	@ApiDoc(value = "List a restaurant's reservations", query = { "from", "to", "status", "page", "size" })
 	@GetMapping
 	PageResponse<OwnerReservationView> list(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
 			HttpServletRequest request) {
@@ -63,23 +65,27 @@ public class OwnerReservationController {
 		return reservations.list(Actor.of(jwt), id, from, to, statuses, page, size);
 	}
 
+	@ApiDoc("Read a reservation")
 	@GetMapping("/{reservationId}")
 	OwnerReservationView get(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @PathVariable UUID reservationId) {
 		return reservations.get(Actor.of(jwt), id, reservationId);
 	}
 
+	@ApiDoc(value = "Cancel a reservation with a reason", errors = 409)
 	@PostMapping("/{reservationId}/cancel")
 	OwnerReservationView cancel(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
 			@PathVariable UUID reservationId, @RequestBody(required = false) ReasonInput body) {
 		return reservations.cancel(Actor.of(jwt), id, reservationId, body == null ? null : body.reason());
 	}
 
+	@ApiDoc(value = "Mark a reservation completed", errors = 409)
 	@PostMapping("/{reservationId}/complete")
 	OwnerReservationView complete(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
 			@PathVariable UUID reservationId) {
 		return reservations.complete(Actor.of(jwt), id, reservationId);
 	}
 
+	@ApiDoc(value = "Record that the guest did not come", errors = 409)
 	@PostMapping("/{reservationId}/no-show")
 	OwnerReservationView noShow(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
 			@PathVariable UUID reservationId) {

@@ -1,6 +1,6 @@
 # TODO - Restaurant Booking Platform
 
-> **Status:** Phases 2–7 completed (SPEC-001 to SPEC-006); Phase 8 (quality hardening) in progress
+> **Status:** Phases 2–8 completed (SPEC-001 to SPEC-007); CI not yet run (CHORE-011); Phase 9 (deployment preparation) not started
 > **Last Updated:** 2026-12-14
 
 ## Critical rules
@@ -20,8 +20,7 @@
 | CHORE-013 | Pre-launch gate: native-speaker review of the Khmer catalog `apps/web/src/lib/i18n/messages/km.ts` (D-012; owner approved 2026-12-14 as a launch gate), including the `owner` section added in Phase 6 and the `admin` and `reset` sections added in Phase 7; needs a reviewer named by the owner | NFR-009 | - | blocked | - |
 | CHORE-014 | TC-120: manual VoiceOver review, `en` and `km` (TEST-PLAN §4.1); done by the owner or a tester they name. NFR-006 stays Approved until it is recorded | NFR-006 | - | blocked | - |
 | BUG-001 | Client IP behind the Next.js proxy is spoofable/shared, so per-IP rate limits are unreliable. Mitigated by the per-account login limit (TC-036); fix: edge proxy (D-017, approved 2026-12-14) in Phase 9 | FR-001, NFR-004 | - | blocked | - |
-| CHORE-011 | Add CI workflow running the verified commands from `AGENTS.md` | - | - | ready | - |
-| CHORE-016 | Phase 8: implement SPEC-007 (quality hardening, includes CHORE-011). Files: SPEC-007 §8 | NFR-001, NFR-004, NFR-005, NFR-007, NFR-011 | - | ready | - |
+| CHORE-011 | CI workflow `.github/workflows/ci.yml` is written (SPEC-007 §2.8) and has never run: there is no Git remote. Close after a run passes on one | - | - | blocked | - |
 | CHORE-010 | Phase 9: deployment preparation (no deploy without approval) | - | - | blocked | - |
 
 ## Blocked / open questions

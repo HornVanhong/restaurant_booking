@@ -1,5 +1,6 @@
 package com.restaurantbooking.api.booking.api;
 
+import com.restaurantbooking.api.common.web.ApiDoc;
 import java.time.LocalDate;
 import java.util.Set;
 import java.util.UUID;
@@ -30,6 +31,7 @@ public class OwnerAnalyticsController {
 		this.analytics = analytics;
 	}
 
+	@ApiDoc(value = "Booking figures of a restaurant", query = { "from", "to" })
 	@GetMapping("/api/v1/owner/restaurants/{id}/analytics")
 	AnalyticsView analytics(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, HttpServletRequest request) {
 		QueryParams params = new QueryParams(request.getParameterMap(), PARAMS);

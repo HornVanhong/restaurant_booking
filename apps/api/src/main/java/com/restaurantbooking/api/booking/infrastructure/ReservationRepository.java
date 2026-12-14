@@ -107,13 +107,6 @@ public class ReservationRepository {
 		return n == null ? 0 : n;
 	}
 
-	public boolean restaurantHasUpcoming(UUID restaurantId, Instant now) {
-		Boolean any = jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM reservations WHERE restaurant_id = :r "
-				+ "AND status = 'CONFIRMED' AND starts_at >= :now)",
-				new MapSqlParameterSource("r", restaurantId).addValue("now", Timestamp.from(now)), Boolean.class);
-		return Boolean.TRUE.equals(any);
-	}
-
 	public void insert(NewReservation n) {
 		jdbc.update("""
 				INSERT INTO reservations (id, reference, restaurant_id, table_id, customer_user_id, party_size, starts_at,

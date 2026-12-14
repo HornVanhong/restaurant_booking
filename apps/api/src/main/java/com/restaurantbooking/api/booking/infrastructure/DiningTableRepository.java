@@ -53,13 +53,6 @@ public class DiningTableRepository {
 		return Boolean.TRUE.equals(taken);
 	}
 
-	public boolean anyActive(UUID restaurantId) {
-		Boolean any = jdbc.queryForObject(
-				"SELECT EXISTS (SELECT 1 FROM dining_tables WHERE restaurant_id = :r AND active)",
-				new MapSqlParameterSource("r", restaurantId), Boolean.class);
-		return Boolean.TRUE.equals(any);
-	}
-
 	/** Whether any reservation, in any status, has ever used the table (FR-009: no hard delete then). */
 	public boolean referenced(UUID tableId) {
 		Boolean used = jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM reservations WHERE table_id = :t)",

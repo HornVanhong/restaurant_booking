@@ -138,6 +138,14 @@ None, unless §2.1 needs indexes (`V6__…`, indexes only).
 7. **New tools:** k6, OSV-Scanner and gitleaks (container images), JaCoCo, `@vitest/coverage-v8`.
 8. **`docs/api/openapi.json` is committed** and checked by a test.
 
-### 9.2 Not in Phase 8
+### 9.2 As built (2026-12-14)
+
+- **Headers (§2.4):** set for every web path except `/api/v1/**`, which keeps the API's own headers (`nosniff`, `X-Frame-Options: DENY`, no-store). The development server also allows `'unsafe-eval'`, which hot reloading needs; production builds do not.
+- **CSP check (TC-190):** `security-headers.spec.ts` visits the public, booking, owner and admin pages and fails on any violation; it then provokes one to show the check works. The rest of the browser suite does not record violations.
+- **Bad input (TC-187):** unexpected query text on a `GET` must not cause a 5xx; it may be ignored with a 200.
+- **API description (§2.6):** each operation is annotated with `@ApiDoc` (summary, success statuses, query parameters, extra errors).
+- **Scans (§2.5):** OSV-Scanner reads the resolved Java tree (CycloneDX list), not only `pom.xml`. `.gitleaksignore` names two test-only secrets.
+
+### 9.3 Not in Phase 8
 
 BUG-001 (edge proxy), HSTS, deployment, monitoring, retention and privacy (Phase 9); manual screen-reader review (CHORE-014) and Khmer review (CHORE-013), which need a person.

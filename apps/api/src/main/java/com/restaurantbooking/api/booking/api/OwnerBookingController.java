@@ -1,5 +1,6 @@
 package com.restaurantbooking.api.booking.api;
 
+import com.restaurantbooking.api.common.web.ApiDoc;
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
@@ -41,22 +42,26 @@ public class OwnerBookingController {
 		this.tables = tables;
 	}
 
+	@ApiDoc("Read the booking rules")
 	@GetMapping("/booking-settings")
 	BookingSettingsView settings(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
 		return settings.get(Actor.of(jwt), id);
 	}
 
+	@ApiDoc("Replace the booking rules")
 	@PutMapping("/booking-settings")
 	BookingSettingsView replaceSettings(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
 			@RequestBody SettingsInput body) {
 		return settings.replace(Actor.of(jwt), id, body);
 	}
 
+	@ApiDoc("List tables")
 	@GetMapping("/tables")
 	List<TableView> tables(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
 		return tables.list(Actor.of(jwt), id);
 	}
 
+	@ApiDoc(value = "Add a table", success = 201, errors = 409)
 	@PostMapping("/tables")
 	ResponseEntity<TableView> createTable(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
 			@RequestBody TableCreate body) {
@@ -65,12 +70,14 @@ public class OwnerBookingController {
 				.body(created);
 	}
 
+	@ApiDoc(value = "Change a table", errors = 409)
 	@PatchMapping("/tables/{tableId}")
 	TableView updateTable(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @PathVariable UUID tableId,
 			@RequestBody TablePatch body) {
 		return tables.update(Actor.of(jwt), id, tableId, body);
 	}
 
+	@ApiDoc(value = "Delete a table", errors = 409)
 	@DeleteMapping("/tables/{tableId}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	void deleteTable(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @PathVariable UUID tableId) {

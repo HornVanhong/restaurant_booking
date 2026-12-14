@@ -53,8 +53,9 @@ public class AdminBootstrap implements ApplicationRunner {
 		if (users.existsByEmail(email)) {
 			return;
 		}
-		users.save(new User(email, passwordEncoder.encode(config.password()), "Administrator", null, Role.ADMIN, clock.instant()));
-		log.info("Bootstrap administrator created email={}", email);
+		User admin = users.save(
+				new User(email, passwordEncoder.encode(config.password()), "Administrator", null, Role.ADMIN, clock.instant()));
+		log.info("Bootstrap administrator created userId={}", admin.getId());
 	}
 
 	private static boolean isBlank(String value) {

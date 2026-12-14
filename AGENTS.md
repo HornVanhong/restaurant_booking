@@ -16,15 +16,18 @@ A multi-restaurant reservation platform. Customers discover participating restau
 - Docker Compose: local development dependencies.
 - Frontend tests: Vitest and Playwright. Backend tests: JUnit 5 and Testcontainers.
 
-Versions in use: Spring Boot 4.2 and Next.js 16.5 (owner decision D-016, replacing Boot 3 / Next 15, which are out of or near the end of support). Phases 1 (foundation), 2 (authentication, SPEC-001), 3 (restaurant management and discovery, SPEC-002), 4 (tables, availability and reservations, SPEC-003), 5 (customer frontend in `en` and `km`, SPEC-004) and 6 (owner dashboard and booking analytics, SPEC-005) are implemented. See `docs/architecture/ARCHITECTURE.md` and `docs/PHASE-0-AUDIT.md`.
+Versions in use: Spring Boot 4.2 and Next.js 16.5 (owner decision D-016, replacing Boot 3 / Next 15, which are out of or near the end of support). Phases 1 (foundation), 2 (authentication, SPEC-001), 3 (restaurant management and discovery, SPEC-002), 4 (tables, availability and reservations, SPEC-003), 5 (customer frontend in `en` and `km`, SPEC-004) 6 (owner dashboard and booking analytics, SPEC-005), 7 (admin dashboard, SPEC-006) and 8 (quality hardening, SPEC-007) are implemented. See `docs/architecture/ARCHITECTURE.md` and `docs/PHASE-0-AUDIT.md`.
 
 ## Development commands
 
-Run from the repository root; all were verified on 2026-12-14 (see `docs/verify/VERIFY-2026-12-14-chore-004-foundation.md`).
+Run from the repository root; all were verified on 2026-12-14 (see `docs/verify/VERIFY-2026-12-14-chore-004-foundation.md` and `VERIFY-2026-12-14-spec-007-quality-hardening.md`).
 
 - Local stack: `cp .env.example .env` (set `DB_PASSWORD`), then `docker compose up -d --build`, or `docker compose up -d db` to run only PostgreSQL.
 - API tests (unit + Testcontainers integration; Docker required): `cd apps/api && ./mvnw verify`
-- Web checks: `cd apps/web && npm run lint && npm run typecheck && npm test`
+- Web checks: `cd apps/web && npm run lint && npm run typecheck && npm test` (coverage: `npm run test:coverage`)
+- API description: `docs/api/openapi.json` is checked by `OpenApiIT`; after changing an endpoint run `cd apps/api && ./mvnw verify -Dopenapi.update=true -Dit.test=OpenApiIT -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false`. Every new endpoint needs `@ApiDoc` and a row in `AuthorizationMatrixIT`.
+- Load test (NFR-007, throwaway stack): `./perf/run.sh`
+- Dependency and secret scans: `./.github/scripts/security-scan.sh`
 - Web end-to-end: `docker compose -f compose.yaml -f compose.e2e.yaml up -d --build db api`, then `cd apps/web && npm run test:e2e` (first run: `npx playwright install chromium`; needs the bootstrap admin in `.env`). The override raises the auth rate limits; `docker compose up -d db api` restores them.
 
 Skeleton guard tests: `python -m unittest discover -s .claude/hooks -p "test_*.py"`

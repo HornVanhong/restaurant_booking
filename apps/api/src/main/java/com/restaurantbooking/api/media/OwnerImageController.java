@@ -1,5 +1,6 @@
 package com.restaurantbooking.api.media;
 
+import com.restaurantbooking.api.common.web.ApiDoc;
 import java.util.List;
 import java.util.UUID;
 
@@ -42,11 +43,13 @@ public class OwnerImageController {
 	public record IdsInput(List<UUID> ids) {
 	}
 
+	@ApiDoc("List a restaurant's images")
 	@GetMapping
 	List<ImageView> list(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restaurantId) {
 		return images.list(Actor.of(jwt), restaurantId);
 	}
 
+	@ApiDoc(value = "Upload an image", success = 201, errors = { 409, 413, 415 })
 	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	ResponseEntity<ImageView> upload(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restaurantId,
 			@RequestPart(name = "file", required = false) MultipartFile file,
@@ -54,24 +57,28 @@ public class OwnerImageController {
 		return ResponseEntity.status(HttpStatus.CREATED).body(images.upload(Actor.of(jwt), restaurantId, file, altText));
 	}
 
+	@ApiDoc("Change an image's description")
 	@PatchMapping("/{imageId}")
 	ImageView update(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restaurantId, @PathVariable UUID imageId,
 			@RequestBody AltTextInput body) {
 		return images.updateAltText(Actor.of(jwt), restaurantId, imageId, body.altText());
 	}
 
+	@ApiDoc("Reorder images")
 	@PutMapping("/order")
 	List<ImageView> reorder(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restaurantId,
 			@RequestBody IdsInput body) {
 		return images.reorder(Actor.of(jwt), restaurantId, body.ids());
 	}
 
+	@ApiDoc("Choose the cover image")
 	@PostMapping("/{imageId}/cover")
 	List<ImageView> cover(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restaurantId,
 			@PathVariable UUID imageId) {
 		return images.setCover(Actor.of(jwt), restaurantId, imageId);
 	}
 
+	@ApiDoc("Delete an image")
 	@DeleteMapping("/{imageId}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	void delete(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restaurantId, @PathVariable UUID imageId) {

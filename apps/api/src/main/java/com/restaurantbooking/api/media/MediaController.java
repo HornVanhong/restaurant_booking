@@ -1,5 +1,6 @@
 package com.restaurantbooking.api.media;
 
+import com.restaurantbooking.api.common.web.ApiDoc;
 import java.util.concurrent.TimeUnit;
 
 import org.springframework.core.io.Resource;
@@ -24,6 +25,7 @@ public class MediaController {
 		this.images = images;
 	}
 
+	@ApiDoc(value = "Download a restaurant image", errors = 404)
 	@GetMapping("/api/v1/media/{key:.+}")
 	ResponseEntity<Resource> get(@PathVariable String key) {
 		ImageService.MediaFile file = images.load(key).orElseThrow(ApiException::notFound);

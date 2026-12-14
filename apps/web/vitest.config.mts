@@ -14,5 +14,7 @@ export default defineConfig({
     restoreMocks: true,
     unstubGlobals: true,
     unstubEnvs: true,
+    // Report only, no threshold (SPEC-007 §9.1 #5).
+    coverage: { include: ["src/**/*.{ts,tsx}"], exclude: ["src/**/*.test.{ts,tsx}", "src/**/testKit.tsx", "src/test/**"] },
   },
 });

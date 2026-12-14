@@ -1,5 +1,6 @@
 package com.restaurantbooking.api.restaurant.api;
 
+import com.restaurantbooking.api.common.web.ApiDoc;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -48,6 +49,7 @@ public class AdminRestaurantController {
 	public record ReasonInput(String reason) {
 	}
 
+	@ApiDoc(value = "List restaurants by status", query = { "status", "q", "page", "size" })
 	@GetMapping("/restaurants")
 	PageResponse<AdminRestaurantSummary> list(HttpServletRequest request) {
 		QueryParams params = new QueryParams(request.getParameterMap(), Set.of("status", "q", "page", "size"));
@@ -59,46 +61,55 @@ public class AdminRestaurantController {
 		return moderation.list(status, q, page, size);
 	}
 
+	@ApiDoc("Read a restaurant and its owners")
 	@GetMapping("/restaurants/{id}")
 	AdminRestaurantView get(@PathVariable UUID id) {
 		return moderation.get(id);
 	}
 
+	@ApiDoc(value = "Approve a restaurant waiting for review", errors = 409)
 	@PostMapping("/restaurants/{id}/approve")
 	AdminRestaurantView approve(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
 		return moderation.approve(Actor.of(jwt), id);
 	}
 
+	@ApiDoc(value = "Reject a restaurant with a reason", errors = 409)
 	@PostMapping("/restaurants/{id}/reject")
 	AdminRestaurantView reject(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @RequestBody ReasonInput body) {
 		return moderation.reject(Actor.of(jwt), id, reason(body));
 	}
 
+	@ApiDoc(value = "Suspend a published restaurant", errors = 409)
 	@PostMapping("/restaurants/{id}/suspend")
 	AdminRestaurantView suspend(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @RequestBody ReasonInput body) {
 		return moderation.suspend(Actor.of(jwt), id, reason(body));
 	}
 
+	@ApiDoc(value = "Publish a suspended restaurant again", errors = 409)
 	@PostMapping("/restaurants/{id}/reinstate")
 	AdminRestaurantView reinstate(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
 		return moderation.reinstate(Actor.of(jwt), id);
 	}
 
+	@ApiDoc("List cuisines")
 	@GetMapping("/cuisines")
 	List<CuisineView> cuisines() {
 		return cuisines.list();
 	}
 
+	@ApiDoc(value = "Add a cuisine", success = 201, errors = 409)
 	@PostMapping("/cuisines")
 	ResponseEntity<CuisineView> createCuisine(@AuthenticationPrincipal Jwt jwt, @RequestBody CuisineInput body) {
 		return ResponseEntity.status(HttpStatus.CREATED).body(cuisines.create(Actor.of(jwt), body));
 	}
 
+	@ApiDoc(value = "Rename a cuisine", errors = 409)
 	@PatchMapping("/cuisines/{id}")
 	CuisineView updateCuisine(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @RequestBody CuisineInput body) {
 		return cuisines.update(Actor.of(jwt), id, body);
 	}
 
+	@ApiDoc(value = "Delete an unused cuisine", errors = 409)
 	@DeleteMapping("/cuisines/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	void deleteCuisine(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {

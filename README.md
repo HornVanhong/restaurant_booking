@@ -70,7 +70,7 @@ Set in `.env` (see `.env.example`). Compose and the natively run API both read t
 | `APP_JWT_ISSUER` | `restaurant-booking-api` | Access-token issuer |
 | `APP_BOOTSTRAP_ADMIN_EMAIL`, `APP_BOOTSTRAP_ADMIN_PASSWORD` | empty | If both set, creates this administrator at API start when the email is not yet registered |
 | `APP_AUTH_COOKIE_SECURE` | `true` | `Secure` flag on the refresh cookie |
-| `APP_API_DOCS_ENABLED` | `true` | Serve OpenAPI docs; set `false` in production |
+| `APP_API_DOCS_ENABLED` | `false` | Serve OpenAPI docs. `.env.example` and Compose set `true` for development; keep it `false` in production |
 | `APP_MEDIA_DIR` | `./var/media` | Where uploaded images are stored (Compose: the `media-data` volume) |
 | `DB_NAME` | `restaurant_booking` | Database name |
 | `DB_USERNAME` | `restaurant_booking` | Database user |
@@ -90,6 +90,15 @@ python3 .claude/hooks/trace_check.py                          # requirement trac
 docker compose -f compose.yaml -f compose.e2e.yaml up -d --build db api  # e2e stack: raised auth rate limits
 (cd apps/web && npx playwright install chromium && npm run test:e2e)  # web end-to-end tests
 docker compose up -d db api                                   # back to the normal limits
+(cd apps/web && npm run test:coverage)                        # web coverage; API coverage: apps/api/target/site/jacoco
+./perf/run.sh                                                 # load test on a throwaway stack (about 10 minutes)
+./.github/scripts/security-scan.sh                            # dependency and secret scans (needs Docker)
+```
+
+After changing an endpoint, regenerate the committed API description, `docs/api/openapi.json`:
+
+```bash
+(cd apps/api && ./mvnw verify -Dopenapi.update=true -Dit.test=OpenApiIT -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false)
 ```
 
 How we work (requirements → spec → test → verify): see `AGENTS.md` and `docs/WORKFLOW.md`.

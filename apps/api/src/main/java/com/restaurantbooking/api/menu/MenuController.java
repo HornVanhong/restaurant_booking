@@ -1,5 +1,6 @@
 package com.restaurantbooking.api.menu;
 
+import com.restaurantbooking.api.common.web.ApiDoc;
 import java.util.List;
 import java.util.UUID;
 
@@ -40,40 +41,47 @@ public class MenuController {
 	public record IdsInput(List<UUID> ids) {
 	}
 
+	@ApiDoc("Menu of a published restaurant")
 	@GetMapping("/api/v1/restaurants/{slug}/menu")
 	PublicMenu publicMenu(@PathVariable String slug) {
 		return menus.publicMenu(slug);
 	}
 
+	@ApiDoc("Read the menu, hidden entries included")
 	@GetMapping(OWNER)
 	OwnerMenu menu(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restaurantId) {
 		return menus.ownerMenu(Actor.of(jwt), restaurantId);
 	}
 
+	@ApiDoc(value = "Add a menu section", success = 201, errors = 409)
 	@PostMapping(OWNER + "/sections")
 	ResponseEntity<SectionView> createSection(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restaurantId,
 			@RequestBody SectionInput body) {
 		return ResponseEntity.status(HttpStatus.CREATED).body(menus.createSection(Actor.of(jwt), restaurantId, body));
 	}
 
+	@ApiDoc("Reorder menu sections")
 	@PutMapping(OWNER + "/sections/order")
 	OwnerMenu reorderSections(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restaurantId,
 			@RequestBody IdsInput body) {
 		return menus.reorderSections(Actor.of(jwt), restaurantId, body.ids());
 	}
 
+	@ApiDoc("Change a menu section")
 	@PatchMapping(OWNER + "/sections/{sectionId}")
 	SectionView updateSection(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restaurantId,
 			@PathVariable UUID sectionId, @RequestBody SectionInput body) {
 		return menus.updateSection(Actor.of(jwt), restaurantId, sectionId, body);
 	}
 
+	@ApiDoc("Delete a menu section and its dishes")
 	@DeleteMapping(OWNER + "/sections/{sectionId}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	void deleteSection(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restaurantId, @PathVariable UUID sectionId) {
 		menus.deleteSection(Actor.of(jwt), restaurantId, sectionId);
 	}
 
+	@ApiDoc(value = "Add a dish", success = 201, errors = 409)
 	@PostMapping(OWNER + "/sections/{sectionId}/items")
 	ResponseEntity<ItemView> createItem(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restaurantId,
 			@PathVariable UUID sectionId, @RequestBody ItemInput body) {
@@ -81,18 +89,21 @@ public class MenuController {
 				.body(menus.createItem(Actor.of(jwt), restaurantId, sectionId, body));
 	}
 
+	@ApiDoc("Reorder the dishes of a section")
 	@PutMapping(OWNER + "/sections/{sectionId}/items/order")
 	SectionView reorderItems(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restaurantId,
 			@PathVariable UUID sectionId, @RequestBody IdsInput body) {
 		return menus.reorderItems(Actor.of(jwt), restaurantId, sectionId, body.ids());
 	}
 
+	@ApiDoc("Change a dish")
 	@PatchMapping(OWNER + "/items/{itemId}")
 	ItemView updateItem(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restaurantId, @PathVariable UUID itemId,
 			@RequestBody ItemInput body) {
 		return menus.updateItem(Actor.of(jwt), restaurantId, itemId, body);
 	}
 
+	@ApiDoc("Delete a dish")
 	@DeleteMapping(OWNER + "/items/{itemId}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	void deleteItem(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID restaurantId, @PathVariable UUID itemId) {

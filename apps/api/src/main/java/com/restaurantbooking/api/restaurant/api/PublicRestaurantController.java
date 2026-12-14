@@ -1,5 +1,6 @@
 package com.restaurantbooking.api.restaurant.api;
 
+import com.restaurantbooking.api.common.web.ApiDoc;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -42,6 +43,7 @@ public class PublicRestaurantController {
 		this.cuisines = cuisines;
 	}
 
+	@ApiDoc(value = "Search published restaurants", query = { "q", "cuisine", "province", "priceLevel", "partySize", "sort", "page", "size" })
 	@GetMapping("/restaurants")
 	PageResponse<RestaurantSummary> search(HttpServletRequest request) {
 		QueryParams params = new QueryParams(request.getParameterMap(), SEARCH_PARAMS);
@@ -88,11 +90,13 @@ public class PublicRestaurantController {
 		return query.search(new SearchCriteria(q, cuisine, province, levels, partySize, sort, page, size));
 	}
 
+	@ApiDoc("Read a published restaurant")
 	@GetMapping("/restaurants/{slug}")
 	RestaurantDetail detail(@PathVariable String slug) {
 		return query.detail(slug);
 	}
 
+	@ApiDoc("List cuisines for filtering")
 	@GetMapping("/cuisines")
 	List<CuisineView> cuisines() {
 		return cuisines.list();

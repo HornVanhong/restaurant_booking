@@ -1,5 +1,6 @@
 package com.restaurantbooking.api.identity.api;
 
+import com.restaurantbooking.api.common.web.ApiDoc;
 import java.util.UUID;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -27,11 +28,13 @@ public class ProfileController {
 		this.profiles = profiles;
 	}
 
+	@ApiDoc("Read the signed-in account")
 	@GetMapping
 	UserResponse get(@AuthenticationPrincipal Jwt jwt) {
 		return UserResponse.of(profiles.get(userId(jwt)));
 	}
 
+	@ApiDoc("Change the signed-in account's profile")
 	@PatchMapping
 	UserResponse update(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody UpdateProfileRequest body) {
 		return UserResponse.of(profiles.update(userId(jwt), body.displayName(), body.phone(), body.preferredLocale()));

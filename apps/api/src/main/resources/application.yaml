@@ -57,12 +57,14 @@ management:
           include: readinessState,db
 
 springdoc:
+  # Stable key order, so the committed docs/api/openapi.json can be compared.
+  writer-with-order-by-keys: true
   api-docs:
     path: /api/v1/docs
-    enabled: ${APP_API_DOCS_ENABLED:true}
+    enabled: ${APP_API_DOCS_ENABLED:false}
   swagger-ui:
     path: /api/v1/docs/ui
-    enabled: ${APP_API_DOCS_ENABLED:true}
+    enabled: ${APP_API_DOCS_ENABLED:false}
 
 app:
   auth:

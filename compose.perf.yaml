@@ -1,0 +1,20 @@
+# Load tests only (SPEC-007 §2.1). A separate project with its own database and ports; local data is untouched.
+# Run it with perf/run.sh, never against anything else.
+services:
+  api:
+    environment:
+      # The load generator signs up its customers from one address.
+      APP_AUTH_RATELIMIT_REGISTRATIONS: "1000"
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: [load]
+    volumes:
+      - ./perf:/perf:ro
+    environment:
+      BASE_URL: http://api:8080
+      WARMUP: ${PERF_WARMUP:-1m}
+      DURATION: ${PERF_DURATION:-5m}
+    command: run /perf/load.js
+    depends_on:
+      api:
+        condition: service_healthy

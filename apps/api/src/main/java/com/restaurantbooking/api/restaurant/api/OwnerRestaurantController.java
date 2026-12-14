@@ -1,5 +1,6 @@
 package com.restaurantbooking.api.restaurant.api;
 
+import com.restaurantbooking.api.common.web.ApiDoc;
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
@@ -43,54 +44,64 @@ public class OwnerRestaurantController {
 		this.hours = hours;
 	}
 
+	@ApiDoc("List the owner's restaurants")
 	@GetMapping
 	List<OwnerRestaurantSummary> list(@AuthenticationPrincipal Jwt jwt) {
 		return restaurants.list(Actor.of(jwt));
 	}
 
+	@ApiDoc(value = "Create a restaurant as a draft", success = 201)
 	@PostMapping
 	ResponseEntity<OwnerRestaurantView> create(@AuthenticationPrincipal Jwt jwt, @RequestBody RestaurantInput body) {
 		OwnerRestaurantView created = restaurants.create(Actor.of(jwt), body);
 		return ResponseEntity.created(URI.create("/api/v1/owner/restaurants/" + created.id())).body(created);
 	}
 
+	@ApiDoc("Read one of the owner's restaurants")
 	@GetMapping("/{id}")
 	OwnerRestaurantView get(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
 		return restaurants.get(Actor.of(jwt), id);
 	}
 
+	@ApiDoc(value = "Change a restaurant's profile", errors = 409)
 	@PatchMapping("/{id}")
 	OwnerRestaurantView update(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @RequestBody RestaurantInput body) {
 		return restaurants.update(Actor.of(jwt), id, body);
 	}
 
+	@ApiDoc(value = "Send a restaurant for review", errors = { 409, 422 })
 	@PostMapping("/{id}/submit")
 	OwnerRestaurantView submit(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
 		return restaurants.submit(Actor.of(jwt), id);
 	}
 
+	@ApiDoc("Read the weekly opening hours")
 	@GetMapping("/{id}/hours")
 	WeeklyHoursView weekly(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
 		return hours.weekly(Actor.of(jwt), id);
 	}
 
+	@ApiDoc("Replace the weekly opening hours")
 	@PutMapping("/{id}/hours")
 	WeeklyHoursView replaceWeekly(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
 			@RequestBody WeeklyHoursInput body) {
 		return hours.replaceWeekly(Actor.of(jwt), id, body);
 	}
 
+	@ApiDoc("List upcoming special dates")
 	@GetMapping("/{id}/hours/exceptions")
 	List<ExceptionView> exceptions(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
 		return hours.upcomingExceptions(Actor.of(jwt), id);
 	}
 
+	@ApiDoc("Set a special date")
 	@PutMapping("/{id}/hours/exceptions/{date}")
 	ExceptionView putException(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @PathVariable String date,
 			@RequestBody ExceptionInput body) {
 		return hours.putException(Actor.of(jwt), id, date, body);
 	}
 
+	@ApiDoc("Remove a special date")
 	@DeleteMapping("/{id}/hours/exceptions/{date}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	void deleteException(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @PathVariable String date) {

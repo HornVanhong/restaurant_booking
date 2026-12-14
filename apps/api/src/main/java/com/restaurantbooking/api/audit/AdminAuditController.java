@@ -1,5 +1,6 @@
 package com.restaurantbooking.api.audit;
 
+import com.restaurantbooking.api.common.web.ApiDoc;
 import java.util.Set;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,6 +27,7 @@ public class AdminAuditController {
 		this.audit = audit;
 	}
 
+	@ApiDoc(value = "Read the audit log", query = { "restaurantId", "action", "actorId", "from", "to", "page", "size" })
 	@GetMapping
 	PageResponse<AuditEventView> list(HttpServletRequest request) {
 		QueryParams params = new QueryParams(request.getParameterMap(),

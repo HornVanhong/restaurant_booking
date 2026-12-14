@@ -115,3 +115,9 @@
 - **Req IDs:** CHORE-000
 - **Work:** Adapted the uploaded agentic project skeleton with initial Restaurant Booking Platform scope, draft BRD/PRD/FRD, traceability matrix, test strategy, architecture proposal, conceptual ERD, API planning notes, and project-specific agent rules.
 - **Verification:** Documentation and archive packaging only. Application code, database migrations, and application tests have not been created or run.
+
+## 2026-12-14 - Phase 8 quality hardening (SPEC-007)
+- **Req IDs:** CHORE-016, NFR-001, NFR-004, NFR-005, NFR-007, NFR-011 (TC-182..TC-194)
+- **Work:** load test (`perf/`), authorization, bad-input and log suites, browser security headers, API description with a committed `docs/api/openapi.json` (served only when enabled), dependency and secret scans, coverage reports, CI workflow (written, never run: no remote).
+- **Verification:** `docs/verify/VERIFY-2026-12-14-spec-007-quality-hardening.md`.
+- **Verified by:** Claude (Sonnet 5.5)
