@@ -73,7 +73,7 @@ Per second is the count over the measured time; k6 prints a lower figure because
 | API description served by default | Fixed: off unless `APP_API_DOCS_ENABLED=true` |
 | `npm audit` | 0 vulnerabilities |
 | OSV-Scanner 2.7.1: 540 npm and 116 Java packages | No issues found |
-| gitleaks 8.30.1, 21 commits: 2 `generic-api-key` hits | Both are labelled throwaway JWT secrets for tests (`AccessTokenServiceTest`, `application-test.yaml`). Listed by fingerprint in `.gitleaksignore`; then `no leaks found`. **The owner should confirm this** |
+| gitleaks 8.30.1, 21 commits: 2 `generic-api-key` hits | Both are labelled throwaway JWT secrets for tests (`AccessTokenServiceTest`, `application-test.yaml`). Listed by fingerprint in `.gitleaksignore`; then `no leaks found`. Confirmed acceptable by the owner (2026-12-14) |
 | CSP allows inline scripts | Accepted (SPEC-007 §9.1 #3) |
 | Client IP behind the proxy can be spoofed (BUG-001) | Open, Phase 9 edge proxy |
 | No HSTS; no rate limit on public search and availability | Open, Phase 9 edge proxy (D-017) |
@@ -114,4 +114,4 @@ No new bug. CHORE-011 stays open: the repository has no remote, so `.github/work
 - [x] **Verified:** TC-182 to TC-194 pass; traceability rows NFR-007 and NFR-011 set to `Verified`
 - [ ] **Not verified:** CI (CHORE-011)
 
-FRD statuses of NFR-007 and NFR-011 stay `Approved` until the owner changes them.
+The owner approved `Verified` for NFR-007 and NFR-011 in the FRD (2026-12-14).

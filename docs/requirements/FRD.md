@@ -2,7 +2,7 @@
 
 > **Project:** Restaurant Booking Platform
 > **Owner:** Project owner
-> **Status:** Approved (2026-12-14); FR-001..FR-015, FR-018..FR-029, NFR-001..NFR-005, NFR-008..NFR-010 Verified; NFR-006, NFR-007, NFR-011 Approved; post-MVP FR-016 and FR-017 remain Draft
+> **Status:** Approved (2026-12-14); FR-001..FR-015, FR-018..FR-029, NFR-001..NFR-005, NFR-007..NFR-011 Verified; NFR-006 Approved; post-MVP FR-016 and FR-017 remain Draft
 > **Last Updated:** 2026-12-14
 
 MVP requirements below were approved by the project owner on 2026-12-14. FR-016 and FR-017 are post-MVP and remain Draft. An approved requirement is ready for coding only after its SPEC and TC exist (`REQUIREMENT_RULES.md` §6).
@@ -348,7 +348,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Category:** Performance
 - **Requirement:** With 50 concurrent users on a dataset of 200 restaurants, the p95 response time of restaurant search and of availability lookup shall be below 300 ms (owner, 2026-12-14; audit G-5).
 - **How verified:** Repeatable load tests against a documented environment and dataset.
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-007)
 
 ### NFR-008: Auditability
 - **Links:** PRD-006, PRD-007, PRD-008
@@ -376,7 +376,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Category:** Security
 - **Requirement:** Web pages shall be sent with headers that forbid framing by other sites, stop content-type guessing, restrict where scripts, styles, images and connections may come from to the platform's own origin, and do not send full page addresses to other sites.
 - **How verified:** Header checks and a browser run with no policy violations.
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-007)
 
 ## 3. Data Requirements
 
@@ -422,3 +422,4 @@ Proposed entities are documented in `docs/database/ERD.md`. Personal data includ
 | 2026-12-14 | NFR-007 | Numeric targets approved: p95 < 300 ms for search and availability, 50 concurrent users, 200-restaurant dataset (FR-Q-008, BR-Q-009, audit G-5) | Project owner |
 | 2026-12-14 | NFR-011 | Added as Draft for Phase 8 (SPEC-007): browser security headers | Not yet approved |
 | 2026-12-14 | NFR-011 | Approved for Phase 8, with SPEC-007 and its §9.1 choices | Project owner |
+| 2026-12-14 | NFR-007, NFR-011 | Verified (`docs/verify/VERIFY-2026-12-14-spec-007-quality-hardening.md`). NFR-006 stays Approved (TC-120) | Project owner |
