@@ -18,9 +18,11 @@ public class ProfileService {
 
 	private final UserRepository users;
 	private final Clock clock;
+	private final ActiveAccount account;
 
-	public ProfileService(UserRepository users, Clock clock) {
+	public ProfileService(UserRepository users, Clock clock, ActiveAccount account) {
 		this.users = users;
+		this.account = account;
 		this.clock = clock;
 	}
 
@@ -34,6 +36,7 @@ public class ProfileService {
 	 */
 	@Transactional
 	public User update(UUID userId, String displayName, Optional<String> phone, String preferredLocale) {
+		account.lock(userId);
 		User user = find(userId);
 		user.updateProfile(
 				displayName != null ? displayName.strip() : user.getDisplayName(),

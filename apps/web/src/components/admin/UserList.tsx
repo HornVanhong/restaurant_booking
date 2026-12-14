@@ -17,7 +17,7 @@ import { AccountStatusBadge } from "./AccountStatusBadge";
 import { Pager } from "./Pager";
 
 const ROLES: Role[] = ["CUSTOMER", "RESTAURANT_OWNER", "ADMIN"];
-const STATUSES: AccountStatus[] = ["ACTIVE", "SUSPENDED"];
+const STATUSES: AccountStatus[] = ["ACTIVE", "SUSPENDED", "DELETED"];
 
 export function UserList() {
   const { t, href } = useI18n();

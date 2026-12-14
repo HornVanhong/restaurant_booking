@@ -1642,6 +1642,87 @@
         "tags" : [ "Administration" ]
       }
     },
+    "/api/v1/admin/users/{id}/delete" : {
+      "post" : {
+        "operationId" : "delete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Any other error"
+          }
+        },
+        "summary" : "Delete an account: remove its personal data",
+        "tags" : [ "Administration" ]
+      }
+    },
     "/api/v1/admin/users/{id}/password-reset" : {
       "post" : {
         "operationId" : "passwordReset",
@@ -5081,7 +5162,7 @@
     },
     "/api/v1/owner/restaurants/{restaurantId}/images/{imageId}" : {
       "delete" : {
-        "operationId" : "delete",
+        "operationId" : "delete_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "restaurantId",
@@ -8369,7 +8450,7 @@
           },
           "status" : {
             "type" : "string",
-            "enum" : [ "ACTIVE", "SUSPENDED" ]
+            "enum" : [ "ACTIVE", "SUSPENDED", "DELETED" ]
           },
           "upcomingReservations" : {
             "type" : "integer",
@@ -8445,7 +8526,7 @@
           },
           "status" : {
             "type" : "string",
-            "enum" : [ "ACTIVE", "SUSPENDED" ]
+            "enum" : [ "ACTIVE", "SUSPENDED", "DELETED" ]
           }
         }
       },

@@ -82,7 +82,7 @@ class AuthorizationMatrixIT {
 				"POST " + a + "/restaurants/{id}/reinstate", "GET " + a + "/cuisines", "POST " + a + "/cuisines",
 				"PATCH " + a + "/cuisines/{id}", "DELETE " + a + "/cuisines/{id}", "GET " + a + "/users",
 				"POST " + a + "/users", "GET " + a + "/users/{id}", "POST " + a + "/users/{id}/suspend",
-				"POST " + a + "/users/{id}/reactivate", "POST " + a + "/users/{id}/password-reset",
+				"POST " + a + "/users/{id}/reactivate", "POST " + a + "/users/{id}/delete", "POST " + a + "/users/{id}/password-reset",
 				"GET " + a + "/reservations", "POST " + a + "/reservations/{id}/cancel", "GET " + a + "/statistics",
 				"GET " + a + "/audit-events");
 		return t;

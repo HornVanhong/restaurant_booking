@@ -66,15 +66,13 @@ public final class Restaurants {
 		return api.register("CUSTOMER");
 	}
 
-	private static TestApi.Session adminSession;
+	/** Per database: a test with its own application context has its own. */
+	private static final Map<Object, TestApi.Session> ADMINS = new java.util.concurrent.ConcurrentHashMap<>();
 
 	/** One admin login per test JVM: the login rate limit (5/min) would otherwise reject repeated logins. */
 	public synchronized TestApi.Session admin() {
 		synchronized (Restaurants.class) {
-			if (adminSession == null) {
-				adminSession = api.login(ADMIN_EMAIL, ADMIN_PASSWORD);
-			}
-			return adminSession;
+			return ADMINS.computeIfAbsent(jdbc.getDataSource(), k -> api.login(ADMIN_EMAIL, ADMIN_PASSWORD));
 		}
 	}
 

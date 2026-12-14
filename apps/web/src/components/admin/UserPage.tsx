@@ -86,6 +86,10 @@ function Account({ id }: { id: string }) {
                 fail("admin.changed", { focus: true });
                 resource.reload();
               }}
+              onOwnerInUse={() => {
+                fail("admin.users.deleteOwnerInUse", { focus: true });
+                resource.reload();
+              }}
             />
             <p className="text-sm">
               <Link href={href(`/admin/audit?actorId=${account.id}`)} className={textLinkClass}>

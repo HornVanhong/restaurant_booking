@@ -117,3 +117,14 @@ jobs:
       - run: npm ci
         working-directory: apps/web
       - run: sh .github/scripts/security-scan.sh
+
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The production stack on the runner's localhost, with throwaway secrets (SPEC-008).
+      - run: ./ops/test/edge_test.sh
+      - run: ./ops/test/backup_test.sh

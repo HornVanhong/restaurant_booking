@@ -44,10 +44,10 @@
 | NFR-009 | PRD-015 | BR-001, BR-002 | SPEC-004, SPEC-005, SPEC-006 | TC-100, TC-101, TC-102, TC-107, TC-115, TC-121, TC-144, TC-169, TC-178, TC-181 | Verified |
 | NFR-010 | PRD-011 | BR-003 | SPEC-002, SPEC-005 | TC-061, TC-062, TC-130 | Verified |
 | NFR-011 | PRD-001, PRD-006, PRD-008 | BR-003, BR-004, BR-005 | SPEC-007 | TC-189, TC-190 | Verified |
-| FR-030 | PRD-008, PRD-001 | BR-004, BR-005 | SPEC-008 | TC-198, TC-199, TC-200, TC-201, TC-202, TC-203, TC-214 | Approved |
-| FR-031 | PRD-005, PRD-001 | BR-002, BR-005 | SPEC-008 | TC-204 | Approved |
-| FR-032 | PRD-008 | BR-004, BR-005 | SPEC-008 | TC-205, TC-206 | Approved |
-| NFR-012 | PRD-003, PRD-006 | BR-001, BR-003 | SPEC-008 | TC-195, TC-196, TC-197 | Approved |
+| FR-030 | PRD-008, PRD-001 | BR-004, BR-005 | SPEC-008 | TC-198, TC-199, TC-200, TC-201, TC-202, TC-203, TC-214 | Verified |
+| FR-031 | PRD-005, PRD-001 | BR-002, BR-005 | SPEC-008 | TC-204 | Verified |
+| FR-032 | PRD-008 | BR-004, BR-005 | SPEC-008 | TC-205, TC-206 | Verified |
+| NFR-012 | PRD-003, PRD-006 | BR-001, BR-003 | SPEC-008 | TC-195, TC-196, TC-197 | Verified |
 | NFR-013 | PRD-002, PRD-004, PRD-005 | BR-001, BR-002 | SPEC-008 | TC-211 | Approved |
 | NFR-014 | PRD-005, PRD-006 | BR-002, BR-003 | SPEC-008 | TC-208, TC-209, TC-210 | Approved |
 | NFR-015 | PRD-001, PRD-008 | BR-004, BR-005 | SPEC-008 | TC-207 | Approved |
@@ -68,3 +68,4 @@
 - Phase 7 (SPEC-006): TC-150–TC-180 passed (2026-12-14); FR-015, FR-024 and FR-026–FR-029 are Verified; the owner set the FRD status the same day.
 - Phase 8 (SPEC-007, Approved) adds TC-182–TC-194. Rows already Verified stay Verified for their earlier scope.
 - Phase 9 (SPEC-008, Approved) adds TC-195–TC-214. FR-030–FR-032 and NFR-012–NFR-015 are Approved; NFR-004 stays Verified for its earlier scope.
+- Phase 9 (2026-12-15): TC-195–TC-214 run locally; TC-210 and TC-211 are Blocked until a server and monitoring service exist. NFR-013 to NFR-015 stay Approved.

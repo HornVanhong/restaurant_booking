@@ -1,0 +1,26 @@
+# The only public service (D-017, SPEC-008 §2.1). Caddy gets the certificate and redirects HTTP to HTTPS itself.
+{$SITE_ADDRESS} {
+	log
+	header {
+		Strict-Transport-Security "max-age={$HSTS_MAX_AGE}"
+		-Server
+	}
+
+	# Health and metrics stay inside the server.
+	handle /actuator* {
+		respond 404
+	}
+
+	handle /api/v1/* {
+		reverse_proxy api:8080 {
+			# What the browser sent is replaced, so per-address rate limits cannot be dodged (BUG-001).
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+
+	handle {
+		reverse_proxy web:3000 {
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+}

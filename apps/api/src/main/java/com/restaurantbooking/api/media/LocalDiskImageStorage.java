@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Optional;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Component;
 
 /** Stores images as files named by their key in {@code app.media.dir}. */
 @Component
+@ConditionalOnProperty(name = "app.media.storage", havingValue = "local", matchIfMissing = true)
 @EnableConfigurationProperties(MediaProperties.class)
 class LocalDiskImageStorage implements ImageStorage {
 

@@ -121,3 +121,10 @@
 - **Work:** load test (`perf/`), authorization, bad-input and log suites, browser security headers, API description with a committed `docs/api/openapi.json` (served only when enabled), dependency and secret scans, coverage reports, CI workflow (written, never run: no remote).
 - **Verification:** `docs/verify/VERIFY-2026-12-14-spec-007-quality-hardening.md`.
 - **Verified by:** Claude (Sonnet 5.5)
+
+## 2026-12-15 - Phase 9 deployment preparation (SPEC-008)
+- **Req IDs:** CHORE-010, FR-030, FR-031, FR-032, NFR-012, BUG-001 (TC-195..TC-209, TC-212..TC-214); NFR-013..NFR-015 partly
+- **Work:** account deletion, retention jobs (`V6`), S3 image storage, production Compose stack with Caddy, encrypted backups and restore, journal settings, runbook. Nothing deployed.
+- **BUG-001:** fixed behind Caddy (TC-212). The development stack has no edge proxy and is unchanged.
+- **Verification:** `docs/verify/VERIFY-2026-12-15-spec-008-deployment.md`.
+- **Verified by:** Claude (Sonnet 5.5)

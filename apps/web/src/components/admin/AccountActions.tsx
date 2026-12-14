@@ -4,7 +4,15 @@ import { useEffect, useState } from "react";
 
 import { ConfirmDialog } from "@/components/owner/ConfirmDialog";
 import { dangerButtonClass, smallButtonClass } from "@/components/owner/ui";
-import { issuePasswordLink, reactivateUser, suspendUser, type ResetLink, type UserDetail } from "@/lib/api/admin";
+import {
+  deleteUser,
+  getUser,
+  issuePasswordLink,
+  reactivateUser,
+  suspendUser,
+  type ResetLink,
+  type UserDetail,
+} from "@/lib/api/admin";
 import { ApiError } from "@/lib/api/errors";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { MessageKey } from "@/lib/i18n/translate";
@@ -13,27 +21,32 @@ import { ResetLinkPanel } from "./ResetLinkPanel";
 
 interface Props {
   user: UserDetail;
-  /** The signed-in administrator's own account can't be suspended. */
+  /** The signed-in administrator's own account can't be suspended or deleted. */
   own: boolean;
   onChanged: (updated: UserDetail, message: MessageKey) => void;
   onStale: () => void;
+  /** An owner whose restaurants still need them was not deleted. */
+  onOwnerInUse: () => void;
 }
 
-export function AccountActions({ user, own, onChanged, onStale }: Props) {
+export function AccountActions({ user, own, onChanged, onStale, onOwnerInUse }: Props) {
   const { t } = useI18n();
   const [link, setLink] = useState<ResetLink | null>(null);
   // A kept page is hidden, not discarded: forget the link when leaving.
   useEffect(() => () => setLink(null), []);
 
-  async function act<T>(work: () => Promise<T>, then: (result: T) => void) {
+  async function act<T>(work: () => Promise<T>, then: (result: T) => void, onConflict = onStale) {
     try {
       const result = await work();
       return () => then(result);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 409) return onStale;
+      if (err instanceof ApiError && err.status === 409) return onConflict;
       throw err;
     }
   }
+
+  // Nothing can be done with a deleted account.
+  if (user.status === "DELETED") return null;
 
   return (
     <div className="space-y-4">
@@ -87,6 +100,32 @@ export function AccountActions({ user, own, onChanged, onStale }: Props) {
               act(
                 () => reactivateUser(user.id),
                 (updated) => onChanged(updated, "admin.users.reactivated"),
+              )
+            }
+          />
+        )}
+        {!own && (
+          <ConfirmDialog
+            trigger={t("admin.users.delete")}
+            triggerClassName={dangerButtonClass}
+            title={t("admin.users.deleteTitle")}
+            body={
+              user.role === "RESTAURANT_OWNER"
+                ? `${t("admin.users.deleteBody")} ${t("admin.users.deleteOwnerBody")}`
+                : t("admin.users.deleteBody")
+            }
+            confirmLabel={t("admin.users.delete")}
+            onConfirm={() =>
+              act(
+                async () => {
+                  await deleteUser(user.id);
+                  return getUser(user.id);
+                },
+                (updated) => {
+                  setLink(null);
+                  onChanged(updated, "admin.users.deleted");
+                },
+                user.role === "RESTAURANT_OWNER" ? onOwnerInUse : onStale,
               )
             }
           />

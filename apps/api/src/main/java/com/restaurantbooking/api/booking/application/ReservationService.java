@@ -47,6 +47,7 @@ import com.restaurantbooking.api.common.error.ApiException.FieldError;
 import com.restaurantbooking.api.common.error.ErrorCode;
 import com.restaurantbooking.api.common.web.Actor;
 import com.restaurantbooking.api.common.web.PageResponse;
+import com.restaurantbooking.api.identity.application.ActiveAccount;
 import com.restaurantbooking.api.restaurant.application.PublicRestaurantQuery;
 import com.restaurantbooking.api.restaurant.domain.BookingSettings;
 import com.restaurantbooking.api.restaurant.domain.Restaurant;
@@ -76,10 +77,12 @@ public class ReservationService {
 	private final NamedParameterJdbcTemplate jdbc;
 	private final TransactionTemplate tx;
 	private final Clock clock;
+	private final ActiveAccount account;
 
 	ReservationService(PublicRestaurantQuery restaurants, AvailabilityService availability,
 			ReservationRepository reservations, NamedParameterJdbcTemplate jdbc, PlatformTransactionManager txManager,
-			Clock clock) {
+			Clock clock, ActiveAccount account) {
+		this.account = account;
 		this.restaurants = restaurants;
 		this.availability = availability;
 		this.reservations = reservations;
@@ -152,7 +155,8 @@ public class ReservationService {
 	private Created attempt(Actor actor, String slug, Request request, String key, String hash) {
 		Instant now = clock.instant();
 		// Serialises this customer's own bookings, so the per-customer rules below see each other's results.
-		var guest = jdbc.queryForMap("SELECT display_name, phone FROM users WHERE id = :id FOR UPDATE",
+		account.lock(actor.userId());
+		var guest = jdbc.queryForMap("SELECT display_name, phone FROM users WHERE id = :id",
 				new MapSqlParameterSource("id", actor.userId()));
 		if (key != null) {
 			// A concurrent request with the same key may have committed while this one waited for the lock.

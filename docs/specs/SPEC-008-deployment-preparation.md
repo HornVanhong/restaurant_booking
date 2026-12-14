@@ -181,6 +181,14 @@ The first item is change request CR-001.
 
 New tools: Caddy, AWS SDK for Java (S3), an S3-compatible test container (Adobe S3Mock), `age`, `rclone`.
 
-### 9.2 Not in Phase 9
+### 9.2 As built (2026-12-15)
+
+- **S3 test storage:** versitygw, not Adobe S3Mock, which accepts requests without credentials and so cannot show the bucket is private (TC-196).
+- **Old access tokens (§2.3):** booking, profile changes and creating a restaurant require an active account. This also stops a *suspended* account at once, not after 15 minutes.
+- **Deletion:** each cancelled reservation writes a `RESERVATION_CANCELLED` audit event; a deleted owner's memberships are removed. Admin statistics still count deleted accounts.
+- **Stack:** memory limits on api, db and web; Compose images pinned to exact versions, the Dockerfiles' base images to a major version.
+- **Backups:** `HEARTBEAT_FAIL_URL` is also called on failure. Old backups are removed only after a successful one.
+
+### 9.3 Not in Phase 9
 
 Deploying; self-service account deletion and data export; a privacy notice page; email; a staging server; CDN; removing expired sign-in tokens.

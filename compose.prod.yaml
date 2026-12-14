@@ -1,0 +1,135 @@
+# Production stack on one server (SPEC-008 §2.1). Stands alone: it does not extend compose.yaml.
+#   docker compose --env-file .env.prod -f compose.prod.yaml up -d --build
+# Only Caddy publishes ports. See docs/ops/RUNBOOK.md before using it on a server.
+name: restaurant-booking-prod
+
+x-service: &service
+  restart: unless-stopped
+  logging:
+    # The journal keeps 30 days (ops/journald.conf, NFR-015). LOG_DRIVER is for machines without journald.
+    driver: ${LOG_DRIVER:-journald}
+
+services:
+  caddy:
+    <<: *service
+    image: caddy:2.11.9-alpine
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS to the domain name}
+      HSTS_MAX_AGE: ${HSTS_MAX_AGE:-86400}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./ops/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [edge]
+    depends_on:
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+  web:
+    <<: *service
+    build:
+      context: apps/web
+      args:
+        API_ORIGIN: http://api:8080
+    environment:
+      API_ORIGIN: http://api:8080
+    mem_limit: 512m
+    networks: [edge]
+    depends_on:
+      api:
+        condition: service_healthy
+
+  api:
+    <<: *service
+    build: apps/api
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: restaurant_booking
+      DB_USERNAME: restaurant_booking
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      APP_JWT_SECRET: ${APP_JWT_SECRET:?set APP_JWT_SECRET (openssl rand -base64 48)}
+      APP_AUTH_COOKIE_SECURE: "true"
+      APP_API_DOCS_ENABLED: "false"
+      # For the first start only; remove them afterwards (docs/ops/RUNBOOK.md).
+      APP_BOOTSTRAP_ADMIN_EMAIL: ${APP_BOOTSTRAP_ADMIN_EMAIL:-}
+      APP_BOOTSTRAP_ADMIN_PASSWORD: ${APP_BOOTSTRAP_ADMIN_PASSWORD:-}
+      APP_MEDIA_STORAGE: s3
+      APP_MEDIA_S3_ENDPOINT: ${APP_MEDIA_S3_ENDPOINT:?set APP_MEDIA_S3_ENDPOINT}
+      APP_MEDIA_S3_REGION: ${APP_MEDIA_S3_REGION:?set APP_MEDIA_S3_REGION}
+      APP_MEDIA_S3_BUCKET: ${APP_MEDIA_S3_BUCKET:?set APP_MEDIA_S3_BUCKET}
+      APP_MEDIA_S3_ACCESS_KEY: ${APP_MEDIA_S3_ACCESS_KEY:?set APP_MEDIA_S3_ACCESS_KEY}
+      APP_MEDIA_S3_SECRET_KEY: ${APP_MEDIA_S3_SECRET_KEY:?set APP_MEDIA_S3_SECRET_KEY}
+    # Without a limit the JVM would size its heap from the whole server.
+    mem_limit: 1200m
+    networks: [edge, data]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    <<: *service
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: restaurant_booking
+      POSTGRES_USER: restaurant_booking
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 1g
+    networks: [data]
+
+  backup:
+    <<: *service
+    build: ops/backup
+    environment:
+      PGHOST: db
+      PGDATABASE: restaurant_booking
+      PGUSER: restaurant_booking
+      PGPASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      # The public half only: this server can write backups but cannot read them.
+      AGE_RECIPIENT: ${AGE_RECIPIENT:?set AGE_RECIPIENT to the public key of the backup key pair}
+      HEARTBEAT_URL: ${HEARTBEAT_URL:-}
+      HEARTBEAT_FAIL_URL: ${HEARTBEAT_FAIL_URL:-}
+      MEDIA_BUCKET: ${APP_MEDIA_S3_BUCKET:?set APP_MEDIA_S3_BUCKET}
+      RCLONE_CONFIG_MEDIA_TYPE: s3
+      RCLONE_CONFIG_MEDIA_PROVIDER: Other
+      RCLONE_CONFIG_MEDIA_ENDPOINT: ${APP_MEDIA_S3_ENDPOINT:?set APP_MEDIA_S3_ENDPOINT}
+      RCLONE_CONFIG_MEDIA_REGION: ${APP_MEDIA_S3_REGION:?set APP_MEDIA_S3_REGION}
+      RCLONE_CONFIG_MEDIA_ACCESS_KEY_ID: ${APP_MEDIA_S3_ACCESS_KEY:?set APP_MEDIA_S3_ACCESS_KEY}
+      RCLONE_CONFIG_MEDIA_SECRET_ACCESS_KEY: ${APP_MEDIA_S3_SECRET_KEY:?set APP_MEDIA_S3_SECRET_KEY}
+      RCLONE_CONFIG_MEDIA_FORCE_PATH_STYLE: "true"
+      RCLONE_CONFIG_MEDIA_NO_CHECK_BUCKET: "true"
+      # A different provider from the server's (SPEC-008 §9.1 #5).
+      BACKUP_BUCKET: ${BACKUP_S3_BUCKET:?set BACKUP_S3_BUCKET}
+      RCLONE_CONFIG_BACKUP_TYPE: s3
+      RCLONE_CONFIG_BACKUP_PROVIDER: Other
+      RCLONE_CONFIG_BACKUP_ENDPOINT: ${BACKUP_S3_ENDPOINT:?set BACKUP_S3_ENDPOINT}
+      RCLONE_CONFIG_BACKUP_REGION: ${BACKUP_S3_REGION:?set BACKUP_S3_REGION}
+      RCLONE_CONFIG_BACKUP_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY:?set BACKUP_S3_ACCESS_KEY}
+      RCLONE_CONFIG_BACKUP_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_KEY:?set BACKUP_S3_SECRET_KEY}
+      RCLONE_CONFIG_BACKUP_FORCE_PATH_STYLE: "true"
+      RCLONE_CONFIG_BACKUP_NO_CHECK_BUCKET: "true"
+    networks: [data]
+    depends_on:
+      db:
+        condition: service_healthy
+
+networks:
+  edge:
+  data:
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:

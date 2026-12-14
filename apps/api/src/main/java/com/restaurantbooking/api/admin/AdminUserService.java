@@ -4,6 +4,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -119,7 +120,7 @@ class AdminUserService {
 		}
 		User user = lock(actor, id);
 		if (!user.isActive()) {
-			throw transition("This account is already suspended.");
+			throw transition("Only an active account can be suspended.");
 		}
 		user.suspend(clock.instant());
 		users.flush();
@@ -131,8 +132,8 @@ class AdminUserService {
 	@Transactional
 	public UserDetail reactivate(Actor actor, UUID id) {
 		User user = lock(actor, id);
-		if (user.isActive()) {
-			throw transition("This account is already active.");
+		if (user.getStatus() != AccountStatus.SUSPENDED) {
+			throw transition("Only a suspended account can be reactivated.");
 		}
 		user.reactivate(clock.instant());
 		users.flush();
@@ -149,6 +150,71 @@ class AdminUserService {
 		IssuedLink link = passwordResets.issue(id, actor.userId());
 		audit.record(actor, AuditAction.PASSWORD_RESET_ISSUED, TARGET, id, null, Map.of());
 		return link;
+	}
+
+	/**
+	 * Removes the person from the account and from their reservations (FR-030, SPEC-008 §2.3). The account row is
+	 * locked first, as booking does, so a booking made at the same moment cannot leave their details behind.
+	 */
+	@Transactional
+	public void delete(Actor actor, UUID id) {
+		if (actor.userId().equals(id)) {
+			throw transition("You cannot delete your own account.");
+		}
+		User user = lock(actor, id);
+		if (user.getStatus() == AccountStatus.DELETED) {
+			throw transition("This account is already deleted.");
+		}
+		Instant now = clock.instant();
+		if (user.getRole() == Role.RESTAURANT_OWNER) {
+			requireNoRestaurantInUse(id, now);
+			jdbc.update("DELETE FROM restaurant_memberships WHERE user_id = :id", new MapSqlParameterSource("id", id));
+		}
+		user.anonymise(passwordResets.unknownPasswordHash(), now);
+		users.flush();
+		MapSqlParameterSource params = new MapSqlParameterSource("id", id).addValue("actor", actor.userId())
+				.addValue("now", Timestamp.from(now));
+		jdbc.query("""
+				UPDATE reservations SET status = 'CANCELLED', cancelled_by = 'ADMIN', status_changed_at = :now,
+				       status_changed_by_user_id = :actor, updated_at = :now, version = version + 1
+				WHERE customer_user_id = :id AND status = 'CONFIRMED' AND starts_at >= :now
+				RETURNING id, restaurant_id
+				""", params,
+				(rs, n) -> new Cancelled(rs.getObject("id", UUID.class), rs.getObject("restaurant_id", UUID.class)))
+				.forEach(c -> audit.record(actor, AuditAction.RESERVATION_CANCELLED, "RESERVATION", c.id(),
+						c.restaurantId(), Map.of()));
+		jdbc.update("""
+				UPDATE reservations SET guest_name = 'Deleted guest', guest_phone = NULL, notes = NULL,
+				       cancellation_reason = NULL, idempotency_key = NULL, request_hash = NULL, updated_at = :now,
+				       version = version + 1
+				WHERE customer_user_id = :id
+				""", params);
+		jdbc.update("DELETE FROM refresh_tokens WHERE user_id = :id", params);
+		jdbc.update("DELETE FROM password_reset_tokens WHERE user_id = :id", params);
+		audit.record(actor, AuditAction.USER_DELETED, TARGET, id, null, Map.of());
+	}
+
+	private record Cancelled(UUID id, UUID restaurantId) {
+	}
+
+	/** A published restaurant, or one with people booked, must not lose its owner. */
+	private void requireNoRestaurantInUse(UUID ownerId, Instant now) {
+		MapSqlParameterSource params = new MapSqlParameterSource("id", ownerId).addValue("now", Timestamp.from(now));
+		// Locked so that an approval at the same moment waits.
+		jdbc.queryForList("""
+				SELECT r.id FROM restaurants r JOIN restaurant_memberships m ON m.restaurant_id = r.id
+				WHERE m.user_id = :id ORDER BY r.id FOR UPDATE OF r
+				""", params);
+		List<String> inUse = jdbc.queryForList("""
+				SELECT r.name FROM restaurants r JOIN restaurant_memberships m ON m.restaurant_id = r.id
+				WHERE m.user_id = :id AND (r.status = 'APPROVED' OR EXISTS (SELECT 1 FROM reservations v
+				      WHERE v.restaurant_id = r.id AND v.status = 'CONFIRMED' AND v.starts_at >= :now))
+				ORDER BY lower(r.name)
+				""", params, String.class);
+		if (!inUse.isEmpty()) {
+			throw transition("Suspend these restaurants and cancel their upcoming reservations first: "
+					+ String.join(", ", inUse));
+		}
 	}
 
 	/**

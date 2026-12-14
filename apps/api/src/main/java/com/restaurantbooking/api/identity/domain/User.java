@@ -87,6 +87,16 @@ public class User {
 		this.updatedAt = now;
 	}
 
+	/** Removes what identifies the person (FR-030). The row stays because reservations and audit events use it. */
+	public void anonymise(String unusablePasswordHash, Instant now) {
+		this.email = "deleted-" + id + "@deleted.invalid";
+		this.displayName = "Deleted user";
+		this.phone = null;
+		this.passwordHash = unusablePasswordHash;
+		this.status = AccountStatus.DELETED;
+		this.updatedAt = now;
+	}
+
 	public void changePassword(String passwordHash, Instant now) {
 		this.passwordHash = passwordHash;
 		this.updatedAt = now;

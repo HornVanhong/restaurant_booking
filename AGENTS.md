@@ -16,7 +16,7 @@ A multi-restaurant reservation platform. Customers discover participating restau
 - Docker Compose: local development dependencies.
 - Frontend tests: Vitest and Playwright. Backend tests: JUnit 5 and Testcontainers.
 
-Versions in use: Spring Boot 4.2 and Next.js 16.5 (owner decision D-016, replacing Boot 3 / Next 15, which are out of or near the end of support). Phases 1 (foundation), 2 (authentication, SPEC-001), 3 (restaurant management and discovery, SPEC-002), 4 (tables, availability and reservations, SPEC-003), 5 (customer frontend in `en` and `km`, SPEC-004) 6 (owner dashboard and booking analytics, SPEC-005), 7 (admin dashboard, SPEC-006) and 8 (quality hardening, SPEC-007) are implemented. See `docs/architecture/ARCHITECTURE.md` and `docs/PHASE-0-AUDIT.md`.
+Versions in use: Spring Boot 4.2 and Next.js 16.5 (owner decision D-016, replacing Boot 3 / Next 15, which are out of or near the end of support). Phases 1 (foundation), 2 (authentication, SPEC-001), 3 (restaurant management and discovery, SPEC-002), 4 (tables, availability and reservations, SPEC-003), 5 (customer frontend in `en` and `km`, SPEC-004) 6 (owner dashboard and booking analytics, SPEC-005), 7 (admin dashboard, SPEC-006), 8 (quality hardening, SPEC-007) and 9 (deployment preparation, SPEC-008; nothing is deployed) are implemented. See `docs/architecture/ARCHITECTURE.md` and `docs/PHASE-0-AUDIT.md`.
 
 ## Development commands
 
@@ -28,6 +28,7 @@ Run from the repository root; all were verified on 2026-12-14 (see `docs/verify/
 - API description: `docs/api/openapi.json` is checked by `OpenApiIT`; after changing an endpoint run `cd apps/api && ./mvnw verify -Dopenapi.update=true -Dit.test=OpenApiIT -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false`. Every new endpoint needs `@ApiDoc` and a row in `AuthorizationMatrixIT`.
 - Load test (NFR-007, throwaway stack): `./perf/run.sh`
 - Dependency and secret scans: `./.github/scripts/security-scan.sh`
+- Production stack tests (need ports 80 and 443): `./ops/test/edge_test.sh` and `./ops/test/backup_test.sh`. Operations: `docs/ops/RUNBOOK.md`; never deploy without the owner's approval.
 - Web end-to-end: `docker compose -f compose.yaml -f compose.e2e.yaml up -d --build db api`, then `cd apps/web && npm run test:e2e` (first run: `npx playwright install chromium`; needs the bootstrap admin in `.env`). The override raises the auth rate limits; `docker compose up -d db api` restores them.
 
 Skeleton guard tests: `python -m unittest discover -s .claude/hooks -p "test_*.py"`

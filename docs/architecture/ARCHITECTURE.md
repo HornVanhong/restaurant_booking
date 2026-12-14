@@ -53,4 +53,4 @@ Availability shown in the UI is advisory. Reservation creation must always re-ch
 
 ## 6. Deployment shape (not selected)
 
-Production hosting, database hosting, object storage, email provider, domain, backups, monitoring, and CI provider remain undecided. Do not treat this section as a deployment commitment.
+Production (SPEC-008, D-017 to D-020): one server running `compose.prod.yaml`. Caddy is the only public service and sends `/api/v1/*` to the API and the rest to the web app. PostgreSQL runs on the same server, images are in a private S3-compatible bucket served through the API, and encrypted backups go nightly to a bucket at another provider. Operations: `docs/ops/RUNBOOK.md`. Nothing is deployed. The domain, the monitoring service and the email provider are not chosen.

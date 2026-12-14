@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { loginStatus, openAsAdmin } from "./support/admin";
@@ -83,4 +84,42 @@ test("TC-172: reset a password by link and create an administrator", async ({ pa
   await page.getByLabel("New password again").fill(newPassword);
   await page.getByRole("button", { name: "Set password" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("can't be used any more");
+});
+
+test("TC-203: delete an account by keyboard, in both languages", async ({ page, request }) => {
+  const seed = new Seed(request);
+  const customer = await seed.user();
+
+  await openAsAdmin(page, request, "/users");
+  await findUser(page, customer.email);
+  await page.getByRole("button", { name: "Delete account" }).press("Enter");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("This can't be undone.");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  expect(await loginStatus(request, customer.email, PASSWORD)).toBe(200);
+
+  await page.getByRole("button", { name: "Delete account" }).press("Enter");
+  await dialog.getByRole("button", { name: "Delete account" }).press("Enter");
+  await expect(page.getByRole("status")).toHaveText("The account is deleted.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Deleted user");
+  await expect(page.getByRole("button", { name: /account|password/i })).toHaveCount(0);
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations)
+    .toEqual([]);
+  expect(await loginStatus(request, customer.email, PASSWORD)).toBe(401);
+
+  await page.goto(page.url().replace("/en/", "/km/"));
+  await expect(page.getByRole("main")).toContainText("បានលុប");
+});
+
+test("an owner with a published restaurant is not deleted", async ({ page, request }) => {
+  const restaurant = await new Seed(request).bookable();
+
+  await openAsAdmin(page, request, "/users");
+  await findUser(page, restaurant.owner.email);
+  await page.getByRole("button", { name: "Delete account" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete account" }).click();
+
+  await expect(page.getByRole("main")).toContainText("Not deleted.");
+  expect(await loginStatus(request, restaurant.owner.email, PASSWORD)).toBe(200);
 });

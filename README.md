@@ -93,6 +93,7 @@ docker compose up -d db api                                   # back to the norm
 (cd apps/web && npm run test:coverage)                        # web coverage; API coverage: apps/api/target/site/jacoco
 ./perf/run.sh                                                 # load test on a throwaway stack (about 10 minutes)
 ./.github/scripts/security-scan.sh                            # dependency and secret scans (needs Docker)
+./ops/test/edge_test.sh && ./ops/test/backup_test.sh          # production stack on localhost (ports 80, 443)
 ```
 
 After changing an endpoint, regenerate the committed API description, `docs/api/openapi.json`:
@@ -104,6 +105,10 @@ After changing an endpoint, regenerate the committed API description, `docs/api/
 How we work (requirements → spec → test → verify): see `AGENTS.md` and `docs/WORKFLOW.md`.
 
 The end-to-end tests create their own data and approve it with the bootstrap admin, so set `APP_BOOTSTRAP_ADMIN_EMAIL` and `APP_BOOTSTRAP_ADMIN_PASSWORD` in `.env` first.
+
+## Production
+
+`compose.prod.yaml` runs Caddy, web, API, PostgreSQL and nightly backups on one server, configured by `.env.prod` (see `.env.prod.example`). Read [`docs/ops/RUNBOOK.md`](docs/ops/RUNBOOK.md) first. Nothing is deployed, and deploying needs the owner's approval.
 
 ## Project layout
 

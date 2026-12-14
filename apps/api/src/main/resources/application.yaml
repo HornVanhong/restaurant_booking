@@ -86,5 +86,13 @@ app:
       email: ${APP_BOOTSTRAP_ADMIN_EMAIL:}
       password: ${APP_BOOTSTRAP_ADMIN_PASSWORD:}
   media:
-    # Local image storage for development and tests (D-008). Compose mounts a volume here.
+    # `local` for development and tests; `s3` in production (D-008, NFR-012).
+    storage: ${APP_MEDIA_STORAGE:local}
+    # Where `local` keeps the files. Compose mounts a volume here.
     dir: ${APP_MEDIA_DIR:./var/media}
+    s3:
+      endpoint: ${APP_MEDIA_S3_ENDPOINT:}
+      region: ${APP_MEDIA_S3_REGION:}
+      bucket: ${APP_MEDIA_S3_BUCKET:}
+      access-key: ${APP_MEDIA_S3_ACCESS_KEY:}
+      secret-key: ${APP_MEDIA_S3_SECRET_KEY:}

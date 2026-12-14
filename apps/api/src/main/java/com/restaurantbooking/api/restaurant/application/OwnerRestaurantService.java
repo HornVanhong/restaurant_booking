@@ -11,6 +11,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.restaurantbooking.api.identity.application.ActiveAccount;
 import com.restaurantbooking.api.audit.AuditAction;
 import com.restaurantbooking.api.audit.AuditLog;
 import com.restaurantbooking.api.common.error.ApiException;
@@ -39,8 +40,11 @@ public class OwnerRestaurantService {
 	private final AuditLog audit;
 	private final Clock clock;
 
+	private final ActiveAccount account;
+
 	OwnerRestaurantService(RestaurantRepository restaurants, RestaurantMembershipRepository memberships,
-			RestaurantAccess access, RestaurantProfileEditor editor, RestaurantReads reads, AuditLog audit, Clock clock) {
+			RestaurantAccess access, RestaurantProfileEditor editor, RestaurantReads reads, AuditLog audit, Clock clock, ActiveAccount account) {
+		this.account = account;
 		this.restaurants = restaurants;
 		this.memberships = memberships;
 		this.access = access;
@@ -57,6 +61,7 @@ public class OwnerRestaurantService {
 
 	@Transactional
 	public OwnerRestaurantView create(Actor actor, RestaurantInput in) {
+		account.lock(actor.userId());
 		Instant now = clock.instant();
 		List<FieldError> errors = new ArrayList<>();
 		String requestedSlug = editor.requestedSlug(in, errors);

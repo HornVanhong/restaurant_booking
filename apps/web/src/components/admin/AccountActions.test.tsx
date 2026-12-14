@@ -2,13 +2,19 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { click, submitFormOf, type } from "@/components/owner/testKit";
-import { issuePasswordLink, suspendUser, type UserDetail } from "@/lib/api/admin";
+import { deleteUser, getUser, issuePasswordLink, suspendUser, type UserDetail } from "@/lib/api/admin";
 import { ApiError } from "@/lib/api/errors";
 
 import { AccountActions } from "./AccountActions";
 import { renderAdmin } from "./testKit";
 
-vi.mock("@/lib/api/admin", () => ({ issuePasswordLink: vi.fn(), reactivateUser: vi.fn(), suspendUser: vi.fn() }));
+vi.mock("@/lib/api/admin", () => ({
+  deleteUser: vi.fn(),
+  getUser: vi.fn(),
+  issuePasswordLink: vi.fn(),
+  reactivateUser: vi.fn(),
+  suspendUser: vi.fn(),
+}));
 
 const account: UserDetail = {
   id: "u2",
@@ -25,9 +31,10 @@ const account: UserDetail = {
 
 const onChanged = vi.fn();
 const onStale = vi.fn();
+const onOwnerInUse = vi.fn();
 
 function renderActions(own = false, user = account) {
-  renderAdmin(<AccountActions user={user} own={own} onChanged={onChanged} onStale={onStale} />);
+  renderAdmin(<AccountActions user={user} own={own} onChanged={onChanged} onStale={onStale} onOwnerInUse={onOwnerInUse} />);
 }
 
 const dialog = () => screen.getByRole("dialog");
@@ -40,6 +47,9 @@ describe("AccountActions (TC-165)", () => {
       .mockResolvedValue({ resetToken: "tok123", expiresAt: "2026-12-15T03:00:00Z" });
     onChanged.mockReset();
     onStale.mockReset();
+    onOwnerInUse.mockReset();
+    vi.mocked(deleteUser).mockReset().mockResolvedValue(undefined);
+    vi.mocked(getUser).mockReset().mockResolvedValue({ ...account, status: "DELETED" });
   });
 
   it("requires a reason to suspend and warns that restaurants stay public", async () => {
@@ -83,7 +93,7 @@ describe("AccountActions (TC-165)", () => {
   it("offers only reactivation for a suspended account", () => {
     renderActions(false, { ...account, status: "SUSPENDED" });
 
-    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Reactivate account"]);
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Reactivate account", "Delete account"]);
   });
 
   it("reports a change made elsewhere", async () => {
@@ -95,5 +105,33 @@ describe("AccountActions (TC-165)", () => {
 
     await waitFor(() => expect(onStale).toHaveBeenCalled());
     expect(onChanged).not.toHaveBeenCalled();
+  });
+
+  it("deletes only after a confirmation that says it cannot be undone (TC-203)", async () => {
+    renderActions();
+    click("Delete account");
+    expect(dialog()).toHaveTextContent("This can't be undone.");
+    expect(deleteUser).not.toHaveBeenCalled();
+
+    submitFormOf(within(dialog()).getByRole("button", { name: "Delete account" }));
+
+    await waitFor(() => expect(onChanged).toHaveBeenCalledWith(expect.anything(), "admin.users.deleted"));
+    expect(deleteUser).toHaveBeenCalledWith("u2");
+  });
+
+  it("says why an owner still in use was not deleted", async () => {
+    vi.mocked(deleteUser).mockRejectedValue(new ApiError(409, "INVALID_STATUS_TRANSITION", "no"));
+    renderActions();
+    click("Delete account");
+    submitFormOf(within(dialog()).getByRole("button", { name: "Delete account" }));
+
+    await waitFor(() => expect(onOwnerInUse).toHaveBeenCalled());
+    expect(onChanged).not.toHaveBeenCalled();
+  });
+
+  it("offers nothing for a deleted account", () => {
+    renderActions(false, { ...account, status: "DELETED" });
+
+    expect(screen.queryAllByRole("button")).toEqual([]);
   });
 });

@@ -87,3 +87,10 @@
 - A security header test needs a provoked violation, or an empty violation list proves nothing.
 - k6 reports `http_reqs` per second over the whole run, warm-up and other scenarios included. Divide the count by the measured duration.
 - A customer may hold 5 upcoming reservations, so a booking load test needs more accounts than bookings / 5.
+
+## 2026-12-15 - Deployment preparation (SPEC-008)
+- A test class with its own properties gets its own Spring context and database. Static caches in test helpers must be keyed by database, or they pass alone and fail in the full run.
+- Adobe S3Mock accepts anonymous requests. Use an S3 server that checks credentials (versitygw) to test that a bucket is private.
+- PostgreSQL treats TERM as "wait for all clients"; a restart test must send INT, as the official image's stop signal does.
+- Java heap percentages follow the host's memory unless the container has a limit.
+- The local database keeps every e2e run's rows; the unpaged cuisine screen now nears the 30 s test timeout. Run the suite on a throwaway Compose project for a clean result.

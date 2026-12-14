@@ -69,7 +69,7 @@ class OpenApiIT {
 				}
 			}
 		}
-		softly.assertThat(operations).isEqualTo(75);
+		softly.assertThat(operations).isEqualTo(76);
 		softly.assertThat(statusesOf(paths, "/api/v1/auth/register", "post")).contains("201").doesNotContain("200");
 		softly.assertThat(statusesOf(paths, "/api/v1/auth/logout", "post")).contains("204").doesNotContain("200");
 		softly.assertThat(statusesOf(paths, "/api/v1/restaurants/{slug}/reservations", "post")).contains("201", "200",

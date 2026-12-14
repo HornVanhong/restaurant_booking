@@ -86,6 +86,13 @@ class AdminUserController {
 		return users.reactivate(Actor.of(jwt), id);
 	}
 
+	@ApiDoc(value = "Delete an account: remove its personal data", success = 204, errors = 409)
+	@PostMapping("/{id}/delete")
+	ResponseEntity<Void> delete(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+		users.delete(Actor.of(jwt), id);
+		return ResponseEntity.noContent().build();
+	}
+
 	@ApiDoc(value = "Issue a one-time password link", errors = 409)
 	@PostMapping("/{id}/password-reset")
 	ResponseEntity<IssuedLink> passwordReset(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {

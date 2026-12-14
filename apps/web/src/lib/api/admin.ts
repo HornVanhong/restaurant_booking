@@ -15,7 +15,7 @@ import type {
   RestaurantStatus,
 } from "./types";
 
-export type AccountStatus = "ACTIVE" | "SUSPENDED";
+export type AccountStatus = "ACTIVE" | "SUSPENDED" | "DELETED";
 
 export interface UserSummary {
   id: string;
@@ -124,6 +124,9 @@ export const suspendUser = (id: string, reason: string): Promise<UserDetail> =>
   apiFetch(`${ROOT}/users/${part(id)}/suspend`, { method: "POST", json: { reason } });
 export const reactivateUser = (id: string): Promise<UserDetail> =>
   apiFetch(`${ROOT}/users/${part(id)}/reactivate`, { method: "POST" });
+/** Removes the person's data from the account and their reservations. It cannot be undone (FR-030). */
+export const deleteUser = (id: string): Promise<void> =>
+  apiFetch(`${ROOT}/users/${part(id)}/delete`, { method: "POST" });
 export const issuePasswordLink = (id: string): Promise<ResetLink> =>
   apiFetch(`${ROOT}/users/${part(id)}/password-reset`, { method: "POST" });
 /** Public: the token in the body is the credential. */

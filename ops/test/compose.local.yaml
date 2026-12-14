@@ -1,0 +1,9 @@
+# Test only: stands in for the object storage and the backup provider on this machine. Never used on a server.
+services:
+  storage:
+    image: versity/versitygw:v1.12.0
+    command: ["posix", "/tmp"]
+    environment:
+      ROOT_ACCESS_KEY: ${APP_MEDIA_S3_ACCESS_KEY}
+      ROOT_SECRET_KEY: ${APP_MEDIA_S3_SECRET_KEY}
+    networks: [data]

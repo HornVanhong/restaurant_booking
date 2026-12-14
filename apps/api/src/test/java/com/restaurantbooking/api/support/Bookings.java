@@ -32,7 +32,8 @@ public final class Bookings {
 
 	public static final String PHNOM_PENH = "Asia/Phnom_Penh";
 
-	private static UUID cuisineId;
+	/** Per database, like the administrator session. */
+	private static final Map<Object, UUID> CUISINES = new java.util.concurrent.ConcurrentHashMap<>();
 
 	private final Restaurants fx;
 	private final JdbcTemplate jdbc;
@@ -59,10 +60,8 @@ public final class Bookings {
 
 	private synchronized UUID cuisine() {
 		synchronized (Bookings.class) {
-			if (cuisineId == null) {
-				cuisineId = fx.cuisine(fx.admin(), "Booking " + Restaurants.token());
-			}
-			return cuisineId;
+			return CUISINES.computeIfAbsent(jdbc.getDataSource(),
+					k -> fx.cuisine(fx.admin(), "Booking " + Restaurants.token()));
 		}
 	}
 
