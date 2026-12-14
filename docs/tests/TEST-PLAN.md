@@ -12,6 +12,7 @@
 | Backend integration (`*IT`) | JUnit 5 + Testcontainers (`postgres:18-alpine`) | `cd apps/api && ./mvnw verify` | Yes |
 | API contract | OpenAPI validation / integration tests | TBD after API contract | Yes |
 | End-to-end | Playwright (desktop + mobile Chromium, standalone production build) | `cd apps/web && npm run test:e2e` | Yes |
+| Accessibility (automated) | `@axe-core/playwright` inside the e2e suite (SPEC-004, TC-116) | `cd apps/web && npm run test:e2e` | Yes |
 | Security | Dependency scanning + targeted authorization tests | TBD | Yes, where configured |
 | Manual | Accessibility, responsive layout, booking operations checklist | See §4 | No |
 
@@ -120,6 +121,29 @@ Add a TC row only when its linked SPEC is created; keep `docs/traceability.md` i
 | TC-097 | FR-005 | SPEC-003 | integration | Public detail of an approved restaurant with and without active tables | `booking` block with exact keys; bookable true/false; TC-053 key set includes booking | `apps/api/src/test/java/com/restaurantbooking/api/booking/PartySizeFilterIT` | Pass (2026-12-14) |
 | TC-098 | NFR-008 | SPEC-003 | integration | Owner updates settings, creates/updates/deletes a table, cancels/completes/no-shows reservations; read audit events | Each event has actor id, role, action, target, time, restaurantId; details hold from/to/reason/field names only; no guest name, phone or notes | `apps/api/src/test/java/com/restaurantbooking/api/booking/BookingAuditIT` | Pass (2026-12-14) |
 | TC-099 | FR-014, NFR-002 | SPEC-003 | integration | Seeded started reservation: owner completes and marks no-show in parallel; future reservation: customer and owner cancel in parallel | One complete/no-show 200, the other 409; both cancels 200 with one cancelledBy recorded; one final state | `apps/api/src/test/java/com/restaurantbooking/api/booking/ConcurrentTransitionIT` | Pass (2026-12-14) |
+| TC-100 | NFR-009 | SPEC-004 | unit | Compare `en` and `km` catalogs | Same key set; same `{placeholders}` per key; no empty string; `tsc` also rejects a missing key | `apps/web/src/lib/i18n/messages.test.ts` | Not run |
+| TC-101 | NFR-009, FR-012 | SPEC-004 | unit | `formatDate`, `formatTime`, `formatDateTime`, `zoneLabel`, `weekdayName`, `formatMoney`, `todayIn` for `en` and `km`; 2027-01-15T11:00:00Z in Asia/Phnom_Penh and America/New_York; amounts "8.50", "1234567.10"; `todayIn` at 23:30Z | 18:00 local for Phnom Penh; Khmer month/weekday names under `km`; Latin digits; $8.50 exact; `todayIn` returns the restaurant date, not UTC | `apps/web/src/lib/i18n/format.test.ts` | Not run |
+| TC-102 | NFR-009 | SPEC-004 | unit | `resolveLocale` with path / cookie / Accept-Language / none; invalid cookie; `localizePath`; `next` without prefix, with prefix, `//evil` | Order path > cookie > Accept-Language (`km-KH`) > `en`; invalid cookie ignored; query kept; `next` gains the locale; unsafe `next` dropped | `apps/web/src/lib/i18n/routing.test.ts` | Not run |
+| TC-103 | FR-004 | SPEC-004 | unit | `toApiSearch` with valid filters, `priceLevel=9`, `partySize=abc`, `province=KH-26`, unknown param, repeated param, `q` of 101 chars | Only valid known filters forwarded; ignored list names each dropped filter | `apps/web/src/lib/api/search.test.ts` | Not run |
+| TC-104 | FR-010 | SPEC-004 | unit | Render booking panel with booking block (party 2–8, horizon 30), zone Asia/Phnom_Penh, mocked availability (slots, empty, error); `bookable` false | Date min = restaurant today, max = +30; party options 2..8, default 2; times as radios with zone note and live-region count; empty and error messages; not-bookable message without controls | `apps/web/src/components/booking/BookingPanel.test.tsx` | Not run |
+| TC-105 | FR-011 | SPEC-004 | unit | Review form: submit with network error then retry; change notes and submit; double click; responses 409 SLOT_UNAVAILABLE, OVERLAPPING_RESERVATION, RESERVATION_LIMIT_REACHED, 422 SLOT_NOT_OFFERED, VALIDATION_FAILED(notes) | Retry sends the same `Idempotency-Key`; changed notes send a new key; one request in flight; each code shows its catalog message and action link; notes error on the field | `apps/web/src/components/booking/ReviewForm.test.tsx` | Not run |
+| TC-106 | FR-013 | SPEC-004 | unit | Reservation detail with cancellable true/false; open dialog, Esc, confirm; response 409 CANCELLATION_WINDOW_PASSED | Button only when cancellable; focus moves into dialog and back to opener; Esc closes; success announces status; 409 shows deadline message and reloads | `apps/web/src/components/reservations/CancelDialog.test.tsx` | Not run |
+| TC-107 | NFR-009 | SPEC-004 | unit | Language switcher on `/en/restaurants?q=x` signed out and signed in | Link to `/km/restaurants?q=x` with `hreflang` and `lang="km"`; current locale has `aria-current`; signed in calls `PATCH /me` with `preferredLocale`; failure still navigates | `apps/web/src/components/LanguageSwitcher.test.tsx` | Not run |
+| TC-108 | FR-003, FR-004 | SPEC-004 | e2e | Seed 3 approved restaurants with a unique token (different cuisine, province, price level, table sizes) and 1 pending; search by token; filter each field; page size; no-result query; repeat with JavaScript disabled | Only matching approved restaurants; filters reflected in URL and form; pagination links; empty state with clear link; list works without JavaScript | `apps/web/e2e/discovery.spec.ts` | Not run |
+| TC-109 | FR-005, FR-018 | SPEC-004 | e2e | Open seeded restaurant detail (images, hours incl. overnight and an exception, menu with prices) and a sparse one (no website, no menu); open unknown slug | All sections shown; prices exact USD; overnight shown as next day; "Not provided" and "No menu published"; localized 404 for unknown slug | `apps/web/e2e/restaurant-detail.spec.ts` | Not run |
+| TC-110 | FR-010, FR-011, FR-001 | SPEC-004 | e2e | Signed out: choose date (+2 days), party 2, a time; Continue; register via link on login page; confirm with notes | Login keeps `next`; review page shows the same selection; confirmation banner with 8-char reference and the chosen local time; listed under Upcoming | `apps/web/e2e/booking.spec.ts` | Not run |
+| TC-111 | FR-011, NFR-002 | SPEC-004 | e2e | Restaurant with one table; two customers in two browser contexts reach the review page for the same time; both confirm | One confirmation; the other sees the unavailable message and a link back preserving date and party; that time no longer listed | `apps/web/e2e/booking.spec.ts` | Not run |
+| TC-112 | FR-011 | SPEC-004 | e2e | Owner and admin open a bookable detail page and choose a time; visitor opens a restaurant without active tables | "Booking needs a customer account", no Continue; "Online booking is not available" without controls | `apps/web/e2e/booking.spec.ts` | Not run |
+| TC-113 | FR-012, FR-013 | SPEC-004 | e2e | Customer with 2 upcoming bookings (one at a restaurant with cutoff 10080 min) and 1 cancelled; open Upcoming, Past, detail; cancel through the dialog | Lists in order with localized times; cancel moves the booking to Past with status Cancelled; the within-cutoff booking has no cancel button and shows the deadline message | `apps/web/e2e/reservations.spec.ts` | Not run |
+| TC-114 | FR-002 | SPEC-004 | e2e | Profile: change name, clear phone, set preferred language Khmer; reload | Values persist; URL switches to `/km/account/profile`; phone empty | `apps/web/e2e/profile.spec.ts` | Not run |
+| TC-115 | NFR-009 | SPEC-004 | e2e | On an English detail page switch to Khmer; navigate; open `/` with cookie; new context with `Accept-Language: km` | `/km/...`, `<html lang="km">`, Khmer UI strings, `document.fonts.check` true for Noto Sans Khmer, Khmer month names; restaurant name and menu unchanged; cookie keeps Khmer; `/` → `/km`; Accept-Language → `/km` | `apps/web/e2e/localization.spec.ts` | Not run |
+| TC-116 | NFR-006 | SPEC-004 | e2e | Run axe (`wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa` tags) on home, search, detail, review, confirmation, reservation list, reservation detail with dialog open, profile, login, register; `en` and `km`; desktop and mobile projects | Zero violations on every page | `apps/web/e2e/accessibility.spec.ts` | Not run |
+| TC-117 | NFR-006 | SPEC-004 | e2e | Keyboard only (Tab, Shift+Tab, Enter, Space, arrows, Esc): skip link, search, open detail, choose date/party/time, confirm, cancel | Journey completes without the mouse; each focused element has a non-`none` outline; skip link focuses `main`; focus moves to new headings and status messages | `apps/web/e2e/keyboard.spec.ts` | Not run |
+| TC-118 | NFR-006 | SPEC-004 | e2e | Submit register with invalid email and short password; notes of 501 chars; profile with invalid phone | `role="alert"` summary; fields `aria-invalid="true"` with `aria-describedby` to the message; focus on the first invalid field; messages localized under `km` | `apps/web/e2e/accessibility.spec.ts` | Not run |
+| TC-119 | FR-001, FR-025 | SPEC-004 | e2e | Open `/login`, `/account` (signed out), `/register?type=owner`, `/` with no cookie | 307 to `/en/login`, `/en/login?next=%2Fen%2Faccount`, `/en/register?type=owner`, `/en`; TC-033..TC-035 pass on prefixed paths | `apps/web/e2e/auth.spec.ts` | Not run |
+| TC-120 | NFR-006 | SPEC-004 | manual | VoiceOver on macOS Safari, `en` and `km`: search, open detail, choose time, sign in, confirm, open reservation, cancel (§4 checklist) | Every control has an understandable name and role; times read with the date; errors and status changes announced; dialog announced and dismissible; result recorded with tester name | manual (TEST-PLAN §4) | Not run |
+| TC-121 | NFR-009, FR-010 | SPEC-004 | e2e | Browser context `timezoneId: America/Los_Angeles`; Phnom Penh restaurant; open booking panel near Phnom Penh midnight boundary | Date min equals Phnom Penh today; times equal Phnom Penh wall times with the GMT+7 label; confirmation time matches | `apps/web/e2e/booking.spec.ts` | Not run |
+| TC-122 | FR-004, FR-005 | SPEC-004 | unit, e2e | Render `[locale]/error.tsx` for a thrown fetch error; open `/en/restaurants?priceLevel=9&partySize=abc&q=<token>` | Localized message and retry button, no stack or URL; ignored-filters notice, other filters applied | `apps/web/src/app/[locale]/error.test.tsx`, `apps/web/e2e/discovery.spec.ts` | Not run |
 
 ## 3. Test Data & Environments
 
@@ -128,6 +152,7 @@ Add a TC row only when its linked SPEC is created; keep `docs/traceability.md` i
 - Include at least two restaurant tenants, two owners, customers, staff, and an administrator in authorization fixtures.
 - Include time-zone and daylight-saving boundary fixtures for supported launch regions.
 - Never use production customer data in development or test environments.
+- Web end-to-end tests (SPEC-004) create their data through the public API: synthetic `@example.com` users, an owner, and restaurants approved by the bootstrap admin, named with a unique token per run. The admin credentials come from the repo-root `.env` or `E2E_ADMIN_EMAIL` / `E2E_ADMIN_PASSWORD`, never from committed files.
 
 ## 4. Manual Test Checklist
 
@@ -140,3 +165,18 @@ Add a TC row only when its linked SPEC is created; keep `docs/traceability.md` i
 - [ ] Administrator-only actions are unavailable to customers and owners.
 - [ ] Reservation date/time is displayed correctly in the restaurant's time zone.
 - [ ] Booking forms are keyboard accessible and validation errors are announced clearly.
+
+### 4.1 TC-120 screen-reader review (NFR-006, SPEC-004)
+
+Tester: the owner or a tester they name. Setup: macOS with VoiceOver (Cmd+F5) in Safari, against `docker compose up -d` at `http://localhost:3000`, with one bookable seeded restaurant. Run the steps once in English (`/en`) and once in Khmer (`/km`).
+
+1. Use the rotor (VO+U) on the home page: the landmarks (banner, navigation, main, contentinfo) and headings are listed.
+2. Search by name and apply one filter. The result count is announced.
+3. Open a restaurant. The opening-hours table is read with its row and column headers. Menu prices are read with the currency.
+4. In the booking panel, choose a date and a party size, then find times. The number of times is announced, and each time is read as a radio button with its time.
+5. Continue, sign in, review and confirm. The confirmation and reference are announced.
+6. Submit the notes field with more than 500 characters. The error is announced and linked to the field.
+7. Open the reservation and cancel it. The dialog is announced, `Esc` closes it, and focus returns. The cancellation is announced.
+
+Record, per locale: pass or fail for each step, the macOS and Safari versions, the tester name, the date, and any issue as a `BUG-###` row in `TODO.md`.
+

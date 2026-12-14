@@ -2,7 +2,7 @@
 
 > **Project:** Restaurant Booking Platform
 > **Owner:** Project owner
-> **Status:** Approved (2026-12-14); FR-001, FR-002, FR-003, FR-005, FR-007, FR-018, FR-019, FR-020, FR-021, FR-022, FR-025, NFR-004, NFR-010 Verified; post-MVP FR-016 and FR-017 remain Draft
+> **Status:** Approved (2026-12-14); FR-001..FR-014, FR-018..FR-022, FR-025, NFR-001..NFR-005, NFR-008, NFR-010 Verified; post-MVP FR-016 and FR-017 remain Draft
 > **Last Updated:** 2026-12-14
 
 MVP requirements below were approved by the project owner on 2026-12-14. FR-016 and FR-017 are post-MVP and remain Draft. An approved requirement is ready for coding only after its SPEC and TC exist (`REQUIREMENT_RULES.md` §6).
@@ -47,7 +47,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Unsupported filter or malformed query.
 - **Acceptance criteria:** Given restaurants with known attributes, when a customer applies a supported filter, then only matching public restaurants are returned.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-002, SPEC-003)
 
 ### FR-005: Restaurant public details
 - **Links:** PRD-003
@@ -67,7 +67,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Unauthenticated, forbidden, or unknown resource.
 - **Acceptance criteria:** Given owner A is not assigned to restaurant B, when A requests B's private data or modifies it, then the system denies the request and makes no change.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-002, SPEC-003)
 
 ### FR-007: Restaurant profile management
 - **Links:** PRD-006
@@ -87,7 +87,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Invalid time ranges, unsupported time zone, conflicting configuration.
 - **Acceptance criteria:** Given a restaurant's configured local hours, when availability is requested for a date, then the system evaluates those hours in the restaurant's time zone.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-002, SPEC-003)
 
 ### FR-009: Table inventory management
 - **Links:** PRD-006
@@ -97,7 +97,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Invalid capacity, duplicate table label within restaurant, forbidden access.
 - **Acceptance criteria:** Given a table with historical reservations, when staff deactivate it, then historical reservation records remain intact.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-003)
 
 ### FR-010: Availability lookup
 - **Links:** PRD-004
@@ -107,7 +107,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Invalid date, party size outside configured limits, restaurant not bookable.
 - **Acceptance criteria:** Given a slot whose eligible capacity is fully reserved, when availability is queried, then that slot is not returned as available.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-003)
 
 ### FR-011: Reservation creation
 - **Links:** PRD-005
@@ -117,7 +117,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Slot no longer available, invalid party size, restaurant closed, policy violation, duplicate/replayed request.
 - **Acceptance criteria:** Given two simultaneous requests for the last available capacity, when both attempt confirmation, then at most one succeeds.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-003)
 
 ### FR-012: Customer reservation history and detail
 - **Links:** PRD-005
@@ -127,7 +127,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Unauthenticated, forbidden, invalid pagination.
 - **Acceptance criteria:** Given customer A and customer B have separate reservations, when A requests B's reservation, then access is denied.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-003)
 
 ### FR-013: Reservation cancellation
 - **Links:** PRD-005
@@ -137,7 +137,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Forbidden, unknown reservation, cancellation window passed, invalid state transition.
 - **Acceptance criteria:** Given a reservation outside the permitted cancellation window, when the customer requests cancellation, then the system follows the configured policy and returns a clear result.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-003)
 
 ### FR-014: Restaurant reservation operations
 - **Links:** PRD-007
@@ -147,7 +147,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Errors:** Forbidden, invalid transition, invalid date range.
 - **Acceptance criteria:** Given staff assigned to restaurant A, when they list reservations, then reservations for restaurant B are not included.
 - **Priority:** Must
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-003)
 
 ### FR-015: Platform administration
 - **Links:** PRD-008
@@ -266,21 +266,21 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Category:** Security
 - **Requirement:** All private restaurant and reservation operations shall enforce authorization on the server using the authenticated principal and explicit assignments.
 - **How verified:** Automated positive and negative authorization tests across customer, owner, staff, and admin roles.
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-001, SPEC-002, SPEC-003)
 
 ### NFR-002: Reservation consistency
 - **Links:** PRD-004, PRD-005
 - **Category:** Reliability / Data integrity
 - **Requirement:** Concurrent booking attempts shall not create overlapping allocations beyond the configured table/capacity rules.
 - **How verified:** Integration tests with concurrent transactions against the production database engine (PostgreSQL).
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-003)
 
 ### NFR-003: Time-zone correctness
 - **Links:** PRD-004, PRD-005, PRD-006
 - **Category:** Correctness
 - **Requirement:** Reservation instants shall be persisted consistently and interpreted using each restaurant's configured IANA time zone.
 - **How verified:** Tests for local date boundaries, UTC conversion, overnight hours, and daylight-saving transitions where applicable.
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-003)
 
 ### NFR-004: Password and session security
 - **Links:** PRD-001
@@ -294,7 +294,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Category:** Security / Reliability
 - **Requirement:** API inputs shall be validated at trust boundaries and errors shall not expose stack traces, secrets, or private records.
 - **How verified:** Validation tests and error-response inspection.
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-001, SPEC-002, SPEC-003)
 
 ### NFR-006: Accessibility
 - **Links:** PRD-002, PRD-003, PRD-004, PRD-005
@@ -315,7 +315,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Category:** Auditability
 - **Requirement:** Sensitive administrative and restaurant-operator changes shall record actor, action, target, and timestamp without logging credentials or unnecessary personal data.
 - **How verified:** Integration tests and audit-log review.
-- **Status:** Approved
+- **Status:** Verified (2026-12-14, SPEC-002, SPEC-003)
 
 ### NFR-009: Localization (English and Khmer)
 - **Links:** PRD-015
@@ -363,3 +363,4 @@ Proposed entities are documented in `docs/database/ERD.md`. Personal data includ
 | 2026-12-14 | FR-001..FR-015, FR-018..FR-025, NFR-001..NFR-010 | Approved; FR-016, FR-017 stay Draft (post-MVP) | Project owner |
 | 2026-12-14 | FR-001, FR-002, FR-019, FR-025, NFR-004 | Verified (`docs/verify/VERIFY-2026-12-14-spec-001-authentication.md`). NFR-001 and NFR-005 stay Approved until restaurant and reservation endpoints are verified (Phases 3–4) | Project owner |
 | 2026-12-14 | FR-003, FR-005, FR-007, FR-018, FR-020, FR-021, FR-022, NFR-010 | Verified (`docs/verify/VERIFY-2026-12-14-spec-002-restaurants.md`). FR-004, FR-006, FR-008, NFR-001, NFR-005, NFR-008 stay Approved until Phase 4 covers tables, availability, reservations and their isolation, validation and audit cases | Project owner |
+| 2026-12-14 | FR-004, FR-006, FR-008..FR-014, NFR-001, NFR-002, NFR-003, NFR-005, NFR-008 | Verified (`docs/verify/VERIFY-2026-12-14-spec-003-reservations.md`). FR-015, FR-023, FR-024, NFR-006, NFR-007, NFR-009 stay Approved | Project owner |

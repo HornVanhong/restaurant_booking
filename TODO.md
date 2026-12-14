@@ -1,6 +1,6 @@
 # TODO - Restaurant Booking Platform
 
-> **Status:** Phases 2–4 verified (SPEC-001, SPEC-002, SPEC-003); Phases 5–7 (frontends) need SPECs next (CHORE-003)
+> **Status:** Phases 2–4 verified (SPEC-001 to SPEC-003); Phase 5 specified (SPEC-004), awaiting §9.1 approval
 > **Last Updated:** 2026-12-14
 
 ## Critical rules
@@ -16,8 +16,10 @@
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |---|---|---|---|---|---|
-| CHORE-003 | Write SPECs and TCs per phase (`/spec-to-tests`); Phases 2–4 done (SPEC-001, SPEC-002, SPEC-003), Phases 5–7 (frontends) next | PRD-002, PRD-006, PRD-008, FR-015, FR-023, FR-024, NFR-006, NFR-009 | - | ready | - |
-| CHORE-009 | Phases 5–7: customer, owner, admin frontends | PRD-002, PRD-006, PRD-008 | - | blocked | - |
+| CHORE-003 | Write SPECs and TCs per phase (`/spec-to-tests`); Phases 2–5 done (SPEC-001 to SPEC-004), Phases 6–7 (owner, admin frontends) next | PRD-002, PRD-006, PRD-008, FR-015, FR-023, FR-024, NFR-006, NFR-009 | - | ready | - |
+| CHORE-009 | Phase 5: implement SPEC-004 (customer frontend: home, discovery, detail and menu, booking flow, reservations, profile, `en`/`km`, accessibility). Files: SPEC-004 §8. Waits for owner approval of SPEC-004 §9.1 | FR-001, FR-002, FR-003, FR-004, FR-005, FR-010, FR-011, FR-012, FR-013, FR-018, FR-025, NFR-002, NFR-006, NFR-009 | - | blocked | - |
+| CHORE-012 | Phases 6–7: owner and admin frontends (SPECs first, CHORE-003) | PRD-006, PRD-007, PRD-008, PRD-011, PRD-013, PRD-014, FR-015, FR-023, FR-024 | - | blocked | - |
+| CHORE-013 | Native-speaker review of the Khmer catalog `apps/web/src/lib/i18n/messages/km.ts` before launch (D-012); needs a reviewer named by the owner | NFR-009 | - | blocked | - |
 | BUG-001 | Client IP behind the Next.js proxy is spoofable/shared, so per-IP rate limits are unreliable. Mitigated by the per-account login limit (TC-036); fix: edge proxy (D-017, approved 2026-12-14) in Phase 9 | FR-001, NFR-004 | - | blocked | - |
 | CHORE-011 | Add CI workflow running the verified commands from `AGENTS.md` | - | - | ready | - |
 | CHORE-010 | Phases 8–9: quality hardening and deployment preparation (no deploy without approval) | NFR-007 | - | blocked | - |

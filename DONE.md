@@ -2,6 +2,16 @@
 
 > **Last Updated:** 2026-12-14
 
+## 2026-12-14 - Phase 5 specification
+- **Req IDs:** CHORE-003 — customer interface of FR-001, FR-002, FR-003, FR-004, FR-005, FR-010, FR-011, FR-012, FR-013, FR-018, FR-025, NFR-002; NFR-006, NFR-009 (PRD-001 to PRD-005, PRD-015; D-012)
+- **Work:**
+  - `docs/specs/SPEC-004-customer-frontend.md`.
+  - TC-100–TC-122 in TEST-PLAN (Not run), the axe tooling row, the e2e data rule, and the TC-120 screen-reader checklist (§4.1).
+  - Traceability: NFR-006 and NFR-009 moved from Approved-Unspecified to Approved.
+  - Owner set FR-004, FR-006, FR-008–FR-014, NFR-001, NFR-002, NFR-003, NFR-005, NFR-008 to Verified in the FRD.
+- **Verification:** `python3 .claude/hooks/trace_check.py` → OK.
+- **Verified by:** Claude (Opus 5.5)
+
 ## 2026-12-14 - Phase 4 tables, availability and reservations
 - **Req IDs:** CHORE-008 — FR-004 (`partySize`), FR-005 (`booking` block, TC-053), FR-006, FR-007 (time-zone lock), FR-008, FR-009, FR-010, FR-011, FR-012, FR-013, FR-014, NFR-001, NFR-002, NFR-003, NFR-005, NFR-008 (SPEC-003)
 - **Work:**
