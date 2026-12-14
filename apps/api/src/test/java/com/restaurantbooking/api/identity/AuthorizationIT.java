@@ -64,7 +64,8 @@ class AuthorizationIT {
 		TestApi.Session owner = api.register("RESTAURANT_OWNER");
 
 		get("/api/v1/owner/restaurants", customer.bearer()).expectStatus().isForbidden();
-		get("/api/v1/owner/restaurants", owner.bearer()).expectStatus().isNotFound();
+		// The owner passes the role gate; since SPEC-002 the route exists and lists the owner's restaurants.
+		get("/api/v1/owner/restaurants", owner.bearer()).expectStatus().isOk();
 	}
 
 	@Test // TC-026

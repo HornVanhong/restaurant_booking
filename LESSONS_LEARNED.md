@@ -31,3 +31,14 @@
 - With Spring Security active, unknown paths and wrong methods return `401` for anonymous callers before Spring MVC sees them; tests for `404`/`405` mapping must authenticate.
 - Spring Boot 4 uses Jackson 3 (`tools.jackson.*`); annotations stay in `com.fasterxml.jackson.annotation`.
 - Testcontainers can fail once with `Could not connect to Ryuk` (Docker socket broken pipe); rerun before debugging code.
+
+## 2026-12-14 - Restaurant management (SPEC-002)
+- Jackson 3 fills an absent `Optional<T>` record component with `Optional.empty()`, the same as JSON `null`. Records cannot express "absent = unchanged, null = clear". Use a class whose setters wrap the value (`Optional.ofNullable`); Jackson calls setters only for present properties. This caused BUG-002 in `PATCH /me`.
+- Jackson coerces a JSON number into a `String` field. To reject `"amount": 12.5`, bind the field as `Object` and require `instanceof String`.
+- A partial unique index (one cover image per restaurant) can fail when one `UPDATE` both clears the old cover and sets the new one; use two statements (clear, then set).
+- `MultipartBodyBuilder` pulls in reactive-streams; in servlet tests build multipart bodies with `LinkedMultiValueMap` and `HttpEntity` parts.
+- Spring Framework 7's `ResponseEntityExceptionHandler` already handles `MaxUploadSizeExceededException` (413); adding another handler for it causes an ambiguous-handler error.
+- Spring Security keeps a controller-set `Cache-Control`, so immutable caching for media works without security changes (TC-063).
+- Named Docker volumes are created with the mount point's ownership from the image: create the directory and `chown` it in the Dockerfile so the non-root user can write.
+- The integration tests share one database and the bootstrap admin is limited to 5 logins per minute; tests reuse one admin session and filter results by a unique name token.
+

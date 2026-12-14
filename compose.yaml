@@ -34,6 +34,10 @@ services:
       APP_API_DOCS_ENABLED: ${APP_API_DOCS_ENABLED:-true}
       APP_BOOTSTRAP_ADMIN_EMAIL: ${APP_BOOTSTRAP_ADMIN_EMAIL:-}
       APP_BOOTSTRAP_ADMIN_PASSWORD: ${APP_BOOTSTRAP_ADMIN_PASSWORD:-}
+      APP_MEDIA_DIR: /var/lib/restaurant-booking/media
+    volumes:
+      # Uploaded restaurant images (SPEC-002 §2.6). The image creates this directory owned by the non-root user.
+      - media-data:/var/lib/restaurant-booking/media
     ports:
       - "127.0.0.1:${API_PORT:-8080}:8080"
     depends_on:
@@ -55,3 +59,4 @@ services:
 
 volumes:
   db-data:
+  media-data:

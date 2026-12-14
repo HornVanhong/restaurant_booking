@@ -8,3 +8,5 @@ app:
     bootstrap-admin:
       email: Admin@Test.Example
       password: bootstrap-admin-password
+  media:
+    dir: ${java.io.tmpdir}/restaurant-booking-media-test

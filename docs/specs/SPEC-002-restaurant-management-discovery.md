@@ -3,8 +3,8 @@
 > **Implements:** FR-003, FR-004, FR-005, FR-006, FR-007, FR-008 (opening hours only), FR-018, FR-020, FR-021, FR-022, NFR-008, NFR-010; Phase 3 part of NFR-001 and NFR-005
 > **Decisions:** D-003, D-007, D-008 (dev/test storage), D-010, D-011, D-013, D-014 (`docs/PHASE-0-AUDIT.md` §4)
 > **Author / role:** Claude (Opus 5.5) / architect
-> **Status:** Approved (written under the owner's instruction of 2026-12-14 to specify Phase 3); choices in §9.1 await owner review before CHORE-007 starts
-> **Last Updated:** 2026-12-14
+> **Status:** Approved (written under the owner's instruction of 2026-12-14 to specify Phase 3) and §9.1 choices approved by the owner on 2026-12-14
+> **Last Updated:** 2026-12-14 (implemented in CHORE-007; §4 updated to the applied V3 schema)
 
 ---
 
@@ -243,9 +243,9 @@ Flyway `V3__restaurants.sql` (new; V1 and V2 unchanged):
 | `restaurant_memberships` | `id`, `user_id → users`, `restaurant_id → restaurants`, `role varchar(20) check = 'OWNER'`, `created_at`; unique `(user_id, restaurant_id)`; index on `restaurant_id` |
 | `cuisines` | `id`, `slug varchar(60)` unique, `name_en varchar(60)`, `name_km varchar(60)`; unique on `lower(name_en)` and `lower(name_km)` |
 | `restaurant_cuisines` | `(restaurant_id → restaurants on delete cascade, cuisine_id → cuisines on delete restrict)` pk |
-| `opening_hours` | `id`, `restaurant_id`, `day_of_week smallint check 1–7`, `opens_at time`, `closes_at time`, check `opens_at <> closes_at` |
+| `opening_hours` | `restaurant_id`, `day_of_week smallint check 1–7`, `opens_at time`, `closes_at time`, check `opens_at <> closes_at` (no id: the week is replaced as a whole) |
 | `opening_exceptions` | `id`, `restaurant_id`, `local_date date`, `closed boolean`, `note varchar(100)`; unique `(restaurant_id, local_date)` |
-| `opening_exception_intervals` | `id`, `exception_id → opening_exceptions on delete cascade`, `opens_at`, `closes_at` |
+| `opening_exception_intervals` | `exception_id → opening_exceptions on delete cascade`, `opens_at`, `closes_at` (no id: replaced with the exception) |
 | `restaurant_images` | `id`, `restaurant_id`, `storage_key varchar(64)` unique, `content_type varchar(20)`, `byte_size integer check 1–5242880`, `alt_text varchar(200)`, `position integer`, `is_cover boolean`, `created_at`; partial unique index `(restaurant_id) where is_cover` |
 | `menu_sections` | `id`, `restaurant_id`, `name varchar(80)`, `description varchar(300)`, `position`, `visible` |
 | `menu_items` | `id`, `restaurant_id`, `section_id → menu_sections on delete cascade`, `name varchar(120)`, `description varchar(500)`, `price_amount numeric(10,2) check >= 0`, `price_currency varchar(3) check = 'USD'`, `position`, `visible` |
@@ -348,7 +348,7 @@ Flyway `V3__restaurants.sql` (new; V1 and V2 unchanged):
 
 ## 9. Open Questions
 
-### 9.1 Choices made in this SPEC (owner may change before CHORE-007)
+### 9.1 Choices made in this SPEC (approved by owner 2026-12-14)
 
 1. **No re-review of edits.** Changes to an `APPROVED` restaurant go public at once. The alternative, sending each edit back to `PENDING_REVIEW`, would hide a live restaurant during review.
 2. **Resubmission after rejection** is allowed (`REJECTED → PENDING_REVIEW`). D-003 does not say how a rejected owner continues.

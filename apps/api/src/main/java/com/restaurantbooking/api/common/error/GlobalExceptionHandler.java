@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
@@ -53,6 +54,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	ResponseEntity<ProblemDetail> handleAuthentication(AuthenticationException ex, HttpServletRequest request) {
 		return ResponseEntity.status(ErrorCode.UNAUTHENTICATED.status()).header(HttpHeaders.WWW_AUTHENTICATE, "Bearer")
 				.body(Problems.of(ErrorCode.UNAUTHENTICATED, "Authentication is required.", request.getRequestURI()));
+	}
+
+	@ExceptionHandler(OptimisticLockingFailureException.class)
+	ResponseEntity<ProblemDetail> handleOptimisticLock(OptimisticLockingFailureException ex, HttpServletRequest request) {
+		return ResponseEntity.status(ErrorCode.CONCURRENT_MODIFICATION.status()).body(Problems.of(
+				ErrorCode.CONCURRENT_MODIFICATION, "The resource was changed by another request. Reload and try again.",
+				request.getRequestURI()));
 	}
 
 	@ExceptionHandler(Exception.class)

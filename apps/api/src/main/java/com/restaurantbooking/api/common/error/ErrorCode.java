@@ -16,7 +16,16 @@ public enum ErrorCode {
 	NOT_FOUND(HttpStatus.NOT_FOUND, "Not found"),
 	METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed"),
 	UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported media type"),
+	PAYLOAD_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "Payload too large"),
 	EMAIL_ALREADY_REGISTERED(HttpStatus.CONFLICT, "Email already registered"),
+	INVALID_STATUS_TRANSITION(HttpStatus.CONFLICT, "Invalid status transition"),
+	CONCURRENT_MODIFICATION(HttpStatus.CONFLICT, "Concurrent modification"),
+	SLUG_TAKEN(HttpStatus.CONFLICT, "Slug already in use"),
+	CUISINE_NAME_TAKEN(HttpStatus.CONFLICT, "Cuisine name already in use"),
+	CUISINE_IN_USE(HttpStatus.CONFLICT, "Cuisine in use"),
+	IMAGE_LIMIT_REACHED(HttpStatus.CONFLICT, "Image limit reached"),
+	MENU_LIMIT_REACHED(HttpStatus.CONFLICT, "Menu limit reached"),
+	PROFILE_INCOMPLETE(HttpStatus.UNPROCESSABLE_CONTENT, "Profile incomplete"),
 	RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "Too many requests"),
 	INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Internal error");
 
@@ -44,6 +53,7 @@ public enum ErrorCode {
 			case 403 -> FORBIDDEN;
 			case 404 -> NOT_FOUND;
 			case 405 -> METHOD_NOT_ALLOWED;
+			case 413 -> PAYLOAD_TOO_LARGE;
 			case 415 -> UNSUPPORTED_MEDIA_TYPE;
 			case 429 -> RATE_LIMITED;
 			default -> status >= 500 ? INTERNAL_ERROR : MALFORMED_REQUEST;

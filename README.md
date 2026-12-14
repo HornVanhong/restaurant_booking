@@ -2,7 +2,7 @@
 
 A multi-restaurant reservation platform for Cambodia: customers find restaurants and book tables, restaurant owners manage their venues and bookings, and administrators run the platform. No online payments in the initial release.
 
-**Status:** Phases 1–2 done. Customers and restaurant owners can register, sign in, stay signed in across reloads, sign out, and edit their profile; the API enforces roles. Restaurants and booking do not exist yet. Roadmap: `docs/PHASE-0-AUDIT.md` §6; tasks: `TODO.md`.
+**Status:** Phases 1–3 done. Customers and restaurant owners can register, sign in and edit their profile. Through the API, owners create restaurants (profile, location, cuisines, opening hours, photos, menu) and submit them; administrators approve, reject or suspend them and manage cuisines; anyone can search and view approved restaurants. Owner and admin screens come in Phases 5–7; tables and booking in Phase 4. Roadmap: `docs/PHASE-0-AUDIT.md` §6; tasks: `TODO.md`.
 
 ## Requirements
 
@@ -48,6 +48,9 @@ docker compose up -d db
 | `:3000/api/v1/**` | Forwarded by Next.js to the API (same-origin API) |
 | `POST /api/v1/auth/register`, `/login`, `/refresh`, `/logout` | Accounts and sessions (SPEC-001) |
 | `GET`/`PATCH /api/v1/me` | Signed-in user's profile |
+| `GET /api/v1/restaurants`, `/restaurants/{slug}`, `/restaurants/{slug}/menu`, `/cuisines`, `/media/{key}` | Public search, detail, menu, cuisines, images (SPEC-002) |
+| `/api/v1/owner/restaurants/**` | Owner: restaurants, submission, hours, images, menu (`RESTAURANT_OWNER`, own restaurants only) |
+| `/api/v1/admin/restaurants/**`, `/admin/cuisines`, `/admin/audit-events` | Admin: review, cuisines, audit log (`ADMIN`) |
 | `GET :8080/api/v1/docs`, `:8080/api/v1/docs/ui` | OpenAPI document and Swagger UI |
 
 Web pages: `/register`, `/login`, `/account`, `/owner` (restaurant owners), `/admin` (administrators). Open the app at `http://localhost:3000`. The refresh cookie is `Secure`; browsers accept it over plain HTTP on `localhost`, which the e2e tests exercise.
@@ -64,6 +67,7 @@ Set in `.env` (see `.env.example`). Compose and the natively run API both read t
 | `APP_BOOTSTRAP_ADMIN_EMAIL`, `APP_BOOTSTRAP_ADMIN_PASSWORD` | empty | If both set, creates this administrator at API start when the email is not yet registered |
 | `APP_AUTH_COOKIE_SECURE` | `true` | `Secure` flag on the refresh cookie |
 | `APP_API_DOCS_ENABLED` | `true` | Serve OpenAPI docs; set `false` in production |
+| `APP_MEDIA_DIR` | `./var/media` | Where uploaded images are stored (Compose: the `media-data` volume) |
 | `DB_NAME` | `restaurant_booking` | Database name |
 | `DB_USERNAME` | `restaurant_booking` | Database user |
 | `DB_HOST` | `localhost` | Database host for the API (Compose sets `db`) |

@@ -24,6 +24,14 @@ public class ApiException extends RuntimeException {
 		return new ApiException(ErrorCode.VALIDATION_FAILED, "One or more fields are invalid.", errors, null);
 	}
 
+	public static ApiException withErrors(ErrorCode code, String detail, List<FieldError> errors) {
+		return new ApiException(code, detail, errors, null);
+	}
+
+	public static ApiException notFound() {
+		return new ApiException(ErrorCode.NOT_FOUND, "The requested resource was not found.");
+	}
+
 	public static ApiException rateLimited(long retryAfterSeconds) {
 		return new ApiException(ErrorCode.RATE_LIMITED, "Too many attempts. Try again later.", List.of(), retryAfterSeconds);
 	}

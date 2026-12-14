@@ -56,6 +56,10 @@ class ProfileIT {
 				.jsonPath("$.phone").isEqualTo("+85598765432")
 				.jsonPath("$.preferredLocale").isEqualTo("km");
 
+		// Absent means unchanged: a PATCH without "phone" keeps the stored phone.
+		patch(session, Map.of("preferredLocale", "en")).expectStatus().isOk() // BUG-002
+				.expectBody().jsonPath("$.phone").isEqualTo("+85598765432");
+
 		Map<String, Object> clearPhone = new HashMap<>();
 		clearPhone.put("phone", null);
 		patch(session, clearPhone).expectStatus().isOk()

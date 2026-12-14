@@ -2,6 +2,13 @@
 
 > **Last Updated:** 2026-12-14
 
+## 2026-12-14 - Phase 3 restaurant management and discovery
+- **Req IDs:** CHORE-007 — FR-003, FR-004, FR-005, FR-006, FR-007, FR-008 (hours), FR-018, FR-020, FR-021, FR-022, NFR-001, NFR-005, NFR-008, NFR-010 (SPEC-002); BUG-002
+- **Work:** Flyway `V3__restaurants.sql`; owner restaurants with tenant-scoped access, listing lifecycle and admin moderation, cuisines, weekly hours and date exceptions, images (content-type detection, local storage, public media), menus with exact USD prices, public search/detail/menu, append-only audit log with admin review. Compose `media-data` volume.
+- **Fixed:** BUG-002 — `PATCH /api/v1/me` without `phone` cleared the stored phone (Jackson fills absent `Optional` record components with `Optional.empty()`). Request bodies with tri-state fields are now classes with setters; TC-022 extended.
+- **Verification:** `docs/verify/VERIFY-2026-12-14-spec-002-restaurants.md`. API 79 unit + 70 integration tests, web 40 unit + 10 e2e, trace check OK. TC-037–TC-069 Pass.
+- **Verified by:** Claude (Opus 5.5)
+
 ## 2026-12-14 - Phase 3 specification
 - **Req IDs:** CHORE-003 — FR-003–FR-008 (hours part), FR-018, FR-020–FR-022, NFR-001, NFR-005, NFR-008, NFR-010
 - **Work:** `docs/specs/SPEC-002-restaurant-management-discovery.md`; TC-037–TC-069 in TEST-PLAN; traceability rows linked. Owner set FR-001, FR-002, FR-019, FR-025, NFR-004 to Verified and approved D-017.

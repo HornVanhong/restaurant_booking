@@ -1,6 +1,6 @@
 # TODO - Restaurant Booking Platform
 
-> **Status:** Phase 2 verified; Phase 3 specified (SPEC-002); next: CHORE-007
+> **Status:** Phases 2–3 verified; next: Phase 4 SPEC (CHORE-003), then CHORE-008
 > **Last Updated:** 2026-12-14
 
 ## Critical rules
@@ -17,7 +17,6 @@
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |---|---|---|---|---|---|
 | CHORE-003 | Write SPECs and TCs per phase (`/spec-to-tests`); Phases 2–3 done (SPEC-001, SPEC-002), Phase 4 next | FR-008, FR-009, FR-010, FR-011, FR-012, FR-013, FR-014, NFR-002, NFR-003 | - | ready | - |
-| CHORE-007 | Phase 3: implement SPEC-002 (onboarding/approval, profile, location, cuisines, hours, images, menus, discovery, audit). Files: SPEC-002 §8. Waits for owner review of SPEC-002 §9.1 | FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, FR-018, FR-020, FR-021, FR-022, NFR-001, NFR-005, NFR-008, NFR-010 | - | ready | - |
 | CHORE-008 | Phase 4: tables and reservation engine with concurrency tests | FR-010, FR-011, NFR-002 | - | blocked | - |
 | CHORE-009 | Phases 5–7: customer, owner, admin frontends | PRD-002, PRD-006, PRD-008 | - | blocked | - |
 | BUG-001 | Client IP behind the Next.js proxy is spoofable/shared, so per-IP rate limits are unreliable. Mitigated by the per-account login limit (TC-036); fix: edge proxy (D-017, approved 2026-12-14) in Phase 9 | FR-001, NFR-004 | - | blocked | - |

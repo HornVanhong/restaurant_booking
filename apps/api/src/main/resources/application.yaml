@@ -20,6 +20,11 @@ spring:
           time_zone: UTC
   flyway:
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      # FR-021: at most 5 MB per image (413 PAYLOAD_TOO_LARGE above that).
+      max-file-size: 5MB
+      max-request-size: 6MB
   jackson:
     deserialization:
       # Unknown JSON properties are rejected (mass-assignment guard, SPEC-001 §2.6).
@@ -30,6 +35,9 @@ server:
   # Client IP from X-Forwarded-For, trusted only from private-network proxies (the Next.js server).
   forward-headers-strategy: native
   shutdown: graceful
+  tomcat:
+    # Read (and discard) the rest of an oversized upload so the client receives the 413 response.
+    max-swallow-size: 10MB
   error:
     include-stacktrace: never
     include-message: never
@@ -74,3 +82,6 @@ app:
     bootstrap-admin:
       email: ${APP_BOOTSTRAP_ADMIN_EMAIL:}
       password: ${APP_BOOTSTRAP_ADMIN_PASSWORD:}
+  media:
+    # Local image storage for development and tests (D-008). Compose mounts a volume here.
+    dir: ${APP_MEDIA_DIR:./var/media}
