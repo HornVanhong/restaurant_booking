@@ -36,7 +36,7 @@
 | NFR-001 | PRD-006, PRD-007, PRD-008 | BR-003, BR-004, BR-005 | SPEC-001, SPEC-002, SPEC-003, SPEC-005, SPEC-006, SPEC-007 | TC-024, TC-025, TC-032, TC-035, TC-041, TC-045, TC-046, TC-086, TC-090, TC-126, TC-143, TC-154, TC-156, TC-177, TC-185, TC-186 | Verified |
 | NFR-002 | PRD-004, PRD-005 | BR-002 | SPEC-003, SPEC-004 | TC-080, TC-081, TC-082, TC-099, TC-111 | Verified |
 | NFR-003 | PRD-004, PRD-005, PRD-006 | BR-002, BR-003 | SPEC-003, SPEC-006 | TC-074, TC-093, TC-094, TC-095, TC-158 | Verified |
-| NFR-004 | PRD-001 | BR-005 | SPEC-001, SPEC-006, SPEC-007 | TC-004, TC-014, TC-019, TC-026, TC-027, TC-028, TC-163, TC-164, TC-188, TC-194 | Verified |
+| NFR-004 | PRD-001 | BR-005 | SPEC-001, SPEC-006, SPEC-007, SPEC-008 | TC-004, TC-014, TC-019, TC-026, TC-027, TC-028, TC-163, TC-164, TC-188, TC-194, TC-212, TC-213 | Verified |
 | NFR-005 | PRD-001, PRD-002, PRD-005, PRD-006, PRD-007, PRD-008 | BR-005 | SPEC-001, SPEC-002, SPEC-003, SPEC-005, SPEC-006, SPEC-007 | TC-003, TC-029, TC-044, TC-051, TC-055, TC-077, TC-079, TC-092, TC-125, TC-134, TC-153, TC-158, TC-161, TC-164, TC-168, TC-187, TC-188, TC-191, TC-192, TC-193 | Verified |
 | NFR-006 | PRD-002, PRD-003, PRD-004, PRD-005 | BR-001, BR-002 | SPEC-004 | TC-116, TC-117, TC-118, TC-120 | Approved |
 | NFR-007 | PRD-002, PRD-004, PRD-005 | BR-001, BR-002 | SPEC-007 | TC-182, TC-183, TC-184 | Verified |
@@ -44,6 +44,13 @@
 | NFR-009 | PRD-015 | BR-001, BR-002 | SPEC-004, SPEC-005, SPEC-006 | TC-100, TC-101, TC-102, TC-107, TC-115, TC-121, TC-144, TC-169, TC-178, TC-181 | Verified |
 | NFR-010 | PRD-011 | BR-003 | SPEC-002, SPEC-005 | TC-061, TC-062, TC-130 | Verified |
 | NFR-011 | PRD-001, PRD-006, PRD-008 | BR-003, BR-004, BR-005 | SPEC-007 | TC-189, TC-190 | Verified |
+| FR-030 | PRD-008, PRD-001 | BR-004, BR-005 | SPEC-008 | TC-198, TC-199, TC-200, TC-201, TC-202, TC-203, TC-214 | Approved |
+| FR-031 | PRD-005, PRD-001 | BR-002, BR-005 | SPEC-008 | TC-204 | Approved |
+| FR-032 | PRD-008 | BR-004, BR-005 | SPEC-008 | TC-205, TC-206 | Approved |
+| NFR-012 | PRD-003, PRD-006 | BR-001, BR-003 | SPEC-008 | TC-195, TC-196, TC-197 | Approved |
+| NFR-013 | PRD-002, PRD-004, PRD-005 | BR-001, BR-002 | SPEC-008 | TC-211 | Approved |
+| NFR-014 | PRD-005, PRD-006 | BR-002, BR-003 | SPEC-008 | TC-208, TC-209, TC-210 | Approved |
+| NFR-015 | PRD-001, PRD-008 | BR-004, BR-005 | SPEC-008 | TC-207 | Approved |
 
 ## Notes on partly specified rows
 
@@ -60,3 +67,4 @@
 - Phase 7 (SPEC-006) adds TC-150–TC-180. FR-015 and FR-024 stay Approved until they pass; FR-026–FR-029 were approved by the owner on 2026-12-14. Rows already Verified (FR-020, FR-022, NFR-001, NFR-004, NFR-005, NFR-008, NFR-009) stay Verified for their earlier scope; a failing SPEC-006 TC raises a BUG and a status review.
 - Phase 7 (SPEC-006): TC-150–TC-180 passed (2026-12-14); FR-015, FR-024 and FR-026–FR-029 are Verified; the owner set the FRD status the same day.
 - Phase 8 (SPEC-007, Approved) adds TC-182–TC-194. Rows already Verified stay Verified for their earlier scope.
+- Phase 9 (SPEC-008, Approved) adds TC-195–TC-214. FR-030–FR-032 and NFR-012–NFR-015 are Approved; NFR-004 stays Verified for its earlier scope.

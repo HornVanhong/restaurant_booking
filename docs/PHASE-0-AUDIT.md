@@ -84,7 +84,7 @@ ERD gaps that the SPECs must close:
 
 ## 4. Decision register
 
-All decisions except the production image-storage provider (D-008) were approved by the project owner on 2026-12-14.
+All decisions were approved by the project owner on 2026-12-14. The server and storage provider is chosen with SPEC-008.
 
 | ID | Decision | Proposal | Status | Blocks |
 |---|---|---|---|---|
@@ -95,7 +95,7 @@ All decisions except the production image-storage provider (D-008) were approved
 | D-005 | Reservation lifecycle | Bookings are **confirmed instantly** when a table is allocated. States: `CONFIRMED → CANCELLED` (by customer, restaurant or admin; `cancelled_by` recorded), `CONFIRMED → COMPLETED`, `CONFIRMED → NO_SHOW` (owner, after start time). Final states are terminal. | **Approved by owner 2026-12-14** | Phase 4 |
 | D-006 | Cancellation | Customer may cancel up to 2 h before start (restaurant editable); restaurant may cancel any time before start with a reason. Cancelling a cancelled booking returns `200` with no change. | **Approved by owner 2026-12-14** | Phase 4 |
 | D-007 | Roles | Global roles `CUSTOMER`, `RESTAURANT_OWNER`, `ADMIN`. Restaurant access via `restaurant_memberships(role=OWNER)`. Admins are created by seed or by another admin, never by self-registration. | **Approved by owner 2026-12-14** | Phase 2 |
-| D-008 | Image storage | `ImageStorage` interface; local-disk implementation for development and tests. Production provider (S3-compatible) chosen in Phase 9. | **Approved by owner 2026-12-14** for dev/test; production provider **Needs owner** | Phase 9 |
+| D-008 | Image storage | `ImageStorage` interface; local-disk implementation for development and tests. Production: S3-compatible object storage, private bucket, served through the API. | **Approved by owner 2026-12-14** | Phase 9 |
 | D-009 | Email | No email provider in MVP; no verification or reset emails. `NotificationPort` interface with a logging implementation. | **Approved by owner 2026-12-14**: no email in MVP; admin handles password resets | Phase 2 scope |
 | D-010 | API conventions | `/api/v1`; JSON; UUID ids; errors as RFC 9457 Problem Details with `code` and `errors[]`; `page`/`size` pagination, max size 100; OpenAPI 3 from springdoc at `/api/v1/docs`; optional `Idempotency-Key` on reservation create. | **Approved by owner 2026-12-14** | Phase 2 |
 | D-011 | Opening hours | Weekly intervals in restaurant local time, several per day; an interval whose close is before its open ends the next day; date exceptions mark closed or override hours. Last bookable start = close − duration. | **Approved by owner 2026-12-14** | Phase 3 |
@@ -104,6 +104,9 @@ All decisions except the production image-storage provider (D-008) were approved
 | D-014 | Location | Structured address + city/province + optional latitude/longitude. No map provider in MVP. | **Approved by owner 2026-12-14** | Phase 3 |
 | D-015 | Repository layout | Monorepo: `apps/api` (Maven wrapper), `apps/web` (npm). | **Approved by owner 2026-12-14** | Phase 1 |
 | D-017 | Edge proxy and client IP | Found in Phase 2 verification (BUG-001): the Next.js rewrite proxy passes client-supplied `X-Forwarded-For` through and adds none, so per-IP rate limits are spoofable or shared. Proposal: in deployment, an edge reverse proxy (TLS termination) routes `/api/v1/**` to the API and the rest to the web app, and overwrites `X-Forwarded-For`; only the edge is publicly exposed; API and web ports stay private. BUG-001 stays open until then. | **Approved by owner 2026-12-14** | Phase 9 |
+| D-018 | Hosting | One virtual server in Singapore running Docker Compose with Caddy (D-017); PostgreSQL on the same server; nightly off-server backups. | **Approved by owner 2026-12-14** | Phase 9 |
+| D-019 | Retention and deletion | Administrator-run account anonymisation; owner deletion blocked while restaurants are published or have upcoming reservations; guest details 12 months; audit events 2 years; logs and backups 30 days. Owner verifies legal compliance before launch. | **Approved by owner 2026-12-14** | Phase 9 |
+| D-020 | Uptime and recovery | 99.5% monthly, excluding scheduled maintenance; RPO 24 h; RTO 4 h. | **Approved by owner 2026-12-14** | Phase 9 |
 | D-016 | Framework versions | Brief names Spring Boot 3 and Next.js 15; both are out of or near the end of free support (§5). Spring Boot 4.2 and Next.js 16.5. | **Approved by owner 2026-12-14** | Phase 1 |
 
 ## 5. Version choice (checked on 2026-12-14)

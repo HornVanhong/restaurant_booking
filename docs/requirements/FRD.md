@@ -2,7 +2,7 @@
 
 > **Project:** Restaurant Booking Platform
 > **Owner:** Project owner
-> **Status:** Approved (2026-12-14); FR-001..FR-015, FR-018..FR-029, NFR-001..NFR-005, NFR-007..NFR-011 Verified; NFR-006 Approved; post-MVP FR-016 and FR-017 remain Draft
+> **Status:** Approved (2026-12-14); FR-001..FR-015, FR-018..FR-029, NFR-001..NFR-005, NFR-007..NFR-011 Verified; NFR-006 Approved; post-MVP FR-016 and FR-017 remain Draft; Phase 9 FR-030..FR-032 and NFR-012..NFR-015 are Approved
 > **Last Updated:** 2026-12-14
 
 MVP requirements below were approved by the project owner on 2026-12-14. FR-016 and FR-017 are post-MVP and remain Draft. An approved requirement is ready for coding only after its SPEC and TC exist (`REQUIREMENT_RULES.md` §6).
@@ -283,7 +283,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Links:** PRD-008
 - **Description:** The system shall let a platform administrator review audit events.
 - **Inputs / Outputs:** Action, restaurant, actor, date range, page; events with time, actor, action, target and details, newest first.
-- **Business rules / validation:** Admin-only. Events cannot be changed or deleted. Details contain no credentials, tokens or contact data.
+- **Business rules / validation:** Admin-only. No user can change or delete events. The system removes events older than 2 years (CR-001). Details contain no credentials, tokens or contact data.
 - **Errors:** Forbidden, invalid filter.
 - **Acceptance criteria:** Given an administrator suspended a restaurant, when the audit log is filtered by that restaurant, then an event names the administrator, the action and the time.
 - **Priority:** Should
@@ -298,6 +298,36 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Acceptance criteria:** Given a link issued for a user, when the user sets a new password with it, then the new password signs in, the old one does not, and the link no longer works.
 - **Priority:** Must
 - **Status:** Verified (2026-12-14, SPEC-006)
+
+### FR-030: Account deletion by administrator
+- **Links:** PRD-008, PRD-001
+- **Description:** The system shall let a platform administrator delete a user account by removing its personal data, keeping the records that refer to it.
+- **Inputs / Outputs:** User; confirmation.
+- **Business rules / validation:** Admin-only, never your own account. Cannot be undone. Email, name, phone, password and sessions are removed; the customer's upcoming reservations are cancelled and guest details on all their reservations are removed. An owner cannot be deleted while a restaurant of theirs is published or has upcoming reservations.
+- **Errors:** Forbidden, not found, already deleted, owner still in use.
+- **Acceptance criteria:** Given a customer with a past and an upcoming reservation, when an administrator deletes the account, then the customer cannot sign in, the upcoming reservation is cancelled and neither reservation shows their name, phone or notes.
+- **Priority:** Must
+- **Status:** Approved
+
+### FR-031: Guest detail retention
+- **Links:** PRD-005, PRD-001
+- **Description:** The system shall remove guest name, phone and notes from a reservation 12 months after the visit ended.
+- **Inputs / Outputs:** None; runs daily.
+- **Business rules / validation:** Free-text cancellation reasons are removed with them. Date, party size, table and status are kept.
+- **Errors:** None shown to users.
+- **Acceptance criteria:** Given a reservation that ended 12 months and a day ago, when the daily job runs, then it has no guest name, phone or notes and still counts in the statistics.
+- **Priority:** Must
+- **Status:** Approved
+
+### FR-032: Audit event retention
+- **Links:** PRD-008
+- **Description:** The system shall delete audit events 2 years after they occurred.
+- **Inputs / Outputs:** None; runs daily.
+- **Business rules / validation:** No user can delete events (FR-028 as amended by CR-001).
+- **Errors:** None shown to users.
+- **Acceptance criteria:** Given events older and younger than 2 years, when the daily job runs, then only the older ones are deleted.
+- **Priority:** Must
+- **Status:** Approved
 
 ## 2. Non-Functional Requirements
 
@@ -378,9 +408,37 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **How verified:** Header checks and a browser run with no policy violations.
 - **Status:** Verified (2026-12-14, SPEC-007)
 
+### NFR-012: Image storage
+- **Links:** PRD-003, PRD-006
+- **Category:** Reliability / Security
+- **Requirement:** In production, uploaded images shall be stored outside the application server in private object storage and be readable by the public only through the platform.
+- **How verified:** Integration tests against S3-compatible storage.
+- **Status:** Approved
+
+### NFR-013: Availability
+- **Links:** PRD-002, PRD-004, PRD-005
+- **Category:** Availability
+- **Requirement:** The platform shall be available at least 99.5% of each calendar month, excluding announced maintenance.
+- **How verified:** Monthly report of an external monitor; only possible after a month of operation.
+- **Status:** Approved
+
+### NFR-014: Backup and recovery
+- **Links:** PRD-005, PRD-006
+- **Category:** Reliability
+- **Requirement:** After loss of the server, the platform shall be restorable within 4 hours with at most 24 hours of data lost, from encrypted backups kept off the server.
+- **How verified:** Backup checks and a timed restore drill.
+- **Status:** Approved
+
+### NFR-015: Log and backup retention
+- **Links:** PRD-001, PRD-008
+- **Category:** Privacy
+- **Requirement:** Server logs and backups shall be deleted after 30 days.
+- **How verified:** Configuration and script tests.
+- **Status:** Approved
+
 ## 3. Data Requirements
 
-Proposed entities are documented in `docs/database/ERD.md`. Personal data includes account identifiers and customer contact details. Access must be role- and assignment-scoped. Retention and deletion rules require a launch-jurisdiction decision. Reservation records should preserve historical references; use status changes/soft deletion where required rather than destructive deletion.
+Proposed entities are documented in `docs/database/ERD.md`. Personal data includes account identifiers and customer contact details. Access must be role- and assignment-scoped. Retention and deletion: FR-030 to FR-032 and NFR-015; the owner checks them against local law before launch. Reservation records should preserve historical references; use status changes/soft deletion where required rather than destructive deletion.
 
 ## 4. Integrations
 
@@ -399,7 +457,8 @@ Proposed entities are documented in `docs/database/ERD.md`. Personal data includ
 - [x] FR-Q-006: Confirm exact restaurant owner/staff/admin permission matrix. **Answer (owner, 2026-12-14):** global roles CUSTOMER, RESTAURANT_OWNER, ADMIN; owner access via restaurant membership; no staff role in MVP (D-007).
 - [x] FR-Q-007: Confirm notification provider and MVP inclusion. **Answer (owner, 2026-12-14):** no provider in MVP; admin handles password resets (D-009).
 - [x] FR-Q-008: Confirm numeric performance and availability objectives. **Answer (owner, 2026-12-14):** p95 < 300 ms for search and availability, 50 concurrent users, 200-restaurant dataset (NFR-007, audit G-5). No uptime (service availability) objective is set; it is raised again with deployment (Phase 9).
-- [ ] FR-Q-009 (open; needed before Phase 9, audit G-4): Confirm data retention, account deletion, and privacy obligations.
+- [x] FR-Q-009: Confirm data retention, account deletion, and privacy obligations. **Answer (owner, 2026-12-14):** administrator-run account anonymisation; owners with a published restaurant or upcoming reservations cannot be deleted; guest details anonymised after 12 months; audit events kept 2 years; logs and backups 30 days. The owner will verify legal compliance before launch.
+- [x] CR-001 (approved by the owner, 2026-12-14; change to FR-028, needed by FR-032): "Events cannot be changed or deleted" became "No user can change or delete events. The system removes events older than 2 years."
 
 ## 6. Change Log
 
@@ -423,3 +482,6 @@ Proposed entities are documented in `docs/database/ERD.md`. Personal data includ
 | 2026-12-14 | NFR-011 | Added as Draft for Phase 8 (SPEC-007): browser security headers | Not yet approved |
 | 2026-12-14 | NFR-011 | Approved for Phase 8, with SPEC-007 and its §9.1 choices | Project owner |
 | 2026-12-14 | NFR-007, NFR-011 | Verified (`docs/verify/VERIFY-2026-12-14-spec-007-quality-hardening.md`). NFR-006 stays Approved (TC-120) | Project owner |
+| 2026-12-14 | FR-030..FR-032, NFR-012..NFR-015 | Added as Draft for Phase 9 (SPEC-008), from the owner's retention, hosting and uptime decisions | Not yet approved |
+| 2026-12-14 | FR-028 | CR-001: no user can change or delete audit events; the system removes events older than 2 years. FR-028 stays Verified for the rest; the removal is verified with FR-032 | Project owner |
+| 2026-12-14 | FR-030..FR-032, NFR-012..NFR-015 | Approved, with SPEC-008 and its §9.1 choices | Project owner |
