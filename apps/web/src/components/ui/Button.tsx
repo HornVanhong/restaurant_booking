@@ -1,4 +1,4 @@
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonProps extends React.ComponentProps<"button"> {
   variant?: "primary" | "secondary";
   busy?: boolean;
 }

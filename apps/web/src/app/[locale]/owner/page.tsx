@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { OwnerView } from "@/components/account/AccountViews";
+import { RestaurantList } from "@/components/owner/RestaurantList";
 import { Loading } from "@/components/ui/Loading";
 import { pageMetadata } from "@/lib/i18n/metadata";
 
@@ -8,10 +8,10 @@ export function generateMetadata() {
   return pageMetadata("owner.title", "/owner");
 }
 
-export default function OwnerPage() {
+export default function RestaurantListRoute() {
   return (
     <Suspense fallback={<Loading />}>
-      <OwnerView />
+      <RestaurantList />
     </Suspense>
   );
 }

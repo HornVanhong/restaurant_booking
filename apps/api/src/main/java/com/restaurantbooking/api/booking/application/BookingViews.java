@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import com.restaurantbooking.api.booking.domain.CancelledBy;
@@ -84,5 +85,16 @@ public final class BookingViews {
 					new TableRef(r.tableId(), r.tableLabel()), new GuestView(r.guestName(), r.guestPhone()), r.notes(),
 					r.cancelledBy(), r.cancellationReason(), r.statusChangedAt(), r.createdAt());
 		}
+	}
+
+	public record StatusTotals(long reservations, long covers) {
+	}
+
+	public record AnalyticsDay(LocalDate date, long confirmed, long completed, long cancelled, long noShow, long covers) {
+	}
+
+	/** Booking figures of one restaurant (SPEC-005 §3.1). Counts only: no personal data. */
+	public record AnalyticsView(LocalDate from, LocalDate to, String timeZone, StatusTotals totals,
+			Map<ReservationStatus, StatusTotals> byStatus, List<AnalyticsDay> days) {
 	}
 }

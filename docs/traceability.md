@@ -26,7 +26,7 @@
 | FR-020 | PRD-012, PRD-008 | BR-003, BR-004 | SPEC-002, SPEC-005 | TC-037, TC-038, TC-039, TC-040, TC-041, TC-042, TC-135 | Verified |
 | FR-021 | PRD-006, PRD-003 | BR-003, BR-001 | SPEC-002, SPEC-005 | TC-063, TC-064, TC-065, TC-066, TC-067, TC-069, TC-131, TC-138, TC-145 | Verified |
 | FR-022 | PRD-002, PRD-006 | BR-001, BR-003 | SPEC-002 | TC-047, TC-048, TC-049 | Verified |
-| FR-023 | PRD-013 | BR-003 | SPEC-005 | TC-123, TC-124, TC-125, TC-126, TC-133, TC-142, TC-145 | Approved |
+| FR-023 | PRD-013 | BR-003 | SPEC-005 | TC-123, TC-124, TC-125, TC-126, TC-133, TC-142, TC-145 | Verified |
 | FR-024 | PRD-014 | BR-004 | - | - | Approved-Unspecified |
 | FR-025 | PRD-001 | BR-002, BR-005 | SPEC-001, SPEC-004 | TC-014, TC-015, TC-016, TC-017, TC-018, TC-020, TC-030, TC-031, TC-034, TC-119, TC-147, TC-148, TC-149 | Verified |
 | NFR-001 | PRD-006, PRD-007, PRD-008 | BR-003, BR-004, BR-005 | SPEC-001, SPEC-002, SPEC-003, SPEC-005 | TC-024, TC-025, TC-032, TC-035, TC-041, TC-045, TC-046, TC-086, TC-090, TC-126, TC-143 | Verified |
@@ -50,5 +50,5 @@
 - Phase 5 (SPEC-004) adds customer-interface TCs (TC-100–TC-122) to rows whose API is already Verified: FR-001, FR-002, FR-003, FR-004, FR-005, FR-010, FR-011, FR-012, FR-013, FR-018, FR-025, NFR-002. Those rows stay Verified for their API scope; if a SPEC-004 TC fails in CHORE-009, raise a BUG and review the status with the owner.
 - NFR-006: TC-116–TC-118 passed in CHORE-009 (2026-12-14). It stays Approved until the manual screen-reader review TC-120 is recorded (SPEC-004 §9.1 #11).
 - NFR-009: Verified on its SPEC-004 TCs in CHORE-009 (2026-12-14); the owner set the FRD status to Verified the same day. The native-speaker review of the Khmer catalog is a launch gate (D-012), tracked in TODO, not part of NFR-009's TCs.
-- Phase 6 (SPEC-005) adds owner-interface TCs (TC-127–TC-146) to rows already Verified for their API: FR-006, FR-007, FR-008, FR-009, FR-014, FR-018, FR-020, FR-021, NFR-001, NFR-005, NFR-009. Those rows stay Verified for that scope; if a SPEC-005 TC fails, raise a BUG and review the status with the owner.
-- FR-023: Approved with SPEC-005 (TC-123–TC-126, TC-133, TC-142, TC-145). The owner approved SPEC-005 §9.1 on 2026-12-14.
+- Phase 6 (SPEC-005) added owner-interface TCs (TC-127–TC-146) to FR-006, FR-007, FR-008, FR-009, FR-014, FR-018, FR-020, FR-021, NFR-001, NFR-005, NFR-009. All passed in CHORE-015 (2026-12-14).
+- FR-023: Verified in CHORE-015 (2026-12-14) on TC-123–TC-126, TC-133, TC-142, TC-145. The FRD status is the owner's to set.

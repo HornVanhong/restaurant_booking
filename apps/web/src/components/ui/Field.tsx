@@ -1,5 +1,7 @@
 import { useId } from "react";
 
+import { controlClass } from "./styles";
+
 interface FieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label: string;
   error?: string;
@@ -36,6 +38,69 @@ export function Field({ label, error, hint, id, className, ...input }: FieldProp
           {error}
         </p>
       )}
+    </div>
+  );
+}
+
+/** The same label, hint and error wiring for the other controls. */
+function useDescribed(id: string | undefined, hint: string | undefined, error: string | undefined) {
+  const generated = useId();
+  const controlId = id ?? generated;
+  const hintId = hint && !error ? `${controlId}-hint` : undefined;
+  const errorId = error ? `${controlId}-error` : undefined;
+  return {
+    control: {
+      id: controlId,
+      "aria-invalid": error ? true : undefined,
+      "aria-describedby": hintId ?? errorId,
+    },
+    note: hintId ? (
+      <p id={hintId} className="mt-1.5 text-sm text-stone-600">
+        {hint}
+      </p>
+    ) : errorId ? (
+      <p id={errorId} className="mt-1.5 text-sm text-red-700">
+        {error}
+      </p>
+    ) : null,
+  };
+}
+
+interface Extra {
+  label: string;
+  error?: string;
+  hint?: string;
+}
+
+export function TextAreaField({
+  label,
+  error,
+  hint,
+  id,
+  className,
+  ...input
+}: Extra & React.ComponentProps<"textarea">) {
+  const { control, note } = useDescribed(id, hint, error);
+  return (
+    <div className={className}>
+      <label htmlFor={control.id} className="block text-sm font-medium text-stone-800">
+        {label}
+      </label>
+      <textarea rows={3} className={controlClass} {...input} {...control} />
+      {note}
+    </div>
+  );
+}
+
+export function SelectField({ label, error, hint, id, className, ...input }: Extra & React.ComponentProps<"select">) {
+  const { control, note } = useDescribed(id, hint, error);
+  return (
+    <div className={className}>
+      <label htmlFor={control.id} className="block text-sm font-medium text-stone-800">
+        {label}
+      </label>
+      <select className={controlClass} {...input} {...control} />
+      {note}
     </div>
   );
 }

@@ -5,6 +5,8 @@ import { ApiError } from "./errors";
 interface ApiFetchOptions extends Omit<RequestInit, "body"> {
   /** JSON-serialisable request body. */
   json?: unknown;
+  /** Multipart body for file uploads; the browser sets the content type and boundary. */
+  form?: FormData;
   /** Send the access token and refresh it on 401 (default true). */
   auth?: boolean;
 }
@@ -14,7 +16,7 @@ interface ApiFetchOptions extends Omit<RequestInit, "body"> {
  * the session is cleared and the 401 is thrown.
  */
 export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
-  const { json, auth = true, headers, ...init } = options;
+  const { json, form, auth = true, headers, ...init } = options;
 
   const send = (token: string | null): Promise<Response> => {
     const h = new Headers(headers);
@@ -25,7 +27,7 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
       ...init,
       headers: h,
       credentials: "same-origin",
-      body: json === undefined ? undefined : JSON.stringify(json),
+      body: form ?? (json === undefined ? undefined : JSON.stringify(json)),
     }).catch(() => {
       throw ApiError.network();
     });

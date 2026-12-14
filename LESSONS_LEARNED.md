@@ -62,3 +62,10 @@
 - Chromium date inputs don't match `:focus-visible` (focus is inside their parts); style `:focus-within` too.
 - The API's per-IP auth limits block a parallel e2e run; use `compose.e2e.yaml` and never send spoofed `X-Forwarded-For`.
 - A reload during an in-flight token refresh loses the rotated cookie, so strict reuse detection revokes the session (BUG-003). `navigator.locks` does not help: the lock is released when the page unloads. To reproduce, proxy the web server and delay the refresh response. Fixed with a 10 s grace period while the replacement is unused (SPEC-001 §2.5); check for a used replacement both before and after retiring the unused ones.
+
+## 2026-12-14 - Owner dashboard (SPEC-005)
+- A form over data that reloads needs a field-by-field merge. Keeping the whole draft when anything was edited would send stale values for untouched fields in the next `PATCH` and undo another change (`components/owner/useDraft.ts`).
+- Screen-reader-only text inside a button ("Delete<span class=sr-only>: Table T1</span>") can yield "Delete : Table T1" as the accessible name, because the positioned span is a block. Match names with `\s*` (`e2e/support/owner.ts`).
+- Wait for something that only exists after hydration before clicking a header link: the server HTML of the language switcher points at `/` (BUG-004). The desktop run hit it; the mobile run happened to pass.
+- Status badges contain a hidden icon character, so `getByText("Cancelled", { exact: true })` finds nothing. Assert with `toContainText` on the row or definition.
+

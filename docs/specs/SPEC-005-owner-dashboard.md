@@ -233,3 +233,12 @@ TC-035 (`e2e/auth.spec.ts`) still expects the "My restaurants" heading.
 - Changing the time or party size of a reservation; deleting a restaurant; staff accounts (D-007).
 - Administrator dashboard: Phase 7 (PRD-008, PRD-014, FR-015, FR-024).
 - Native-speaker review of the new Khmer text: before launch, with CHORE-013.
+
+## 10. As Built (2026-12-14, CHORE-015)
+
+- **Overview, today.** The reservation figure counts confirmed and completed bookings, the same basis as covers. The API's `totals.reservations` also counts cancelled and no-show ones.
+- **Analytics, empty period.** Only the two totals and a message are shown; the status tiles, chart and table are left out.
+- **Kept pages.** A form keeps the fields the user changed and takes the newly loaded value for the others.
+- **Files beyond §8:** `components/ui/Button.tsx` (accepts `ref`), `components/ui/Field.tsx` (`TextAreaField`, `SelectField`), `lib/i18n/format.ts` (`formatMonth`).
+- **Found, not fixed here:** BUG-004 (language links before the page is interactive; from SPEC-004).
+

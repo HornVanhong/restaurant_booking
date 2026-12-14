@@ -2,7 +2,7 @@
 
 A multi-restaurant reservation platform for Cambodia: customers find restaurants and book tables, restaurant owners manage their venues and bookings, and administrators run the platform. No online payments in the initial release.
 
-**Status:** Phases 1–5 implemented. In English or Khmer, anyone can search and view approved restaurants; customers book a table, see their reservations and cancel them. Through the API, owners manage restaurants, tables, opening hours, menus and reservations, and administrators approve restaurants. Owner and admin screens come in Phases 6–7. Roadmap: `docs/PHASE-0-AUDIT.md` §6; tasks: `TODO.md`.
+**Status:** Phases 1–6 implemented. In English or Khmer, anyone can search and view approved restaurants; customers book a table, see their reservations and cancel them; owners list a restaurant, manage its hours, photos, menu, tables, booking rules and reservations, and see booking figures. Administrators approve restaurants through the API; their screens come in Phase 7. Roadmap: `docs/PHASE-0-AUDIT.md` §6; tasks: `TODO.md`.
 
 ## Requirements
 
@@ -51,11 +51,11 @@ docker compose up -d db
 | `GET /api/v1/restaurants`, `/restaurants/{slug}`, `/restaurants/{slug}/menu`, `/cuisines`, `/media/{key}` | Public search (incl. `partySize`), detail, menu, cuisines, images (SPEC-002, SPEC-003) |
 | `GET /api/v1/restaurants/{slug}/availability?date=&partySize=` | Public: bookable times for a local date (SPEC-003) |
 | `POST /api/v1/restaurants/{slug}/reservations`, `/api/v1/me/reservations/**` | Customer: book (optional `Idempotency-Key`), list, view, cancel (`CUSTOMER`) |
-| `/api/v1/owner/restaurants/**` | Owner: restaurants, submission, hours, images, menu, booking settings, tables, reservations (`RESTAURANT_OWNER`, own restaurants only) |
+| `/api/v1/owner/restaurants/**` | Owner: restaurants, submission, hours, images, menu, booking settings, tables, reservations, booking figures (`RESTAURANT_OWNER`, own restaurants only) |
 | `/api/v1/admin/restaurants/**`, `/admin/cuisines`, `/admin/audit-events` | Admin: review, cuisines, audit log (`ADMIN`) |
 | `GET :8080/api/v1/docs`, `:8080/api/v1/docs/ui` | OpenAPI document and Swagger UI |
 
-Web pages live under `/en` or `/km`; a link without a language redirects to one (cookie `rb_locale`, then `Accept-Language`, then English): `/`, `/restaurants`, `/restaurants/{slug}`, `/register`, `/login`, `/account`, `/account/reservations`, `/account/profile`, `/owner` (restaurant owners), `/admin` (administrators). Open the app at `http://localhost:3000`. The refresh cookie is `Secure`; browsers accept it over plain HTTP on `localhost`, which the e2e tests exercise.
+Web pages live under `/en` or `/km`; a link without a language redirects to one (cookie `rb_locale`, then `Accept-Language`, then English): `/`, `/restaurants`, `/restaurants/{slug}`, `/register`, `/login`, `/account`, `/account/reservations`, `/account/profile`, `/owner` (restaurant owners; `/owner/restaurants/new` and `/owner/restaurants/{id}` with `reservations`, `analytics`, `profile`, `hours`, `photos`, `menu`, `tables`, `booking`), `/admin` (administrators). Open the app at `http://localhost:3000`. The refresh cookie is `Secure`; browsers accept it over plain HTTP on `localhost`, which the e2e tests exercise.
 
 ## Configuration
 

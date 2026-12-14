@@ -2,6 +2,13 @@
 
 > **Last Updated:** 2026-12-14
 
+## 2026-12-14 - Phase 6 owner dashboard and booking analytics
+- **Req IDs:** CHORE-015 — FR-023; owner interface of FR-006, FR-007, FR-008, FR-009, FR-014, FR-018, FR-020, FR-021; NFR-001, NFR-005, NFR-009, NFR-010 (SPEC-005)
+- **Work:** `GET /api/v1/owner/restaurants/{id}/analytics`; owner screens in `en` and `km` for the restaurant list and creation, overview and submission, profile, opening hours, photos, menu, tables, booking rules, reservations and figures. The owner placeholder is gone.
+- **Verification:** `docs/verify/VERIFY-2026-12-14-spec-005-owner-dashboard.md`. API 93 unit + 105 integration tests, web 112 unit + 92 e2e runs, guard tests OK, trace check OK. TC-123–TC-146 Pass. FR-023 Verified in traceability (FRD status awaits the owner).
+- **Found:** BUG-004 (not fixed).
+- **Verified by:** Claude (Sonnet 5.5)
+
 ## 2026-12-14 - BUG-003 reload during session refresh signed the user out
 - **Req IDs:** BUG-003 — FR-025 (amended by the owner), D-004
 - **Work:** `RefreshTokenService` accepts a just-exchanged token again for 10 s while its replacement is unused, retires that replacement and issues a new one. No migration.

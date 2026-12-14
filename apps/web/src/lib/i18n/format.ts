@@ -105,3 +105,10 @@ export function addDays(localDate: string, days: number): string {
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 }
+
+/** A `YYYY-MM` month in words. */
+export function formatMonth(month: string, locale: Locale): string {
+  const date = asUtcDate(`${month}-01`);
+  if (locale === "km") return `${KM_MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+  return new Intl.DateTimeFormat(TAG, { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+}

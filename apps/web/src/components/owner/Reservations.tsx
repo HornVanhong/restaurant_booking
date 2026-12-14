@@ -1,0 +1,139 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+import { Button } from "@/components/ui/Button";
+import { Field, SelectField } from "@/components/ui/Field";
+import { listRestaurantReservations } from "@/lib/api/owner";
+import type { ReservationStatus } from "@/lib/api/types";
+import { todayIn } from "@/lib/i18n/format";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+
+import { validRange } from "./analyticsModel";
+import { Loaded } from "./Loaded";
+import { Notice, useNotice } from "./Notice";
+import { ReservationRow } from "./ReservationRow";
+import { smallButtonClass } from "./ui";
+import { useResource } from "./useResource";
+
+const STATUSES: ReservationStatus[] = ["CONFIRMED", "COMPLETED", "CANCELLED", "NO_SHOW"];
+const MAX_DAYS = 31;
+
+export function Reservations({ restaurantId, timeZone }: { restaurantId: string; timeZone: string }) {
+  const { t } = useI18n();
+  const [filter, setFilter] = useState(() => {
+    const today = todayIn(timeZone);
+    return { from: today, to: today, status: "" as ReservationStatus | "", page: 0 };
+  });
+  const set = (change: Partial<typeof filter>) => setFilter((f) => ({ ...f, page: 0, ...change }));
+  const valid = validRange(filter.from, filter.to, MAX_DAYS);
+  // While the dates are incomplete or out of range, the last valid list stays.
+  const [applied, setApplied] = useState(filter);
+  if (valid && applied !== filter) setApplied(filter);
+
+  const list = useResource(
+    async () => ({
+      page: await listRestaurantReservations(restaurantId, { ...applied, status: applied.status || undefined }),
+      at: Date.now(),
+    }),
+    JSON.stringify(applied),
+  );
+  const { notice, succeed, fail } = useNotice();
+  const { reload } = list;
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible") reload();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [reload]);
+
+  return (
+    <>
+      <form onSubmit={(e) => e.preventDefault()} noValidate className="flex flex-wrap items-end gap-3">
+        <Field
+          label={t("owner.reservations.from")}
+          type="date"
+          value={filter.from}
+          onChange={(e) => set({ from: e.target.value })}
+        />
+        <Field
+          label={t("owner.reservations.to")}
+          type="date"
+          value={filter.to}
+          onChange={(e) => set({ to: e.target.value })}
+          error={valid ? undefined : t("owner.reservations.rangeError")}
+        />
+        <SelectField
+          label={t("owner.reservations.status")}
+          value={filter.status}
+          onChange={(e) => set({ status: e.target.value as ReservationStatus | "" })}
+        >
+          <option value="">{t("owner.reservations.all")}</option>
+          {STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {t(`reservations.statusName.${s}`)}
+            </option>
+          ))}
+        </SelectField>
+        <Button type="button" variant="secondary" onClick={reload}>
+          {t("owner.reservations.refresh")}
+        </Button>
+      </form>
+      <Notice notice={notice} />
+      <Loaded resource={list}>
+        {({ page, at }) => (
+          <>
+            {page.items.length === 0 ? (
+              <p>{t("owner.reservations.none")}</p>
+            ) : (
+              <>
+                <p className="text-sm text-stone-600">
+                  {t("owner.reservations.count", { count: page.totalElements })}
+                </p>
+                <ul className="space-y-3">
+                  {page.items.map((reservation) => (
+                    <ReservationRow
+                      key={reservation.id}
+                      restaurantId={restaurantId}
+                      timeZone={timeZone}
+                      reservation={reservation}
+                      now={at}
+                      onChanged={(_, message) => {
+                        succeed(message, { focus: true });
+                        reload();
+                      }}
+                      onStale={() => {
+                        fail("owner.reservations.changed", { focus: true });
+                        reload();
+                      }}
+                    />
+                  ))}
+                </ul>
+              </>
+            )}
+            {/* Also on an emptied later page, so there is a way back. */}
+            {(page.totalPages > 1 || page.page > 0) && (
+              <nav aria-label={t("common.pagination")} className="flex items-center justify-center gap-4">
+                {page.page > 0 && (
+                  <button type="button" className={smallButtonClass} onClick={() => set({ page: page.page - 1 })}>
+                    {t("common.previous")}
+                  </button>
+                )}
+                <span aria-current="page">
+                  {t("common.pageOf", { page: page.page + 1, total: Math.max(page.totalPages, 1) })}
+                </span>
+                {page.page + 1 < page.totalPages && (
+                  <button type="button" className={smallButtonClass} onClick={() => set({ page: page.page + 1 })}>
+                    {t("common.next")}
+                  </button>
+                )}
+              </nav>
+            )}
+          </>
+        )}
+      </Loaded>
+    </>
+  );
+}

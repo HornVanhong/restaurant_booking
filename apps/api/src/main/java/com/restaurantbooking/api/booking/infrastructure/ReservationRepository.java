@@ -4,6 +4,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -35,6 +36,10 @@ public class ReservationRepository {
 	public record NewReservation(UUID id, String reference, UUID restaurantId, UUID tableId, UUID customerUserId,
 			int partySize, Instant startsAt, Instant endsAt, Instant blockedUntil, String timeZone, String guestName,
 			String guestPhone, String notes, String idempotencyKey, String requestHash, Instant now) {
+	}
+
+	/** Reservations and guests of one local date and status. */
+	public record DayStatusCount(LocalDate date, ReservationStatus status, long reservations, long guests) {
 	}
 
 	private static final String SELECT = """
@@ -151,6 +156,24 @@ public class ReservationRepository {
 			params.addValue("statuses", statuses.stream().map(Enum::name).toList());
 		}
 		return page(where.toString(), " ORDER BY rv.starts_at, rv.id", params, page, size);
+	}
+
+	/**
+	 * Reservations starting in {@code [from, to)}, grouped by their local date in {@code zone} and by status (SPEC-005
+	 * §3.1). Served by the index on {@code (restaurant_id, starts_at)}.
+	 */
+	public List<DayStatusCount> countByDay(UUID restaurantId, String zone, Instant from, Instant to) {
+		return jdbc.query("""
+				SELECT CAST(starts_at AT TIME ZONE :zone AS date) AS day, status, count(*) AS reservations,
+				       sum(party_size) AS guests
+				FROM reservations
+				WHERE restaurant_id = :r AND starts_at >= :from AND starts_at < :to
+				GROUP BY 1, 2
+				""", new MapSqlParameterSource("r", restaurantId).addValue("zone", zone)
+				.addValue("from", Timestamp.from(from)).addValue("to", Timestamp.from(to)),
+				(rs, n) -> new DayStatusCount(rs.getObject("day", LocalDate.class),
+						ReservationStatus.valueOf(rs.getString("status")), rs.getLong("reservations"),
+						rs.getLong("guests")));
 	}
 
 	private Page page(String where, String order, MapSqlParameterSource params, int page, int size) {
