@@ -18,9 +18,9 @@ export function BookingSteps({ current }: { current: 1 | 2 | 3 }) {
           <li key={step} aria-current={here ? "step" : undefined} className="flex items-center gap-2">
             <span
               aria-hidden="true"
-              className={`flex size-7 items-center justify-center rounded-full text-xs font-bold ${
+              className={`flex size-7 items-center justify-center rounded-full text-xs font-bold transition-colors duration-300 ${
                 here
-                  ? "bg-orange-700 text-white"
+                  ? "motion-pick bg-orange-700 text-white ring-4 ring-orange-700/15"
                   : done
                     ? "bg-orange-100 text-orange-800"
                     : "border border-stone-300 bg-white text-stone-600"

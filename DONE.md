@@ -171,3 +171,9 @@
 - **Work (follow-up):** home page and header restyled to the owner's reference screenshot, without features the platform lacks (ratings, favourites, offers, notifications).
 - **Verification:** `docs/verify/VERIFY-2026-12-15-chore-024-redesign.md` (§6 for the follow-up).
 - **Verified by:** Claude (Opus 5.5)
+
+## 2026-12-15 - CHORE-025 motion and interaction pass
+- **Req IDs:** CHORE-025 (NFR-006, NFR-011)
+- **Work:** CSS motion system (easing values, load entrances, scroll-driven reveals, spring and sweep effects), applied to the home hero, search, cuisine tiles, restaurant cards, promo, footer links, results, restaurant photos, time slots, booking steps, reservations, buttons, fields, the password toggle, alerts and dialogs. No new dependency, no backend change, no invented data. Everything is off under reduced motion.
+- **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md`
+- **Verified by:** Claude (Opus 5.5)

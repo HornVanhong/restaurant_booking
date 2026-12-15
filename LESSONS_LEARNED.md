@@ -101,3 +101,10 @@
 - `git apply --include` takes a glob, so `[locale]` in a path is a character class and silently matches nothing. Escape it: `\[locale\]`.
 - A client component that calls `usePathname` must sit inside `<Suspense>`, or `next build` fails to prerender every page with that header (`CLIENT_HOOK_DYNAMIC`).
 - Playwright `getByLabel("Password")` also matches a "Show password" button. Use `{ exact: true }`.
+
+## 2026-12-15 - Motion (CHORE-025)
+- Do not animate an element on load that an end-to-end test acts on straight away, such as a form card or list items you click. Playwright waits for it to stop moving and retries with a different scroll alignment. The page then ends up scrolled elsewhere, and axe flagged a link hidden under the sticky header (`target-size`). The fix was to remove those two entrances, not to change the test.
+- Axe measures transformed boxes. A reveal that scales an image makes its box overlap nearby links. Reveal images with `clip-path`, which leaves the box alone.
+- Never fade text in. Use translate and clip: half-transparent text fails the contrast scan while it lasts.
+- Scroll-driven reveals (`animation-timeline: view()`) need no script, and they leave content that is already on screen where it is. Wrap them in `@supports`.
+- In this repo's bash 3.2, a heredoc containing backticks is refused. Put such scripts in a scratch file and run that file.

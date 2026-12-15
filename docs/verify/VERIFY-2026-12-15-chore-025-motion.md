@@ -1,0 +1,90 @@
+# Verify Report: CHORE-025 motion and interaction pass (2026-12-15)
+
+> **Requirements covered:** NFR-006 (accessibility kept), NFR-011 (no new sources under the CSP); no functional requirement changes
+> **Commit / branch:** `main`, the CHORE-025 commit
+> **Verified by:** Claude (Opus 5.5)
+
+---
+
+## 0. What changed
+
+The motion system is CSS only, in `apps/web/src/app/globals.css`, with no new dependency. Framer Motion was not added: most pages are server components, and it would need client components and about 30 KB of script.
+
+- **Shared values:** `--ease-soft` and a spring `--ease-spring`.
+- **Load entrances:** `.motion-enter`, a clip-and-rise staggered by `--i`. `.motion-pop` for list items. `.motion-photo` for the hero's zoom-out. `.motion-drift` for decorations that move into place once.
+- **Interaction effects:** `.motion-pick`, a spring pulse on a chosen time slot. `.motion-shine`, a light sweep on calls to action. `.motion-underline` for footer links.
+- **Scroll reveals:** `.reveal`, `.reveal-image` and `.reveal-bar`, driven by `animation-timeline: view()`. They use no script, and content already on screen is never held back. Browsers without scroll timelines show everything in place.
+- **Accessibility rules:**
+  - Text never fades in: half-transparent text fails contrast.
+  - Nothing moves endlessly (WCAG 2.2.2).
+  - `prefers-reduced-motion: reduce` turns everything off through the existing global rule.
+
+**Where it is applied:**
+- **Home hero:** the photo zooms out, the headline, intro and search rise in turn, and sparkles drift in (wide screens only).
+- **Search:** the search field glows and its icon turns orange on focus, and the Search button gets the sweep plus a tilting icon.
+- **Home sections:**
+  - Section bars grow as they scroll in.
+  - Cuisine tiles spring up on hover.
+  - Cards reveal column by column.
+  - The owner banner reveals and its photo slowly zooms on hover; the benefit icons tilt.
+- **Restaurant cards:**
+  - Lift, a slower photo zoom and a dark shade on hover.
+  - A decorative arrow slides in and the badge tilts.
+  - A focus ring on the whole card for keyboard users.
+- **Other pages:**
+  - Search results and reservation cards settle in.
+  - Restaurant photos reveal as they scroll in.
+  - Time slots lift on hover and pulse when picked.
+  - The current booking step has a halo and a pulse.
+- **Controls:**
+  - Busy buttons show a spinner.
+  - All buttons press in slightly, and fields show a soft focus ring.
+  - The password eye animates.
+  - Alerts, dialogs and menus slide in, and dialog backdrops fade.
+
+**Not done, because the platform has no data for it:** ratings, favourites, promotions, social links and contact details in the footer, and date and time in the search. The search API has no date or time.
+
+**Not done in this pass:** a photo lightbox on the restaurant page, a loading state while search results load, and an "active cuisine" marker in the home carousel (the home page has no selected cuisine).
+
+## 1. Commands Run
+
+```text
+cd apps/web && npm run lint && npx tsc --noEmit && npm test
+cd apps/web && npm run build
+docker compose -p restaurant-booking-e2efresh -f compose.yaml -f compose.e2e.yaml up -d --wait db api
+cd apps/web && npm run test:e2e
+cd apps/web && npx playwright test e2e/accessibility.spec.ts --project=desktop-chromium --repeat-each 6
+cd apps/web && npx playwright test e2e/admin-localization.spec.ts e2e/owner-localization.spec.ts --repeat-each 10
+node overflow.mjs http://localhost:3000   (scratch script: 7 pages at 1440/1280/768/390/360 px)
+python .claude/hooks/trace_check.py
+python -m unittest discover -s .claude/hooks -p "test_*.py"
+```
+
+## 2. Results
+
+| Check | Result | Evidence |
+|-------|--------|----------|
+| Lint, types, unit | Pass | clean; `Tests 152 passed (152)`, 36 files |
+| Build | Pass | `next build` exit 0 |
+| E2E, first run | Fail, fixed | TC-116 (km, desktop): `target-size` on the phone link. Axe named the header logo as its neighbour. The booking card's load entrance and the staggered time slots were still moving when Playwright acted, so Playwright retried with a different scroll and left the phone link under the sticky header. Both entrances were removed. |
+| TC-116 after the fix, 6 repeats | Pass | `36 passed (1.6m)`; before the fix it failed 2 in 5 |
+| E2E, second run | 1 known flake | TC-178 line 49: the language-link click was ignored (BUG-005) |
+| Language specs, 10 repeats | 39 of 40 | the same BUG-005 symptom once (TC-178, mobile). One run stalled for 30 minutes, probably while the computer slept. |
+| E2E, final run | Pass | `128 passed (4.2m)` |
+| Overflow, demo stack | Pass | `no horizontal overflow (7 pages x 5 widths)` |
+
+## 3. Traceability Check
+
+```text
+[guard:trace_check] OK
+```
+
+Hook tests: `OK`.
+
+## 4. Issues Found
+
+- BUG-005 (already open) was seen twice in about 42 runs of the language specs: once on an admin page in a full run, and once in the 10-repeat run. The rate it had before this change was 1 in 30 to 80. The header and the language links were not changed. The new sightings are added to the BUG-005 row.
+
+## 5. Verdict
+
+- [x] **Verified:** the full suite passes. The one remaining failure mode is the open BUG-005, which predates this change.

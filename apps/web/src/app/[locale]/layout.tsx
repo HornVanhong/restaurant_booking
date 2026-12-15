@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** No `nav` landmark here, so the header stays the only navigation with these link names. */
 async function SiteFooter() {
   const { t, href } = await getI18n();
-  const link = "text-stone-300 transition-colors hover:text-white";
+  const link = "motion-underline pb-0.5 text-stone-300 hover:text-white";
   return (
     <footer className="mt-16 text-stone-300">
       {/* Decorative ripples, unlike the hero's single swell: three short waves, light orange to dark, into the footer. */}

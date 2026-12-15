@@ -27,10 +27,13 @@ export function ReservationList() {
   );
 }
 
-export function ReservationItem({ reservation: r }: { reservation: Reservation }) {
+export function ReservationItem({ reservation: r, index = 0 }: { reservation: Reservation; index?: number }) {
   const { locale, t, href } = useI18n();
   return (
-    <li className={`${cardClass} flex gap-4 transition hover:border-orange-300 hover:shadow-lift`}>
+    <li
+      className={`${cardClass} motion-pop flex gap-4 transition duration-300 ease-(--ease-soft) hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-lift`}
+      style={{ "--i": Math.min(index, 8) } as React.CSSProperties}
+    >
       <DateTile date={r.localDate} locale={locale} active={r.status === "CONFIRMED"} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -125,8 +128,8 @@ function ListContent() {
         ) : (
           <>
             <ul className="space-y-4">
-              {page.items.map((r) => (
-                <ReservationItem key={r.id} reservation={r} />
+              {page.items.map((r, index) => (
+                <ReservationItem key={r.id} reservation={r} index={index} />
               ))}
             </ul>
             {page.totalPages > 1 && (

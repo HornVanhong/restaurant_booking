@@ -27,7 +27,7 @@ export async function generateMetadata() {
 function SectionTitle({ id, children }: { id: string; children: React.ReactNode }) {
   return (
     <h2 id={id} className="flex items-center gap-3 text-xl font-bold tracking-tight text-stone-900 sm:text-2xl">
-      <span aria-hidden="true" className="h-6 w-1.5 rounded-full bg-orange-500" />
+      <span aria-hidden="true" className="reveal-bar h-6 w-1.5 rounded-full bg-orange-500" />
       {children}
     </h2>
   );
@@ -37,10 +37,10 @@ function MoreLink({ to, children }: { to: string; children: React.ReactNode }) {
   return (
     <Link
       href={to}
-      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-orange-700 hover:bg-orange-50"
+      className="group/more inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-orange-700 transition-colors duration-200 hover:bg-orange-50"
     >
       {children}
-      <ArrowIcon className="size-4" />
+      <ArrowIcon className="size-4 transition-transform duration-200 ease-(--ease-soft) group-hover/more:translate-x-1" />
     </Link>
   );
 }
@@ -90,16 +90,41 @@ export default async function HomePage() {
             src="/images/hero-sm.jpg"
             alt=""
             fetchPriority="high"
-            className="absolute inset-0 -z-10 size-full object-cover object-[70%_50%]"
+            className="motion-photo absolute inset-0 -z-10 size-full object-cover object-[70%_50%]"
           />
         </picture>
         <div
           aria-hidden="true"
           className="absolute inset-0 -z-10 bg-linear-to-r from-stone-950/85 via-stone-950/55 to-stone-950/10 max-lg:bg-stone-950/60"
         />
+        {/* Decoration on wide screens only: soft lights and a few sparkles drift into place once, then stay still. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 hidden lg:block">
+          <span className="motion-drift absolute top-[18%] right-[14%] size-40 rounded-full bg-orange-500/25 blur-3xl" />
+          <span
+            className="motion-drift absolute right-[30%] bottom-[22%] size-28 rounded-full bg-amber-300/20 blur-2xl"
+            style={{ "--i": 1, "--dx": "-2rem" } as React.CSSProperties}
+          />
+          {[
+            { at: "top-[22%] right-[24%] size-5", i: 1 },
+            { at: "top-[40%] right-[9%] size-3", i: 2 },
+            { at: "bottom-[30%] right-[40%] size-4", i: 3 },
+          ].map(({ at, i }) => (
+            <svg
+              key={at}
+              viewBox="0 0 24 24"
+              className={`motion-drift absolute text-amber-200/80 ${at}`}
+              style={{ "--i": i } as React.CSSProperties}
+            >
+              <path
+                d="M12 0c.7 6.6 4.8 10.7 12 12-7.2 1.3-11.3 5.4-12 12-.7-6.6-4.8-10.7-12-12 7.2-1.3 11.3-5.4 12-12Z"
+                fill="currentColor"
+              />
+            </svg>
+          ))}
+        </div>
         <div className="mx-auto w-full max-w-7xl px-4 pt-14 pb-24 sm:px-6 sm:pt-20 sm:pb-32 lg:pt-24">
           <div className="max-w-2xl">
-            <h1 className="text-4xl font-extrabold tracking-tight text-balance text-white sm:text-5xl lg:text-6xl">
+            <h1 className="motion-enter text-4xl font-extrabold tracking-tight text-balance text-white sm:text-5xl lg:text-6xl">
               {at < 0 ? (
                 title
               ) : (
@@ -126,9 +151,14 @@ export default async function HomePage() {
                 </>
               )}
             </h1>
-            <p className="mt-6 max-w-xl text-lg font-medium text-stone-100 sm:text-xl">{t("home.intro")}</p>
+            <p
+              className="motion-enter mt-6 max-w-xl text-lg font-medium text-stone-100 sm:text-xl"
+              style={{ "--i": 1 } as React.CSSProperties}
+            >
+              {t("home.intro")}
+            </p>
           </div>
-          <div className="mt-10 max-w-4xl">
+          <div className="motion-enter mt-10 max-w-4xl" style={{ "--i": 2 } as React.CSSProperties}>
             <SearchForm action={href("/restaurants")} locale={locale} t={t} values={new URLSearchParams()} />
           </div>
         </div>
@@ -164,12 +194,12 @@ export default async function HomePage() {
                   const photo = cuisinePhoto(c.slug);
                   const name = cuisineName(c, locale);
                   return (
-                    <li key={c.id} className="w-32 shrink-0 snap-start sm:w-[8.5rem] xl:w-[7.25rem]">
+                    <li key={c.id} className="w-32 shrink-0 snap-start py-1.5 sm:w-[8.5rem] xl:w-[7.25rem]">
                       <Link
                         href={href(`/restaurants?cuisine=${c.slug}`)}
-                        className="group flex h-full flex-col items-center gap-2 rounded-[1.75rem] bg-stone-100 px-3 pt-3 pb-3.5 text-center transition hover:-translate-y-0.5 hover:bg-orange-50 hover:shadow-card motion-reduce:hover:translate-y-0"
+                        className="group flex h-full flex-col items-center gap-2 rounded-[1.75rem] bg-stone-100 px-3 pt-3 pb-3.5 text-center transition duration-300 ease-(--ease-spring) hover:-translate-y-1 hover:bg-orange-50 hover:shadow-lift active:scale-[0.97]"
                       >
-                        <span className="block size-24 overflow-hidden rounded-full bg-white shadow-md ring-4 ring-white xl:size-[5.5rem]">
+                        <span className="block size-24 overflow-hidden rounded-full bg-white shadow-md ring-4 ring-white transition-shadow duration-300 group-hover:ring-orange-200 xl:size-[5.5rem]">
                           {photo ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
@@ -217,8 +247,8 @@ export default async function HomePage() {
             <p className={`${emptyClass} mt-5`}>{t("home.none")}</p>
           ) : (
             <ul className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {newest.items.map((r) => (
-                <li key={r.id}>
+              {newest.items.map((r, index) => (
+                <li key={r.id} className="reveal" style={{ "--i": index % 4 } as React.CSSProperties}>
                   <RestaurantCard
                     restaurant={r}
                     href={href(`/restaurants/${r.slug}`)}
@@ -235,14 +265,14 @@ export default async function HomePage() {
         <div className="mt-14 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <section
             aria-labelledby="owner-heading"
-            className="relative isolate overflow-hidden rounded-3xl bg-orange-50 ring-1 ring-orange-100"
+            className="group/offer reveal relative isolate overflow-hidden rounded-3xl bg-orange-50 ring-1 ring-orange-100"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/offer.jpg"
               alt=""
               loading="lazy"
-              className="absolute inset-y-0 right-0 -z-10 hidden h-full w-3/5 object-cover sm:block"
+              className="absolute inset-y-0 right-0 -z-10 hidden h-full w-3/5 object-cover transition-transform duration-[1200ms] ease-(--ease-soft) group-hover/offer:scale-105 sm:block"
             />
             <div
               aria-hidden="true"
@@ -256,22 +286,26 @@ export default async function HomePage() {
               <p className="mt-3 text-stone-700">{t("home.ownerBody")}</p>
               <Link
                 href={href("/register?type=owner")}
-                className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-orange-700 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-800"
+                className="group/cta motion-shine mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-orange-700 px-6 text-sm font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-orange-800 hover:shadow-lg hover:shadow-orange-700/25 active:translate-y-0"
               >
                 {t("home.listYourRestaurant")}
-                <ArrowIcon className="size-4" />
+                <ArrowIcon className="size-4 transition-transform duration-200 group-hover/cta:translate-x-1" />
               </Link>
             </div>
           </section>
 
-          <section aria-labelledby="why-heading" className="rounded-3xl bg-white p-6 shadow-card ring-1 ring-stone-200">
+          <section
+            aria-labelledby="why-heading"
+            className="reveal rounded-3xl bg-white p-6 shadow-card ring-1 ring-stone-200"
+            style={{ "--i": 1 } as React.CSSProperties}
+          >
             <h2 id="why-heading" className="sr-only">
               {t("home.whyTitle")}
             </h2>
             <ul className="grid h-full gap-5 sm:grid-cols-3 lg:grid-cols-1">
               {benefits.map(({ key, Icon }) => (
-                <li key={key} className="flex gap-4">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-orange-600">
+                <li key={key} className="group/why flex gap-4">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-orange-600 transition duration-300 ease-(--ease-spring) group-hover/why:-rotate-6 group-hover/why:bg-orange-100">
                     <Icon className="size-6" />
                   </span>
                   <span>

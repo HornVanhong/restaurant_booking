@@ -8,6 +8,9 @@
   --color-paper: #fafaf9;
   --shadow-card: 0 1px 2px rgb(28 25 23 / 0.04), 0 2px 10px -4px rgb(28 25 23 / 0.06);
   --shadow-lift: 0 2px 6px rgb(28 25 23 / 0.06), 0 18px 36px -14px rgb(28 25 23 / 0.22);
+  /* Motion system (CHORE-025). Micro-interactions 150-250 ms, cards 300 ms, images 500 ms, sections 700 ms. */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: linear(0, 0.18 6%, 0.6 16%, 0.92 27%, 1.04 37%, 1.06 45%, 1.02 60%, 0.995 75%, 1);
 }
 
 @layer base {
@@ -49,7 +52,18 @@
 
 /* A dialog slides up when it opens. It never fades: half-transparent text fails contrast while it lasts. */
 dialog[open] {
-  animation: rise 0.18s ease-out;
+  animation: rise 0.22s var(--ease-soft);
+}
+
+/* The backdrop holds no text, so it may fade. */
+dialog[open]::backdrop {
+  animation: fade 0.22s ease-out;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
 }
 
 @keyframes rise {
@@ -86,6 +100,156 @@ input[type="date"]:focus-within {
 /* The skip link and page changes move focus to main. It is not a control, and an outline around it looks like a fault. */
 #main:focus {
   outline: none;
+}
+
+/*
+ * Motion (CHORE-025). Text never fades in: half-transparent text fails contrast (NFR-006). Content moves into place and
+ * is revealed by a clip, and once an entrance ends nothing is left applied. The reduced-motion rule at the end of this
+ * file turns all of it off, scroll-driven reveals included, so everything is simply in place.
+ */
+
+/* Entrances on page load, staggered by --i (0, 1, 2 ...). */
+.motion-enter {
+  animation: enter 0.7s var(--ease-soft) calc(var(--i, 0) * 110ms + 80ms) backwards;
+}
+
+@keyframes enter {
+  from {
+    transform: translateY(1.25rem);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(-1rem -1rem -2rem -1rem);
+  }
+}
+
+/* A list item settling in: results, time slots, reservations. */
+.motion-pop {
+  animation: pop 0.45s var(--ease-soft) calc(var(--i, 0) * 60ms) backwards;
+}
+
+@keyframes pop {
+  from {
+    transform: translateY(0.75rem) scale(0.97);
+  }
+}
+
+/* The hero photo eases back from a slight zoom. */
+.motion-photo {
+  animation: settle 1.8s var(--ease-soft) backwards;
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+/* Decoration that drifts into place once and stays (no endless motion, WCAG 2.2.2). */
+.motion-drift {
+  animation: drift 3.2s var(--ease-soft) calc(var(--i, 0) * 250ms + 300ms) backwards;
+}
+
+@keyframes drift {
+  from {
+    transform: translate(var(--dx, 0), 2.5rem) scale(0.6) rotate(-20deg);
+  }
+}
+
+/* Picking something (a time slot) gives a small springy pulse. */
+.motion-pick:has(:checked) {
+  animation: pick 0.35s var(--ease-spring);
+}
+
+@keyframes pick {
+  from {
+    transform: scale(0.94);
+  }
+}
+
+/* A light sweep over a call to action on hover. */
+.motion-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.motion-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.28) 50%, transparent 70%);
+  transform: translateX(-110%);
+  transition: transform 0.6s var(--ease-soft);
+}
+
+.motion-shine:hover::after {
+  transform: translateX(110%);
+}
+
+/* An underline that grows from the left under a link. */
+.motion-underline {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition:
+    background-size 0.25s var(--ease-soft),
+    color 0.2s;
+}
+
+.motion-underline:hover,
+.motion-underline:focus-visible {
+  background-size: 100% 1px;
+}
+
+/*
+ * Scroll reveals, driven by the scroll position itself: no script, nothing to wait for, and content that is already on
+ * screen when the page opens is shown as it is. Browsers without scroll timelines simply show everything.
+ */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry calc(70% + var(--i, 0) * 12%);
+  }
+
+  .reveal-image {
+    animation: reveal-image linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+  }
+
+  .reveal-bar {
+    animation: reveal-bar linear both;
+    animation-timeline: view();
+    animation-range: entry 20% entry 100%;
+    transform-origin: bottom;
+  }
+}
+
+@keyframes reveal {
+  from {
+    transform: translateY(2.5rem) scale(0.97);
+  }
+}
+
+@keyframes reveal-image {
+  from {
+    clip-path: inset(10% 8% 10% 8% round 1.5rem);
+  }
+  to {
+    clip-path: inset(0 round 0);
+  }
+}
+
+@keyframes reveal-bar {
+  from {
+    transform: scaleY(0.15);
+  }
+}
+
+/* Panels of a disclosure (header menus, "show more") slide open. */
+details[open] > :not(summary) {
+  animation: rise 0.2s var(--ease-soft);
 }
 
 /* Khmer needs its own font and more line height, or vowel signs above and below get clipped (NFR-009). */

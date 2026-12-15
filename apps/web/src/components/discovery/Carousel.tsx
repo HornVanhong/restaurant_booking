@@ -33,7 +33,7 @@ export function Carousel({ previous, next, children }: { previous: string; next:
     el.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: reduce ? "auto" : "smooth" });
   };
   const arrow =
-    "absolute top-[calc(50%-1.625rem)] z-10 hidden size-11 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-800 shadow-lift transition hover:bg-stone-50 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-white sm:flex";
+    "absolute top-[calc(50%-1.625rem)] z-10 hidden size-11 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-800 shadow-lift transition duration-200 ease-(--ease-spring) hover:scale-110 hover:border-orange-200 hover:text-orange-700 active:scale-95 disabled:cursor-default disabled:opacity-40 disabled:hover:scale-100 disabled:hover:border-stone-200 disabled:hover:text-stone-800 sm:flex";
 
   return (
     <div className="relative sm:px-8">

@@ -75,8 +75,8 @@ export default async function RestaurantsPage({ searchParams }: PageProps<"/[loc
           </p>
         ) : (
           <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {results.items.map((r) => (
-              <li key={r.id}>
+            {results.items.map((r, index) => (
+              <li key={r.id} className="motion-pop" style={{ "--i": Math.min(index, 8) } as React.CSSProperties}>
                 <RestaurantCard
                   restaurant={r}
                   href={href(`/restaurants/${r.slug}`)}

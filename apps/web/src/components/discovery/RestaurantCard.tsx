@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { MapPinIcon, PlateIcon } from "@/components/icons";
+import { ArrowIcon, MapPinIcon, PlateIcon } from "@/components/icons";
 import type { RestaurantSummary } from "@/lib/api/types";
 import type { Locale } from "@/lib/i18n/config";
 import type { Translate } from "@/lib/i18n/translate";
@@ -34,7 +34,7 @@ export function RestaurantCard({ restaurant: r, href, locale, t, open }: Props) 
   const province = r.province && t(provinceKey(r.province.code));
   const badge = r.cuisines.map((c) => cuisinePhoto(c.slug)).find(Boolean);
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lift motion-reduce:hover:translate-y-0">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-card transition duration-300 ease-(--ease-soft) hover:-translate-y-1.5 hover:border-orange-200 hover:shadow-lift has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-orange-700 has-[a:focus-visible]:ring-offset-2">
       <div className="relative aspect-[2/1] w-full overflow-hidden bg-stone-100">
         {r.coverImage ? (
           // Served by the API at its stored size; next/image would only add a second proxy hop.
@@ -43,7 +43,7 @@ export function RestaurantCard({ restaurant: r, href, locale, t, open }: Props) 
             src={r.coverImage.url}
             alt={r.coverImage.altText ?? ""}
             loading="lazy"
-            className="size-full object-cover transition duration-500 motion-safe:group-hover:scale-105"
+            className="size-full object-cover transition-transform duration-700 ease-(--ease-soft) group-hover:scale-110"
           />
         ) : (
           <div className="flex size-full flex-col items-center justify-center gap-2 bg-stone-100 text-sm text-stone-600">
@@ -51,6 +51,17 @@ export function RestaurantCard({ restaurant: r, href, locale, t, open }: Props) 
             {t("search.noImage")}
           </div>
         )}
+        {/* Decoration: a warm shade and an arrow come in on hover; the whole card is already the link. */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-linear-to-t from-stone-950/45 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute right-3 bottom-3 flex size-10 translate-y-3 scale-75 items-center justify-center rounded-full bg-white text-orange-700 opacity-0 shadow-lg transition duration-300 ease-(--ease-spring) group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100"
+        >
+          <ArrowIcon className="size-5" />
+        </span>
         {open !== undefined && (
           <p
             className={`absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-bold text-white shadow-sm ${
@@ -65,7 +76,7 @@ export function RestaurantCard({ restaurant: r, href, locale, t, open }: Props) 
         <div className="flex items-start gap-3">
           <span
             aria-hidden="true"
-            className="-mt-9 flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-50 shadow-md ring-4 ring-white"
+            className="-mt-9 flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-50 shadow-md ring-4 ring-white transition duration-300 ease-(--ease-spring) group-hover:-translate-y-1 group-hover:-rotate-6 group-hover:ring-orange-100"
           >
             {badge ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -77,7 +88,10 @@ export function RestaurantCard({ restaurant: r, href, locale, t, open }: Props) 
           <div className="min-w-0 flex-1">
             <h3 className="text-lg leading-snug font-bold tracking-tight break-words text-stone-900">
               {/* The pseudo-element makes the whole card clickable while the link's name stays the restaurant. */}
-              <Link href={href} className="after:absolute after:inset-0 group-hover:text-orange-700">
+              <Link
+                href={href}
+                className="transition-colors duration-200 after:absolute after:inset-0 group-hover:text-orange-700"
+              >
                 {r.name}
               </Link>
             </h3>

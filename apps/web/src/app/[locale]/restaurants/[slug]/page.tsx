@@ -53,7 +53,7 @@ export default async function RestaurantPage({ params, searchParams }: PageProps
     <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-4xl break-words sm:text-5xl">{restaurant.name}</h1>
+          <h1 className="motion-enter font-display text-4xl break-words sm:text-5xl">{restaurant.name}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
             <p className="rounded-full bg-orange-50 px-3 py-1 font-medium text-orange-800">
               {restaurant.cuisines.map((c) => cuisineName(c, locale)).join(", ")}
@@ -101,7 +101,7 @@ export default async function RestaurantPage({ params, searchParams }: PageProps
                     src={image.url}
                     alt={image.altText ?? ""}
                     loading={index === 0 ? "eager" : "lazy"}
-                    className={`w-full rounded-3xl bg-stone-100 object-cover shadow-card ${
+                    className={`reveal-image w-full rounded-3xl bg-stone-100 object-cover shadow-card transition duration-500 ease-(--ease-soft) hover:scale-[1.02] hover:shadow-lift ${
                       images.length === 1 ? "aspect-[16/9] lg:aspect-[3/1]" : "aspect-[4/3]"
                     } ${images.length > 2 ? "lg:aspect-auto lg:min-h-0 lg:flex-1" : ""}`}
                   />
