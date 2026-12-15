@@ -64,8 +64,8 @@ export function RestaurantCard({ restaurant: r, href, locale, t, open }: Props) 
         </span>
         {open !== undefined && (
           <p
-            className={`glass-dark absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-bold text-white shadow-md ${
-              open ? "glass-open" : "glass-closed"
+            className={`absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-bold text-white shadow-sm ${
+              open ? "bg-emerald-700" : "bg-stone-800/85"
             }`}
           >
             {t(open ? "search.openNow" : "search.closedNow")}

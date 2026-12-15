@@ -221,9 +221,9 @@
 - **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §13. Full e2e run 132 of 132.
 - **Verified by:** Claude (Sonnet 5.5)
 
-## 2026-12-15 - CHORE-033 Glass style
-- **Req IDs:** CHORE-033 (NFR-006)
-- **Work:** shared `.glass`, `.glass-dark` and `.glass-frost` styles with solid fallbacks; applied to the home hero search bar and text panel, the Open/Closed badges, the owner benefit cards and the About closing card; forms stay solid white.
-- **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §14. Full e2e run 144 of 144.
+## 2026-12-15 - CHORE-034 Glass style removed
+- **Req IDs:** CHORE-034 (NFR-006); undoes CHORE-033 at the owner's request
+- **Work:** the glass classes, the glass hero search frame and headline panel, the badge tints, the owner-card frost and the About closing-card panel, and `e2e/glass.spec.ts`, are gone. The pages are as they were after CHORE-032.
+- **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §14
 - **Verified by:** Claude (Sonnet 5.5)
 

@@ -109,9 +109,7 @@
 - Scroll-driven reveals (`animation-timeline: view()`) need no script, and they leave content that is already on screen where it is. Wrap them in `@supports`.
 - In this repo's bash 3.2, a heredoc containing backticks is refused. Put such scripts in a scratch file and run that file.
 
-## 2026-12-15 - Glass style (CHORE-033)
-- Axe cannot measure text over a photo (it reports "incomplete", not a violation), so a glass panel over a photo passes the scan whatever the contrast. Work the sums from the tint's alpha against the worst backdrop, and test it by putting plain white behind the glass in the page and scanning only the glass (`e2e/glass.spec.ts`).
-- Never tint a glass surface with an important utility such as `bg-stone-900/70!`: it also wins over the solid fallback for reduced transparency and unsupported browsers. Give each tint its own class, and its own fallback.
-- Chromium honours `prefers-reduced-transparency` through `Emulation.setEmulatedMedia` (a CDP session); Playwright's own `emulateMedia` does not have it.
-- Fields inside a glass frame keep their own solid white background. The frame is glass; the control is not.
+## 2026-12-15 - Glass style tried and removed (CHORE-033, CHORE-034)
+- The owner tried a glass style on the home hero, owner section and About card and asked for it to be removed: dark translucent panels over photos were not wanted. Do not reintroduce glass without an explicit request.
+- Axe cannot measure text over a photo (it reports "incomplete", not a violation). A translucent panel over a photo passes the scan whatever its contrast, so work the sums from the tint's alpha against the worst backdrop.
 
