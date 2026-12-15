@@ -68,6 +68,11 @@ input[type="date"]:focus-within {
   top: 0.5rem;
 }
 
+/* The skip link and page changes move focus to main. It is not a control, and an outline around it looks like a fault. */
+#main:focus {
+  outline: none;
+}
+
 /* Khmer needs its own font and more line height, or vowel signs above and below get clipped (NFR-009). */
 :lang(km),
 :lang(km) .font-sans,

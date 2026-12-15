@@ -36,9 +36,15 @@ export function OpeningHours({ hours, locale, t }: Props) {
                   {weekdayName(day, locale)}
                 </th>
                 <td className="rounded-r-lg py-2.5 pr-2 text-right tabular-nums">
-                  {intervals.length
-                    ? intervals.map((i) => <div key={i.opens}>{range(i.opens, i.closes, t)}</div>)
-                    : t("restaurant.closed")}
+                  {intervals.length ? (
+                    <div className="flex flex-wrap justify-end gap-x-5">
+                      {intervals.map((i) => (
+                        <span key={i.opens}>{range(i.opens, i.closes, t)}</span>
+                      ))}
+                    </div>
+                  ) : (
+                    t("restaurant.closed")
+                  )}
                 </td>
               </tr>
             );

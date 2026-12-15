@@ -49,40 +49,59 @@ export default async function RestaurantPage({ params, searchParams }: PageProps
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="font-serif text-4xl tracking-tight break-words sm:text-5xl">{restaurant.name}</h1>
-      <p className="mt-2 text-stone-600">
-        {restaurant.cuisines.map((c) => cuisineName(c, locale)).join(", ")}
-        {restaurant.province && ` · ${t(provinceKey(restaurant.province.code))}`}
-        {restaurant.priceLevel ? (
-          <>
-            {" · "}
-            <PriceLevel level={restaurant.priceLevel} t={t} />
-          </>
-        ) : null}
-      </p>
-      <p className="mt-4">
-        <a href={`#${id("book")}`} className={primaryLinkClass}>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="font-serif text-4xl tracking-tight break-words sm:text-5xl">{restaurant.name}</h1>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+            <p className="rounded-full bg-orange-50 px-3 py-1 font-medium text-orange-900">
+              {restaurant.cuisines.map((c) => cuisineName(c, locale)).join(", ")}
+            </p>
+            {restaurant.province && (
+              <p className="rounded-full border border-stone-200 bg-white px-3 py-1 text-stone-700">
+                {t(provinceKey(restaurant.province.code))}
+              </p>
+            )}
+            {restaurant.priceLevel ? (
+              <p className="rounded-full border border-stone-200 bg-white px-3 py-1 font-medium text-stone-700">
+                <PriceLevel level={restaurant.priceLevel} t={t} />
+              </p>
+            ) : null}
+          </div>
+        </div>
+        <a href={`#${id("book")}`} className={`${primaryLinkClass} min-h-11`}>
           {t("restaurant.bookTable")}
         </a>
-      </p>
+      </div>
 
       {images.length > 0 && (
-        <section aria-labelledby={id("photos-heading")} className="mt-8">
+        <section aria-labelledby={id("photos-heading")} className="mt-6">
           <h2 id={id("photos-heading")} className="sr-only">
             {t("restaurant.photos")}
           </h2>
-          <ul className="grid grid-cols-2 gap-3">
+          {/* From three photos on, wide screens show a mosaic: the cover beside two smaller ones. */}
+          <ul className={`grid grid-cols-2 gap-3 ${images.length > 2 ? "lg:auto-rows-[11.5rem] lg:grid-cols-3" : ""}`}>
             {images.map((image, index) => (
-              <li key={image.url} className={index === 0 || images.length === 2 ? "col-span-2" : ""}>
-                <figure>
+              <li
+                key={image.url}
+                className={
+                  images.length === 1
+                    ? "col-span-2"
+                    : images.length === 2
+                      ? ""
+                      : index === 0
+                        ? "col-span-2 lg:row-span-2"
+                        : ""
+                }
+              >
+                <figure className="flex h-full flex-col">
                   {/* eslint-disable-next-line @next/next/no-img-element -- served by the API at its stored size */}
                   <img
                     src={image.url}
                     alt={image.altText ?? ""}
                     loading={index === 0 ? "eager" : "lazy"}
                     className={`w-full rounded-2xl bg-stone-100 object-cover shadow-card ${
-                      index === 0 ? "aspect-[16/9] lg:aspect-[5/2]" : "aspect-[4/3] lg:aspect-[2/1]"
-                    }`}
+                      images.length === 1 ? "aspect-[16/9] lg:aspect-[3/1]" : "aspect-[4/3]"
+                    } ${images.length > 2 ? "lg:aspect-auto lg:min-h-0 lg:flex-1" : ""}`}
                   />
                   {!image.altText && (
                     <figcaption className="mt-1 text-sm text-stone-600">
@@ -167,7 +186,8 @@ export default async function RestaurantPage({ params, searchParams }: PageProps
         id={id("book")}
         tabIndex={-1}
         aria-labelledby={id("book-heading")}
-        className={`${cardClass} @container border-t-4 border-t-orange-800`}
+        // Stays in view beside the details where the window is tall enough, and scrolls within itself if it must.
+        className={`${cardClass} @container border-t-4 border-t-orange-800 lg:[@media(min-height:40rem)]:sticky lg:[@media(min-height:40rem)]:top-4 lg:[@media(min-height:40rem)]:max-h-[calc(100dvh-2rem)] lg:[@media(min-height:40rem)]:overflow-y-auto`}
       >
         <h2 id={id("book-heading")} className="mb-3 font-serif text-xl tracking-tight">
           {t("booking.title")}

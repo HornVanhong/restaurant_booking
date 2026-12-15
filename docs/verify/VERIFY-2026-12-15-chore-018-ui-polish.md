@@ -44,3 +44,10 @@ Made-up demo data in a temporary database. Customer, owner and admin pages, in `
 - The first full run failed TC-116: axe scanned the cancel dialog while the new fade-in left it half transparent. The dialog now slides without fading.
 - After both: lint and typecheck clean, 143 unit tests, `npm run test:e2e` on an empty database: 128 passed (one new test, desktop and mobile).
 - The new Khmer string belongs to the native-speaker review (CHORE-013).
+
+## 7. Follow-up: CHORE-020 restaurant page (2026-12-15)
+
+- Photo mosaic from three photos, header with tags, hours on one line per day, booking panel sticky on wide windows at least 40rem tall.
+- The outline drawn around `main` after a page change is removed; controls keep their focus outline.
+- Lint and typecheck clean, 143 unit tests, `npm run test:e2e` on an empty database: 128 passed. No horizontal overflow at 320 or 1210 px.
+- Not checked: the sticky panel with a full list of times in a short window.

@@ -146,3 +146,9 @@
 - **Work:** first 12 cuisines shown, the rest behind a disclosure; dialog animation no longer fades.
 - **Verification:** `docs/verify/VERIFY-2026-12-15-chore-018-ui-polish.md` §6.
 - **Verified by:** Claude (Sonnet 5.5)
+
+## 2026-12-15 - CHORE-020 restaurant page layout
+- **Req IDs:** CHORE-020 (NFR-006)
+- **Work:** photo mosaic, header, sticky booking panel, compact opening hours, no outline around `main`.
+- **Verification:** `docs/verify/VERIFY-2026-12-15-chore-018-ui-polish.md` §7.
+- **Verified by:** Claude (Sonnet 5.5)
