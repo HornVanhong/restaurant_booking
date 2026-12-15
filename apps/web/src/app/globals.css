@@ -32,14 +32,13 @@
   }
 }
 
-/* A dialog fades up when it opens; the reduced-motion rule below switches this off. */
+/* A dialog slides up when it opens. It never fades: half-transparent text fails contrast while it lasts. */
 dialog[open] {
   animation: rise 0.18s ease-out;
 }
 
 @keyframes rise {
   from {
-    opacity: 0;
     transform: translateY(0.5rem);
   }
 }

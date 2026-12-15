@@ -13,6 +13,8 @@ import { getI18n } from "@/lib/i18n/server";
 // Rendered fully on the server for every request, so it is current and works without JavaScript (SPEC-004 §9.1 #5).
 export const instant = false;
 
+const CUISINES_SHOWN = 12;
+
 export async function generateMetadata() {
   const { t } = await getI18n();
   return { ...(await pageMetadata("app.fullName", "")), title: { absolute: t("app.fullName") } };
@@ -25,6 +27,21 @@ export default async function HomePage() {
     publicGet<Cuisine[]>("/cuisines"),
   ]);
   const collator = new Intl.Collator(locale);
+  const sorted = [...cuisines].sort((a, b) => collator.compare(cuisineName(a, locale), cuisineName(b, locale)));
+  const chips = (list: Cuisine[]) => (
+    <ul className="mt-4 flex flex-wrap gap-2">
+      {list.map((c) => (
+        <li key={c.id}>
+          <Link
+            href={href(`/restaurants?cuisine=${c.slug}`)}
+            className="inline-block rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-medium transition-colors hover:border-orange-700 hover:bg-orange-50 hover:text-orange-900"
+          >
+            {cuisineName(c, locale)}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <>
@@ -49,20 +66,20 @@ export default async function HomePage() {
             <h2 id="cuisines-heading" className="font-serif text-2xl tracking-tight">
               {t("home.cuisines")}
             </h2>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {[...cuisines]
-                .sort((a, b) => collator.compare(cuisineName(a, locale), cuisineName(b, locale)))
-                .map((c) => (
-                  <li key={c.id}>
-                    <Link
-                      href={href(`/restaurants?cuisine=${c.slug}`)}
-                      className="inline-block rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-medium transition-colors hover:border-orange-700 hover:bg-orange-50 hover:text-orange-900"
-                    >
-                      {cuisineName(c, locale)}
-                    </Link>
-                  </li>
-                ))}
-            </ul>
+            {chips(sorted.slice(0, CUISINES_SHOWN))}
+            {sorted.length > CUISINES_SHOWN && (
+              <details className="group mt-3">
+                <summary className="inline-block rounded-full px-4 py-2 text-sm font-medium text-orange-800 hover:bg-orange-50">
+                  {t("home.moreCuisines", { count: sorted.length - CUISINES_SHOWN })}{" "}
+                  <span aria-hidden="true" className="inline-block transition group-open:rotate-180">
+                    ▾
+                  </span>
+                </summary>
+                <div className="max-h-72 overflow-y-auto p-1">
+                  {chips(sorted.slice(CUISINES_SHOWN))}
+                </div>
+              </details>
+            )}
           </nav>
         )}
 

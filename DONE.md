@@ -140,3 +140,9 @@
 - **Work:** styling and layout of the customer, owner and admin screens in `apps/web`. No API, route or behaviour changes.
 - **Verification:** `docs/verify/VERIFY-2026-12-15-chore-018-ui-polish.md`.
 - **Verified by:** Claude (Sonnet 5.5)
+
+## 2026-12-15 - CHORE-019 shorter cuisine list on the home page
+- **Req IDs:** CHORE-019 (NFR-006)
+- **Work:** first 12 cuisines shown, the rest behind a disclosure; dialog animation no longer fades.
+- **Verification:** `docs/verify/VERIFY-2026-12-15-chore-018-ui-polish.md` §6.
+- **Verified by:** Claude (Sonnet 5.5)

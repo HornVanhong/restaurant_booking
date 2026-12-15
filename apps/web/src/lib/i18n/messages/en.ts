@@ -36,6 +36,7 @@ export const en = {
     intro: "Discover restaurants and reserve a table online.",
     newest: "Newest restaurants",
     cuisines: "Browse by cuisine",
+    moreCuisines: "Show {count} more",
     listYourRestaurant: "List your restaurant",
     none: "No restaurants are published yet.",
     seeAll: "See all restaurants",

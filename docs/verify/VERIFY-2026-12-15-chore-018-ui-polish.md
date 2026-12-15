@@ -37,3 +37,10 @@ Made-up demo data in a temporary database. Customer, owner and admin pages, in `
 ## 5. Verdict
 
 - [x] No regression found by the automated checks. NFR statuses are unchanged.
+
+## 6. Follow-up: CHORE-019 (2026-12-15)
+
+- The home page listed every cuisine. It now shows the first 12; the rest open with "Show N more".
+- The first full run failed TC-116: axe scanned the cancel dialog while the new fade-in left it half transparent. The dialog now slides without fading.
+- After both: lint and typecheck clean, 143 unit tests, `npm run test:e2e` on an empty database: 128 passed (one new test, desktop and mobile).
+- The new Khmer string belongs to the native-speaker review (CHORE-013).

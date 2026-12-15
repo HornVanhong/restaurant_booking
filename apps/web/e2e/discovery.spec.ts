@@ -30,6 +30,16 @@ test.beforeEach(async ({ page }) => requireApi(page));
 
 const results = (page: import("@playwright/test").Page) => page.getByRole("main").getByRole("heading", { level: 3 });
 
+test("the home page shows twelve cuisines and keeps the rest one click away", async ({ page, request }) => {
+  const seed = new Seed(request);
+  for (let i = 0; i < 13; i++) await seed.cuisine(`Zed ${token()}`);
+  await page.goto("/en");
+  const nav = page.getByRole("navigation", { name: "Browse by cuisine" });
+  await expect(nav.getByRole("link")).toHaveCount(12);
+  await nav.getByText(/^Show \d+ more/).click();
+  expect(await nav.getByRole("link").count()).toBeGreaterThan(12);
+});
+
 test("TC-108: search and filters list only matching approved restaurants", async ({ page }) => {
   await page.goto("/en");
   await page.getByRole("searchbox", { name: "Name or keyword" }).fill(word);
