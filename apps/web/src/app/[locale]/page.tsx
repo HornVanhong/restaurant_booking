@@ -255,60 +255,76 @@ export default async function HomePage() {
           )}
         </section>
 
-        <div className="mt-14 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <section
-            aria-labelledby="owner-heading"
-            className="group/offer reveal relative isolate overflow-hidden rounded-3xl bg-orange-50 ring-1 ring-orange-100"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/offer.jpg"
-              alt=""
-              loading="lazy"
-              className="absolute inset-y-0 right-0 -z-10 hidden h-full w-[45%] object-cover [-webkit-mask-image:linear-gradient(to_right,transparent,black_35%)] [mask-image:linear-gradient(to_right,transparent,black_35%)] transition-transform duration-[1200ms] ease-(--ease-soft) group-hover/offer:scale-105 sm:block"
-            />
-            <div className="max-w-sm px-6 py-10 sm:px-10">
-              <p className="text-sm font-bold tracking-wide text-orange-700 uppercase">{t("footer.business")}</p>
+        <section
+          aria-labelledby="owner-heading"
+          className="group/offer reveal relative isolate mt-14 overflow-hidden rounded-[2rem] bg-stone-900 text-white shadow-lift"
+        >
+          {/* Decoration: soft orange light in two corners. */}
+          <span
+            aria-hidden="true"
+            className="absolute -top-28 -left-20 -z-10 size-80 rounded-full bg-orange-600/30 blur-3xl"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute -right-24 -bottom-32 -z-10 size-96 rounded-full bg-amber-500/15 blur-3xl"
+          />
+          <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
+            <div className="order-last px-6 pt-6 pb-8 sm:px-10 lg:order-first lg:px-12 lg:py-14">
+              <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-bold tracking-wide text-orange-300 uppercase ring-1 ring-white/15">
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-orange-400" />
+                {t("footer.business")}
+              </p>
               <h2
                 id="owner-heading"
-                className="mt-2 text-3xl font-extrabold tracking-tight text-balance text-stone-900"
+                className="mt-4 max-w-md text-3xl font-extrabold tracking-tight text-balance sm:text-4xl"
               >
                 {t("home.ownerTitle")}
               </h2>
-              <p className="mt-3 text-stone-700">{t("home.ownerBody")}</p>
+              <p className="mt-4 max-w-md text-lg text-stone-300">{t("home.ownerBody")}</p>
               <Link
                 href={href("/register?type=owner")}
-                className="group/cta motion-shine mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-orange-700 px-6 text-sm font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-orange-800 hover:shadow-lg hover:shadow-orange-700/25 active:translate-y-0"
+                className="group/cta motion-shine mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-orange-500 px-7 font-bold text-stone-950 shadow-lg shadow-orange-950/40 transition duration-200 hover:-translate-y-0.5 hover:bg-orange-400 active:translate-y-0"
               >
                 {t("home.listYourRestaurant")}
                 <ArrowIcon className="size-4 transition-transform duration-200 group-hover/cta:translate-x-1" />
               </Link>
             </div>
-          </section>
+            <div className="relative order-first h-48 overflow-hidden sm:h-64 lg:order-last lg:h-auto">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/offer.jpg"
+                alt=""
+                loading="lazy"
+                className="absolute inset-0 size-full object-cover [-webkit-mask-image:linear-gradient(to_bottom,black_60%,transparent)] [mask-image:linear-gradient(to_bottom,black_60%,transparent)] transition-transform duration-[1200ms] ease-(--ease-soft) group-hover/offer:scale-105 lg:[-webkit-mask-image:linear-gradient(to_right,transparent,black_30%)] lg:[mask-image:linear-gradient(to_right,transparent,black_30%)]"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 hidden h-1/3 bg-linear-to-t from-stone-900 lg:block"
+              />
+            </div>
+          </div>
 
-          <section
-            aria-labelledby="why-heading"
-            className="reveal rounded-3xl bg-white p-6 shadow-card ring-1 ring-stone-200"
-            style={{ "--i": 1 } as React.CSSProperties}
-          >
-            <h2 id="why-heading" className="sr-only">
-              {t("home.whyTitle")}
-            </h2>
-            <ul className="grid h-full gap-5 sm:grid-cols-3 lg:grid-cols-1">
-              {benefits.map(({ key, Icon }) => (
-                <li key={key} className="group/why flex gap-4">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-orange-600 transition duration-300 ease-(--ease-spring) group-hover/why:-rotate-6 group-hover/why:bg-orange-100">
-                    <Icon className="size-6" />
-                  </span>
-                  <span>
-                    <span className="block font-bold text-stone-900">{t(`home.why.${key}.title`)}</span>
-                    <span className="mt-0.5 block text-sm text-stone-600">{t(`home.why.${key}.body`)}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
+          <h3 id="why-heading" className="sr-only">
+            {t("home.whyTitle")}
+          </h3>
+          <ul aria-labelledby="why-heading" className="grid gap-3 px-6 pb-6 sm:px-10 lg:grid-cols-3 lg:px-12 lg:pb-12">
+            {benefits.map(({ key, Icon }, index) => (
+              <li
+                key={key}
+                className="reveal group/why flex gap-4 rounded-2xl bg-white/6 p-5 ring-1 ring-white/10 transition duration-300 ease-(--ease-soft) hover:-translate-y-1 hover:bg-white/10 hover:ring-orange-400/40"
+                style={{ "--i": index } as React.CSSProperties}
+              >
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300 ring-1 ring-orange-400/30 transition duration-300 ease-(--ease-spring) group-hover/why:-rotate-6">
+                  <Icon className="size-6" />
+                </span>
+                <span>
+                  <span className="block font-bold">{t(`home.why.${key}.title`)}</span>
+                  <span className="mt-1 block text-sm text-stone-300">{t(`home.why.${key}.body`)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </>
   );

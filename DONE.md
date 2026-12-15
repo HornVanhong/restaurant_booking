@@ -190,3 +190,9 @@
 - **Work:** the owner banner's photo fades in with a CSS mask instead of a hard edge, the text column stops before the photo, and the Khmer heading uses balanced wrapping.
 - **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §8
 - **Verified by:** Claude (Haiku 5.5)
+
+## 2026-12-15 - CHORE-028 owner section, dark style
+- **Req IDs:** CHORE-028 (NFR-006, NFR-009); replaces the CHORE-027 layout
+- **Work:** the owner banner and the benefits panel became one dark block with the photo fading in and the benefits as cards inside it; stacked on tablets and phones.
+- **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §9
+- **Verified by:** Claude (Sonnet 5.5)

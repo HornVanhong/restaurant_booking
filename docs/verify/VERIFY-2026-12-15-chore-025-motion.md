@@ -132,3 +132,20 @@ The photo on the home page's owner banner ends in a hard edge against the cream 
 | overflow script, 7 pages, 5 widths | no horizontal overflow |
 | screenshots of the Khmer banner at 1440 and 390 px | no hard edge; text clear of the photo |
 | `trace_check.py`, hook tests | OK, OK |
+
+## 9. Follow-up: owner section in a new dark style (CHORE-028, same day)
+
+The owner banner and the separate white benefits panel are now one dark block (`stone-900`) with soft orange light in two corners.
+- **Layout:** an eyebrow pill, the title, the body and an orange button on the left. The photo is on the right on desktop and above the text on phones and tablets, fading into the dark with CSS masks and a bottom gradient. The three benefits are cards inside the block: in a row from 1024 px, stacked below.
+- **Markup:** one `section` landmark with the title `h2`. The benefits sit under a screen-reader-only `h3` and a labelled list, replacing the second `section`.
+- **Content:** the same messages as before; nothing was added or removed.
+- **Tried and dropped:** `word-break: keep-all` on the heading did nothing, because Khmer has no spaces to break at, and it was reverted.
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit`, `npm run lint`, `npm test` | clean; 156 passed (37 files) |
+| `npm run build` | passed |
+| `npm run test:e2e`, empty database | 128 passed (4.5 m); includes axe checks of the Khmer and English home pages |
+| overflow script, 7 pages, 5 widths | no horizontal overflow |
+| screenshots: km 1440, 390, 320 px; en 1440, 768 px | photo fades with no hard edge; text and cards readable |
+| `trace_check.py`, hook tests | OK, OK |
