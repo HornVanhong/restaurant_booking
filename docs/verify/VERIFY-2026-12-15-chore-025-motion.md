@@ -274,3 +274,53 @@ Owner request: use HeroUI (heroui.com) in small parts. Decision recorded: small 
 
 Not measured: the effect on JavaScript bundle size. Not run: HeroUI in a screen reader (TC-120 stays a manual task).
 
+## 16. Aceternity-style motion in four places (CHORE-036, same day)
+
+Owner request: the top four items of the Aceternity UI survey, in order. Forms, the booking panel and the owner and admin tables stay plain. No 3D or canvas effect, no moving border, no meteors.
+
+| # | Where | What it is now |
+|---|---|---|
+| 1 | Restaurant cards, home and `/restaurants` (`HoverGrid`) | One soft orange box behind the grid slides to the card that is pointed at or focused, fades in where it first appears, and goes when the pointer leaves the grid. Touch does not move it. |
+| 2 | Home hero (`Spotlight`) | A cone of white light (20% opacity, blurred) sweeps in once from the top right and stays. It is on wide screens only and on the right, away from the headline. It is an SVG with `aria-hidden`. |
+| 3 | Owner section (`TiltCard`) | The three benefits are a bento grid: the first is a large tile on the left (two rows tall), the other two stack beside it. Each tile leans up to 3 degrees toward the mouse. On a phone the grid is one column. |
+| 4 | Home heading (`HeroTitle`) | The place name flips through the country and four provinces in the visitor's language (Phnom Penh, Siem Reap, Battambang, Kampot), every 3.2 s. A visible "Pause place names" button stops it and becomes "Play place names". |
+
+How each one handles the rules:
+- **Reduced motion:** the heading does not flip and the pause button is not shown; the spotlight and the highlight use no animation; the tilt is off. Under the reduced-motion media query the heading's text is exactly the plain title (tested).
+- **Contrast:** the flipping word keeps the heading's own colour (orange-400) at all times because the change is a clip and a slide, never a fade. The highlight is behind the cards, which keep a white background. The tile text is white or stone-300 on the dark section, as before. The pause button is white on stone-950 at 70%.
+- **Layout jump:** every candidate word is laid, invisibly, in the same grid cell, so the heading is always as wide as the longest word. The heading box was sampled 40 times over 14 s: one size each time at 320 px and 1440 px, in `en` and `km` (en 288x120 and 672x180; km 288x189 and 672x210).
+- **Khmer clipping:** the clip reaches 40% above and below the text and 10% to each side, so stacked Khmer marks are not cut. Checked in screenshots mid-flip, at 1440 and 320 px.
+- **Assistive technology:** the heading's accessible name stays the full sentence with the country (the flipping words are `aria-hidden`); in Khmer the browser adds one space at the place name. The smoke test now checks the accessible name instead of the text content, because the text content has the flipping word in it.
+- **Pause control (WCAG 2.2.2):** a visible button, 44 px tall, reached and operated from the keyboard (tested with Enter).
+
+**Bundle size** (gzip of every script the browser loads, measured with the same script before and after, production build, `/en`):
+
+| Page | Before (`c15b93d`) | First try with the `motion` library | Final |
+|---|---|---|---|
+| Home | 156.1 KB (12 files) | 211.9 KB (+55.8) | **157.4 KB (+1.3)** |
+| `/restaurants` | 154.9 KB | 209.7 KB (+54.8) | **155.4 KB (+0.5)** |
+| `/about` | 153.2 KB | 153.2 KB | 153.2 KB |
+
+The first version used the `motion` library, and its layout animation and exit animation cost about 56 KB on the home page. I replaced all of it with CSS keyframes, CSS transitions and a few lines of script, and removed the dependency (`package.json` and the lockfile are back to HEAD for it). The stylesheet grew from 21.2 KB to 21.6 KB gzip. This is the bundle impact the request asked for: about 1 KB, with no animation library shipped.
+
+**Bugs found and fixed while building:**
+- The hidden accessible copy of the place name had both `relative` and `sr-only`; `relative` won, and it set the grid baseline, so the word sat a line below "in" (heading 234 px tall instead of 180). It is now a plain `sr-only` span.
+- The width-reserving words were text in the heading (`textContent` had all five). They are now drawn by CSS (`before:content-[attr(data-word)]`).
+
+**Tests** (`e2e/motion.spec.ts`, desktop and phone projects, `en` and `km`; 40 of 40 passed over two repeats):
+- the place name changes by itself; the heading size never changes while it does; the accessible name stays; the button pauses (the word holds for 4.2 s), resumes, and works from the keyboard;
+- the bento grid has three tiles, the first is at least 1.5 times taller than the second on wide screens, and a tile tilts while the mouse is over it and returns to 0 when it leaves;
+- the highlight is transparent until a card is pointed at, moves to the next card, goes when the pointer leaves, and shows on keyboard focus (home and `/restaurants`);
+- the spotlight is `aria-hidden` and ignores pointer events;
+- with reduced motion: plain heading text for 3.8 s, no pause button, no spotlight animation, no tilt.
+TC-116 (axe and the 320 px reflow check of `/`, `/restaurants?q=...`, login, register and About, in `en` and `km`) ran in the full suite with all four effects on the page.
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit`, `npx eslint src e2e`, `npm test` | clean; 157 passed |
+| `npm run build` | passed |
+| `npm run test:e2e`, empty database | 152 passed (4.6 m), none failed |
+| `trace_check.py`, hook tests | OK, OK |
+
+Not verified: the pause button and the flipping heading with a screen reader (TC-120 stays a manual task); the Khmer button wording ("ផ្អាកឈ្មោះទីកន្លែង", "ចាក់ឈ្មោះទីកន្លែង") is mine and needs the CHORE-013 native review; the spotlight's effect on the headline's contrast over the photo was checked by eye only, because axe cannot measure text over an image (it is placed on the right and at 20% opacity); a touch device (the tilt and highlight are skipped for touch input, tested only with the phone project's emulated touch).
+

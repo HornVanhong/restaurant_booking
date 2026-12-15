@@ -289,6 +289,59 @@ input[type="date"]:focus-within {
   }
 }
 
+/* Spotlight (CHORE-036): a cone of light that sweeps in once over the hero and stays. */
+@keyframes spotlight {
+  from {
+    opacity: 0;
+    translate: 6% -4%;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.spotlight {
+  animation: spotlight 1.6s var(--ease-soft) 0.4s both;
+}
+
+/* Flipping place name (CHORE-036): the new word rises into view while the old one leaves upward. A clip and a slide,
+   never a fade. The clip reaches past the text on every side so tall Khmer marks are not cut. */
+@keyframes flip-in {
+  from {
+    transform: translateY(0.5em);
+    clip-path: inset(100% -10% -40% -10%);
+  }
+  to {
+    transform: translateY(0);
+    clip-path: inset(-40% -10% -40% -10%);
+  }
+}
+@keyframes flip-out {
+  from {
+    transform: translateY(0);
+    clip-path: inset(-40% -10% -40% -10%);
+  }
+  to {
+    transform: translateY(-0.5em);
+    clip-path: inset(-40% -10% 100% -10%);
+  }
+}
+.flip-in {
+  animation: flip-in 550ms var(--ease-soft) both;
+}
+.flip-out {
+  animation: flip-out 550ms var(--ease-soft) both;
+}
+
+/* Tilt (CHORE-036): the card leans toward the pointer; TiltCard sets the two angles. */
+.tilt {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition:
+    transform 220ms var(--ease-soft),
+    background-color 300ms var(--ease-soft),
+    box-shadow 300ms var(--ease-soft);
+}
+
 /* Panels of a disclosure (header menus, "show more") slide open. */
 details[open] > :not(summary) {
   animation: rise 0.2s var(--ease-soft);

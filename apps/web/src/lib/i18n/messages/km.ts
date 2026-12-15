@@ -52,6 +52,10 @@ export const km: Messages = {
     allCuisines: "ប្រភេទម្ហូបទាំងអស់",
     scrollBack: "ប្រភេទម្ហូបមុន",
     scrollOn: "ប្រភេទម្ហូបបន្ទាប់",
+    flip: {
+      pause: "ផ្អាកឈ្មោះទីកន្លែង",
+      play: "ចាក់ឈ្មោះទីកន្លែង",
+    },
     slideshow: {
       pause: "ផ្អាករូបភាពផ្ទៃខាងក្រោយ",
       play: "ចាក់រូបភាពផ្ទៃខាងក្រោយ",

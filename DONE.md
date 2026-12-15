@@ -233,3 +233,9 @@
 - **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §15. Full e2e run 132 of 132.
 - **Verified by:** Claude (Sonnet 5.5)
 
+## 2026-12-15 - CHORE-036 Aceternity-style motion in four places
+- **Req IDs:** CHORE-036 (NFR-006, NFR-009)
+- **Work:** a sliding highlight behind restaurant cards (home and `/restaurants`); a spotlight in the home hero; the owner benefits as a bento grid whose tiles lean toward the pointer; the home heading's place name flipping through four provinces, with a visible pause button. All in CSS and small client components; no animation library is shipped.
+- **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §16. Full e2e run 152 of 152.
+- **Verified by:** Claude (Sonnet 5.5)
+

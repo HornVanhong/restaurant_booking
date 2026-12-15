@@ -4,6 +4,7 @@ import { Pagination } from "@/components/discovery/Pagination";
 import { RestaurantCard } from "@/components/discovery/RestaurantCard";
 import { ResultsHeading } from "@/components/discovery/ResultsHeading";
 import { SearchForm } from "@/components/discovery/SearchForm";
+import { HoverGrid } from "@/components/motion/HoverGrid";
 import { emptyClass, textLinkClass, warningClass } from "@/components/ui/styles";
 import { toApiSearch } from "@/lib/api/search";
 import { openStatus } from "@/lib/api/openStatus";
@@ -74,9 +75,13 @@ export default async function RestaurantsPage({ searchParams }: PageProps<"/[loc
             </Link>
           </p>
         ) : (
-          <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {results.items.map((r, index) => (
-              <li key={r.id} className="motion-pop" style={{ "--i": Math.min(index, 8) } as React.CSSProperties}>
+          <HoverGrid
+            className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+            items={results.items.map((r, index) => ({
+              key: r.id,
+              className: "motion-pop",
+              style: { "--i": Math.min(index, 8) } as React.CSSProperties,
+              node: (
                 <RestaurantCard
                   restaurant={r}
                   href={href(`/restaurants/${r.slug}`)}
@@ -84,9 +89,9 @@ export default async function RestaurantsPage({ searchParams }: PageProps<"/[loc
                   t={t}
                   open={open[r.slug]}
                 />
-              </li>
-            ))}
-          </ul>
+              ),
+            }))}
+          />
         )}
         <Pagination page={results.page} totalPages={results.totalPages} hrefFor={pageHref} t={t} />
       </div>

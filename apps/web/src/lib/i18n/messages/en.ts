@@ -47,6 +47,10 @@ export const en = {
     allCuisines: "All cuisines",
     scrollBack: "Previous cuisines",
     scrollOn: "More cuisines",
+    flip: {
+      pause: "Pause place names",
+      play: "Play place names",
+    },
     slideshow: {
       pause: "Pause the background photos",
       play: "Play the background photos",

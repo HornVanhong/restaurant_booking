@@ -1,12 +1,16 @@
 import Link from "next/link";
 
-import { cuisineName } from "@/components/discovery/options";
+import { cuisineName, provinceKey } from "@/components/discovery/options";
 import { RestaurantCard } from "@/components/discovery/RestaurantCard";
 import { SearchForm } from "@/components/discovery/SearchForm";
 import { Carousel } from "@/components/discovery/Carousel";
 import { HeroSlideshow } from "@/components/discovery/HeroSlideshow";
 import { byFeatured, cuisinePhoto } from "@/components/discovery/cuisinePhoto";
 import { ArrowIcon, BoltIcon, ChevronDownIcon, ListIcon, WalletIcon } from "@/components/icons";
+import { HeroTitle } from "@/components/motion/HeroTitle";
+import { HoverGrid } from "@/components/motion/HoverGrid";
+import { Spotlight } from "@/components/motion/Spotlight";
+import { TiltCard } from "@/components/motion/TiltCard";
 import { emptyClass } from "@/components/ui/styles";
 import { openStatus } from "@/lib/api/openStatus";
 import { publicGet } from "@/lib/api/server";
@@ -22,6 +26,17 @@ const CUISINES_SHOWN = 12;
 export async function generateMetadata() {
   const { t } = await getI18n();
   return { ...(await pageMetadata("app.fullName", "")), title: { absolute: t("app.fullName") } };
+}
+
+function HeroIntro({ text }: { text: string }) {
+  return (
+    <p
+      className="motion-enter mt-6 max-w-xl text-lg font-medium text-stone-100 sm:text-xl"
+      style={{ "--i": 1 } as React.CSSProperties}
+    >
+      {text}
+    </p>
+  );
 }
 
 /** A section title with the orange bar in front. */
@@ -75,6 +90,8 @@ export default async function HomePage() {
   const title = t("home.title");
   const place = t("home.titlePlace");
   const at = title.lastIndexOf(place);
+  // The words the place name flips through: the country, then four well-known provinces, in the visitor's language.
+  const words = [place, ...(["KH-12", "KH-17", "KH-2", "KH-7"] as const).map((code) => t(provinceKey(code)))];
   const benefits = [
     { key: "easy", Icon: BoltIcon },
     { key: "nopay", Icon: WalletIcon },
@@ -90,6 +107,8 @@ export default async function HomePage() {
           aria-hidden="true"
           className="absolute inset-0 -z-10 bg-linear-to-r from-stone-950/85 via-stone-950/55 to-stone-950/10 max-lg:bg-stone-950/60"
         />
+        {/* Decoration: a cone of light sweeps in from the top right, away from the headline. Wide screens only. */}
+        <Spotlight className="-top-24 -right-40 hidden h-[130%] w-[78%] opacity-90 lg:block" />
         {/* Decoration on wide screens only: soft lights and a few sparkles drift into place once, then stay still. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 hidden lg:block">
           <span className="motion-drift absolute top-[18%] right-[14%] size-40 rounded-full bg-orange-500/25 blur-3xl" />
@@ -117,39 +136,18 @@ export default async function HomePage() {
         </div>
         <div className="mx-auto w-full max-w-7xl px-4 pt-14 pb-24 sm:px-6 sm:pt-20 sm:pb-32 lg:pt-24">
           <div className="max-w-2xl">
-            <h1 className="motion-enter text-4xl font-extrabold tracking-tight text-balance text-white sm:text-5xl lg:text-6xl">
-              {at < 0 ? (
-                title
-              ) : (
-                <>
-                  {title.slice(0, at)}
-                  <span className="relative inline-block text-orange-400">
-                    {place}
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 200 16"
-                      preserveAspectRatio="none"
-                      className="absolute -bottom-3 left-0 h-3 w-full text-orange-500"
-                    >
-                      <path
-                        d="M3 12C60 3 140 1 197 6"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </span>
-                  {title.slice(at + place.length)}
-                </>
-              )}
-            </h1>
-            <p
-              className="motion-enter mt-6 max-w-xl text-lg font-medium text-stone-100 sm:text-xl"
-              style={{ "--i": 1 } as React.CSSProperties}
-            >
-              {t("home.intro")}
-            </p>
+            {at < 0 ? (
+              <>
+                <h1 className="motion-enter text-4xl font-extrabold tracking-tight text-balance text-white sm:text-5xl lg:text-6xl">
+                  {title}
+                </h1>
+                <HeroIntro text={t("home.intro")} />
+              </>
+            ) : (
+              <HeroTitle before={title.slice(0, at)} after={title.slice(at + place.length)} words={words}>
+                <HeroIntro text={t("home.intro")} />
+              </HeroTitle>
+            )}
           </div>
           <div className="motion-enter mt-10 max-w-4xl" style={{ "--i": 2 } as React.CSSProperties}>
             <SearchForm action={href("/restaurants")} locale={locale} t={t} values={new URLSearchParams()} />
@@ -239,9 +237,13 @@ export default async function HomePage() {
           {newest.items.length === 0 ? (
             <p className={`${emptyClass} mt-5`}>{t("home.none")}</p>
           ) : (
-            <ul className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {newest.items.map((r, index) => (
-                <li key={r.id} className="reveal" style={{ "--i": index % 4 } as React.CSSProperties}>
+            <HoverGrid
+              className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              items={newest.items.map((r, index) => ({
+                key: r.id,
+                className: "reveal",
+                style: { "--i": index % 4 } as React.CSSProperties,
+                node: (
                   <RestaurantCard
                     restaurant={r}
                     href={href(`/restaurants/${r.slug}`)}
@@ -249,9 +251,9 @@ export default async function HomePage() {
                     t={t}
                     open={open[r.slug]}
                   />
-                </li>
-              ))}
-            </ul>
+                ),
+              }))}
+            />
           )}
         </section>
 
@@ -307,20 +309,39 @@ export default async function HomePage() {
           <h3 id="why-heading" className="sr-only">
             {t("home.whyTitle")}
           </h3>
-          <ul aria-labelledby="why-heading" className="grid gap-3 px-6 pb-6 sm:px-10 lg:grid-cols-3 lg:px-12 lg:pb-12">
+          {/* Bento grid: the first benefit is the large tile; the other two stack beside it. Each tile leans a few degrees
+              toward the pointer (mouse only, not with reduced motion). */}
+          <ul
+            aria-labelledby="why-heading"
+            className="grid gap-3 px-6 pb-6 sm:grid-cols-2 sm:px-10 lg:grid-cols-[1.25fr_1fr] lg:grid-rows-2 lg:px-12 lg:pb-12"
+          >
             {benefits.map(({ key, Icon }, index) => (
               <li
                 key={key}
-                className="reveal group/why flex gap-4 rounded-2xl bg-white/6 p-5 ring-1 ring-white/10 transition duration-300 ease-(--ease-soft) hover:-translate-y-1 hover:bg-white/10 hover:ring-orange-400/40"
+                className={`reveal ${index === 0 ? "sm:col-span-2 lg:col-span-1 lg:row-span-2" : ""}`}
                 style={{ "--i": index } as React.CSSProperties}
               >
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300 ring-1 ring-orange-400/30 transition duration-300 ease-(--ease-spring) group-hover/why:-rotate-6">
-                  <Icon className="size-6" />
-                </span>
-                <span>
-                  <span className="block font-bold">{t(`home.why.${key}.title`)}</span>
-                  <span className="mt-1 block text-sm text-stone-300">{t(`home.why.${key}.body`)}</span>
-                </span>
+                <TiltCard
+                  className={`group/why flex h-full gap-4 rounded-2xl bg-white/6 ring-1 ring-white/10 transition-[background-color,box-shadow] duration-300 ease-(--ease-soft) hover:bg-white/10 hover:ring-orange-400/40 ${
+                    index === 0 ? "flex-col justify-end p-6 lg:p-8" : "p-5"
+                  }`}
+                >
+                  <span
+                    className={`flex shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300 ring-1 ring-orange-400/30 transition duration-300 ease-(--ease-spring) group-hover/why:scale-110 group-hover/why:bg-orange-500/25 ${
+                      index === 0 ? "size-14" : "size-11"
+                    }`}
+                  >
+                    <Icon className={index === 0 ? "size-7" : "size-6"} />
+                  </span>
+                  <span>
+                    <span className={`block font-bold ${index === 0 ? "text-xl lg:text-2xl" : ""}`}>
+                      {t(`home.why.${key}.title`)}
+                    </span>
+                    <span className={`mt-1 block text-stone-300 ${index === 0 ? "max-w-sm text-base" : "text-sm"}`}>
+                      {t(`home.why.${key}.body`)}
+                    </span>
+                  </span>
+                </TiltCard>
               </li>
             ))}
           </ul>

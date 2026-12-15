@@ -118,3 +118,10 @@
 - Its defaults are blue accent and a pale muted text (3.9:1 on its tab bar). Override `--accent` and `--muted` after the imports, and cancel the hover opacity fade on tabs, or axe fails colour-contrast.
 - Tabs that switch client state are `Tabs`; links that change the URL (the My reservations page) stay a `<nav>` of links.
 
+## 2026-12-15 - Aceternity-style effects (CHORE-036)
+- Measure the script cost before keeping an animation library. `motion` with layout animation (`layoutId`) added 56 KB gzip to the home page, and with only the animation features still 39 KB. The same effects in CSS keyframes and a few lines of script cost 1.3 KB. Aceternity's components are copy-paste; keep the effect and drop the library when it is only a highlight, a tilt or a word swap.
+- An inline grid takes its baseline from its first in-flow item. Giving a hidden accessible copy `relative` and `sr-only` together made it a 1 px box that pulled the whole flipping word a line down, because `relative` wins over `absolute` in Tailwind's order. Use plain `sr-only` alone.
+- To stop a changing word from moving the lines around it, lay every candidate in the same grid cell and let the cell be as wide as the longest. Draw those candidates with `before:content-[attr(data-word)]` so they are not text in the heading (not selectable, not found, not in `textContent`).
+- A heading whose parts sit in separate boxes gets spaces in its accessible name at the box edges, even in Khmer, which has none. A test comparing the name must allow one optional space there.
+- A test that moves the mouse over an element must scroll it into view first, or the pointer goes outside the window and nothing is hovered. A highlight that slides sideways on a desktop grid slides down on a one-column phone grid.
+
