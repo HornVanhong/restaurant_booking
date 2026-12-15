@@ -34,42 +34,65 @@ async function SiteFooter() {
   const { t, href } = await getI18n();
   const link = "text-stone-300 transition-colors hover:text-white";
   return (
-    <footer className="mt-16 bg-stone-900 text-stone-300">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-[2fr_1fr_1fr]">
-        <div>
-          <p className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-white">
-            <LogoMark className="size-10 text-orange-500" />
-            {t("app.name")}
-          </p>
-          <p className="mt-3 max-w-sm text-sm">{t("footer.tagline")}</p>
+    <footer className="mt-16 text-stone-300">
+      {/* Decorative ripples, unlike the hero's single swell: three short waves, light orange to dark, into the footer. */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 120"
+        preserveAspectRatio="none"
+        className="block h-14 w-full sm:h-20 lg:h-24"
+      >
+        <path
+          d="M0 34C180 10 360 10 540 34S900 58 1080 34S1300 12 1440 26V120H0Z"
+          className="fill-orange-300"
+          opacity="0.5"
+        />
+        <path
+          d="M0 50C120 74 240 74 360 50S600 26 720 50S960 74 1080 50S1320 26 1440 50V120H0Z"
+          className="fill-orange-600"
+        />
+        <path
+          d="M0 68C120 46 240 46 360 68S600 90 720 68S960 46 1080 68S1320 90 1440 68V120H0Z"
+          className="fill-stone-900"
+        />
+      </svg>
+      <div className="bg-stone-900">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 pt-4 pb-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-[2fr_1fr_1fr]">
+          <div>
+            <p className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-white">
+              <LogoMark className="size-10 text-orange-500" />
+              {t("app.name")}
+            </p>
+            <p className="mt-3 max-w-sm text-sm">{t("footer.tagline")}</p>
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-white">{t("footer.explore")}</p>
+            <ul className="mt-3 space-y-2 text-sm">
+              <li>
+                <Link href={href("/restaurants")} className={link}>
+                  {t("reservations.findRestaurant")}
+                </Link>
+              </li>
+              <li>
+                <Link href={href("/about")} className={link}>
+                  {t("about.title")}
+                </Link>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-white">{t("footer.business")}</p>
+            <ul className="mt-3 space-y-2 text-sm">
+              <li>
+                <Link href={href("/register?type=owner")} className={link}>
+                  {t("home.listYourRestaurant")}
+                </Link>
+              </li>
+            </ul>
+          </div>
         </div>
-        <div>
-          <p className="text-sm font-semibold text-white">{t("footer.explore")}</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li>
-              <Link href={href("/restaurants")} className={link}>
-                {t("reservations.findRestaurant")}
-              </Link>
-            </li>
-            <li>
-              <Link href={href("/about")} className={link}>
-                {t("about.title")}
-              </Link>
-            </li>
-          </ul>
-        </div>
-        <div>
-          <p className="text-sm font-semibold text-white">{t("footer.business")}</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li>
-              <Link href={href("/register?type=owner")} className={link}>
-                {t("home.listYourRestaurant")}
-              </Link>
-            </li>
-          </ul>
-        </div>
+        <p className="border-t border-stone-800 px-4 py-5 text-center text-sm text-stone-400">{t("footer.payment")}</p>
       </div>
-      <p className="border-t border-stone-800 px-4 py-5 text-center text-sm text-stone-400">{t("footer.payment")}</p>
     </footer>
   );
 }

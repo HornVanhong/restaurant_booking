@@ -101,3 +101,15 @@ The hero's lower edge is now an SVG wave (decorative, `aria-hidden`) in two laye
 | `npm run test:e2e`, empty database | 128 passed (3.8 m) |
 | overflow script, 7 pages, 1440/1280/768/390/360 px | no horizontal overflow |
 | `trace_check.py`, hook tests | OK, OK |
+
+## 10. Footer ripples (same day)
+
+The footer now opens with a decorative SVG (`aria-hidden`) of three short ripples, light orange, orange and the footer's dark stone, unlike the hero's single swell. It is 56 px tall on phones, 80 px at `sm` and 96 px at `lg`. The footer's top padding was reduced to match.
+
+| Command | Result |
+|---|---|
+| `npm run lint`, `npx tsc --noEmit`, `npm test` | clean; 152 passed (36 files) |
+| `npm run build` | passed |
+| `npm run test:e2e`, empty database | 128 passed (4.2 m) |
+| overflow script, 7 pages, 1440/1280/768/390/360 px | no horizontal overflow |
+| `trace_check.py`, hook tests | OK, OK |
