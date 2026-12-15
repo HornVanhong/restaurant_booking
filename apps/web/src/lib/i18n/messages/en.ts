@@ -75,6 +75,44 @@ export const en = {
     guestsBody: "Search by cuisine, city and party size, see menus and opening hours, and book a free table. You pay at the restaurant.",
     ownersTitle: "For restaurant owners",
     ownersBody: "List your restaurant after a short review, then manage your profile, menu, tables, opening hours and reservations.",
+    hero: {
+      title: "Discover the Taste of Cambodia",
+      text: "We bring people and exceptional dining experiences together. Discover restaurants, explore local flavors, and reserve your perfect table.",
+      explore: "Explore Restaurants",
+      story: "Discover Our Story",
+    },
+    story: {
+      label: "Our story",
+      title: "Bringing guests and restaurants together.",
+    },
+    mission: {
+      label: "Our mission",
+      title: "Making Every Dining Experience Special.",
+      text: "We make it simple to find a restaurant you will enjoy and to reserve a table, in Khmer or English.",
+    },
+    why: {
+      title: "Why choose us",
+      discover: {
+        title: "Discover Great Restaurants",
+        body: "Search by cuisine, city and party size, and see menus and opening hours before you book.",
+      },
+      reserve: {
+        title: "Easy Online Reservations",
+        body: "Book a free table online. You pay at the restaurant.",
+      },
+      enjoy: {
+        title: "Enjoy Memorable Dining Experiences",
+        body: "Choose your time and party size, then simply enjoy your meal.",
+      },
+    },
+    stats: {
+      label: "The platform in numbers",
+      restaurants: "Restaurants",
+    },
+    cta: {
+      title: "Your Next Great Dining Experience Starts Here.",
+      text: "Explore restaurants and find the perfect table for your next meal.",
+    },
   },
   search: {
     openNow: "Open now",

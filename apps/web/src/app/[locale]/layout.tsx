@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Noto_Sans_Khmer, Plus_Jakarta_Sans } from "next/font/google";
+import { Noto_Sans_Khmer, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
 
 import { AuthProvider } from "@/components/auth/AuthProvider";
@@ -16,6 +16,9 @@ import "../globals.css";
 const sans = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"] });
 // Only Khmer pages use it, so English pages don't preload it.
 const khmer = Noto_Sans_Khmer({ variable: "--font-noto-khmer", subsets: ["khmer", "latin"], preload: false });
+
+// The About page headline (CHORE-030). Latin only, and fetched only by pages that show it.
+const editorial = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"], preload: false });
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -100,7 +103,7 @@ async function SiteFooter() {
 export default async function RootLayout({ children }: LayoutProps<"/[locale]">) {
   const { locale, t } = await getI18n();
   return (
-    <html lang={locale} className={`${sans.variable} ${khmer.variable} h-full antialiased`}>
+    <html lang={locale} className={`${sans.variable} ${khmer.variable} ${editorial.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans text-stone-900">
         <I18nProvider locale={locale} messages={getMessages(locale)}>
           <AuthProvider>

@@ -43,7 +43,7 @@ for (const locale of LOCALES) {
   const messages = catalogs[locale];
 
   test(`TC-116: public pages have no detectable WCAG violations (${locale})`, async ({ page }) => {
-    for (const path of ["", `/restaurants?q=${word}`, "/login", "/register"]) {
+    for (const path of ["", `/restaurants?q=${word}`, "/login", "/register", "/about"]) {
       await page.goto(`/${locale}${path}`);
       await expectAccessiblePage(page);
     }

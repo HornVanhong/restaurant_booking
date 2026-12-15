@@ -202,3 +202,9 @@
 - **Work:** new reservation card (orange date tile, icons, whole-card link, two columns on desktop); the Khmer month on the tile, which showed English.
 - **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §10. The full e2e run had one BUG-005 failure (TC-144, an owner page), recorded there.
 - **Verified by:** Claude (Sonnet 5.5)
+
+## 2026-12-15 - CHORE-030 About page, premium editorial redesign
+- **Req IDs:** CHORE-030 (NFR-006, NFR-009)
+- **Work:** new About page (hero, story, mission, three feature cards, real restaurant count, closing call to action); ivory, forest and terracotta palette; Playfair headline font; Khmer text added (needs the native-speaker review, CHORE-013); `/about` added to the axe test.
+- **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §11. The full e2e run had two BUG-005 failures that passed on re-run.
+- **Verified by:** Claude (Sonnet 5.5)

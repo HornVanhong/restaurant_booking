@@ -169,3 +169,27 @@ Owner screenshot of `/km/account/reservations`: "I want this UI better than". Th
 | `trace_check.py`, hook tests | OK, OK |
 
 The accessibility checks (TC-116, in both languages, including this page and the reservation detail page) passed in the full run. The full suite was not green: BUG-005 failed once, so this is not a clean 128/128.
+
+## 11. About page redesign (CHORE-030, same day)
+
+Owner brief: a premium editorial About page, "Premium Editorial + Modern Cambodian Hospitality", in the ivory, forest green and terracotta palette.
+- **Sections:** hero (arch photo, inset photo and a round photo, two buttons), our story, our mission on forest green, three feature cards, a real restaurant count, and a closing call to action over a photo. Each is its own labelled `section`; the page keeps one `h1`.
+- **Content:** the existing About copy (lead, for guests, for owners) is kept in the story section. Headlines and button labels are the brief's. New short texts (mission, the three cards, the closing line) only restate what the platform already does: search, free online booking, pay at the restaurant, Khmer and English. No history, dates, awards or claims were added.
+- **Statistics:** only the number of published restaurants is public (`GET /restaurants`, `totalElements`; 9 on the demo data). Customers and reservations are admin-only, so they are not shown. The count is rendered by the server and counts up once in view; under reduced motion, or without scripts, it is simply the number. It is hidden if the request fails or the count is 0.
+- **Palette and contrast:** terracotta `#C65D35` is only 3.9:1 on ivory, so text and buttons use `#B4502B` (4.8:1 on ivory, 5.1:1 with white text) and `#C65D35` stays on shapes. Muted text `#77716A` is 4.5:1 on ivory. On forest green, labels use `#E58A63` (4.6:1).
+- **Type:** Playfair Display for Latin headlines (`next/font`, self-hosted, no new dependency; `preload: false`). Khmer headlines keep Noto Sans Khmer with letter spacing 0 and a tighter line height.
+- **Motion:** the existing CSS system, no Motion/Framer dependency: staggered load entrances for the hero, scroll-driven reveals for images, cards and headings, a slow photo zoom and card lift on hover. Reduced motion turns all of it off.
+- **Page background:** the page is ivory down to the footer wave (`body:has([data-ivory])`), so there is no colour seam above the footer.
+- **Khmer:** all new keys exist in `km.ts`. They are my wording and belong to the native-speaker review that gates launch (CHORE-013). The browser can still break "ភោជនីយ/ដ្ឋាន" across two lines (see §8).
+- **Test added:** `/about` joins the public pages in the TC-116 axe test, in both languages.
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit`, `npx eslint src e2e`, `npm test` | clean; 157 passed |
+| `npm run build` | passed |
+| `npm run test:e2e`, empty database | 126 passed, 2 failed (4.3 m): TC-178 and TC-144, both the BUG-005 language click. Re-run: 6 of 6 passed. TC-116 passed in both languages, now including `/about` |
+| page width check at 360, 390, 768, 1280, 1440 px (`scrollWidth` equals the viewport) | no horizontal overflow |
+| screenshots: en 1440, 768, 390; km 1440, 1280, 390, 360 | layout reads correctly; Khmer headings readable |
+| `trace_check.py`, hook tests | OK, OK |
+
+The full suite was not green: two BUG-005 failures, then green on re-run.

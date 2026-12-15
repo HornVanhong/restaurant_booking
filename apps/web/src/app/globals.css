@@ -6,6 +6,14 @@
   /* Brand orange #F97316 (orange-500) marks the logo and accents. Text and white-on-orange buttons use orange-700
      (#C2410C), the nearest shade with 4.5:1 contrast on white (NFR-006). */
   --color-paper: #fafaf9;
+  /* About page palette (CHORE-030). Text on ivory uses terracotta-deep (4.8:1); terracotta itself is for large shapes. */
+  --color-ivory: #faf7f2;
+  --color-forest: #243d32;
+  --color-terracotta: #c65d35;
+  --color-terracotta-deep: #b4502b;
+  --color-charcoal: #24211e;
+  --color-taupe: #77716a;
+  --font-editorial: var(--font-playfair), Georgia, serif;
   --shadow-card: 0 1px 2px rgb(28 25 23 / 0.04), 0 2px 10px -4px rgb(28 25 23 / 0.06);
   --shadow-lift: 0 2px 6px rgb(28 25 23 / 0.06), 0 18px 36px -14px rgb(28 25 23 / 0.22);
   /* Motion system (CHORE-025). Micro-interactions 150-250 ms, cards 300 ms, images 500 ms, sections 700 ms. */
@@ -20,6 +28,19 @@
   }
   body {
     background: var(--color-paper);
+  }
+  /* The About page is ivory all the way down, so the footer's wave sits on the same colour (CHORE-030). */
+  body:has([data-ivory]) {
+    background: var(--color-ivory);
+  }
+  .font-editorial {
+    font-family: var(--font-editorial);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .eyebrow {
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
   }
   .font-display {
     font-weight: 700;
@@ -258,8 +279,19 @@ details[open] > :not(summary) {
 /* Khmer needs its own font and more line height, or vowel signs above and below get clipped (NFR-009). */
 :lang(km),
 :lang(km) .font-sans,
-:lang(km) .font-display {
+:lang(km) .font-display,
+:lang(km) .font-editorial {
   font-family: var(--font-noto-khmer), var(--font-jakarta), sans-serif;
+}
+
+:lang(km) .eyebrow,
+:lang(km) .font-editorial {
+  letter-spacing: 0;
+}
+
+/* Khmer headlines: the 1.75 line height above suits body text, but is far too loose at this size. */
+:lang(km) .font-editorial {
+  line-height: 1.4;
 }
 
 :lang(km) :is(h1, h2, h3, h4, p, li, td, th, dt, dd, label, legend, a, span, div, button, input, select, textarea) {
