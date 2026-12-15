@@ -50,7 +50,6 @@ export const en = {
     slideshow: {
       pause: "Pause the background photos",
       play: "Play the background photos",
-      photo: "Show background photo {number} of {total}",
     },
     whyTitle: "Why book with us",
     why: {

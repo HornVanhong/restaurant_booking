@@ -106,3 +106,16 @@ Hook tests: `OK`.
 | `trace_check.py`, hook tests | OK, OK |
 
 The unused `.motion-photo` rule was removed after these runs; `npm run build` passed again afterwards.
+
+## 7. Follow-up: slideshow controls hidden (same day)
+
+The owner asked to remove the visible dots and pause bar. WCAG 2.2.2 (NFR-006) still needs a way to stop content that changes on its own, so the pause/play button stays but is visually hidden until it has keyboard focus. It then appears in the hero's top-right corner. Reduced motion still starts the slideshow paused. The per-photo buttons and their message were removed.
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit`, `npx eslint src`, `npm test` | clean; 156 passed (37 files), 4 in `HeroSlideshow.test.tsx` |
+| `npm run build` | passed |
+| `npm run test:e2e`, empty database | 128 passed (3.4 m) |
+| overflow script, 7 pages, 5 widths | no horizontal overflow |
+| screenshot with the button focused | the button shows top-right with its label |
+| `trace_check.py`, hook tests | OK, OK |

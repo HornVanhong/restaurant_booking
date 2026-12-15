@@ -181,5 +181,6 @@
 ## 2026-12-15 - CHORE-026 home hero slideshow
 - **Req IDs:** CHORE-026 (NFR-006, NFR-011)
 - **Work:** the home hero background cross-fades every 7 seconds between four local photos (Angkor Wat, Phnom Penh riverside, the Royal Palace at night, a candle-lit dinner), each with a slow zoom. There is a pause/play button and a button per photo (WCAG 2.2.2). The slideshow starts paused under reduced motion and does not advance in a hidden tab. A photo is fetched only when it is shown or, while playing, next.
-- **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §6
+- **Work (follow-up):** at the owner's request the visible dots and pause bar were removed; the pause button now appears only on keyboard focus (WCAG 2.2.2).
+- **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §6, §7
 - **Verified by:** Claude (Opus 5.5)

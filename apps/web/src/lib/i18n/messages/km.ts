@@ -55,7 +55,6 @@ export const km: Messages = {
     slideshow: {
       pause: "ផ្អាករូបភាពផ្ទៃខាងក្រោយ",
       play: "ចាក់រូបភាពផ្ទៃខាងក្រោយ",
-      photo: "បង្ហាញរូបភាពផ្ទៃខាងក្រោយទី {number} ក្នុងចំណោម {total}",
     },
     whyTitle: "ហេតុអ្វីកក់ជាមួយយើង",
     why: {
