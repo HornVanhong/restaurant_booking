@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ArrowIcon, MapPinIcon, PlateIcon } from "@/components/icons";
+import { MapPinIcon, PlateIcon } from "@/components/icons";
 import type { RestaurantSummary } from "@/lib/api/types";
 import type { Locale } from "@/lib/i18n/config";
 import type { Translate } from "@/lib/i18n/translate";
@@ -28,7 +28,7 @@ export function RestaurantCard({ restaurant: r, href, locale, t }: Props) {
   const place = [r.locality, r.province && t(provinceKey(r.province.code))].filter(Boolean).join(", ");
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lift motion-reduce:hover:translate-y-0">
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-100">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100">
         {r.coverImage ? (
           // Served by the API at its stored size; next/image would only add a second proxy hop.
           // eslint-disable-next-line @next/next/no-img-element
@@ -44,11 +44,6 @@ export function RestaurantCard({ restaurant: r, href, locale, t }: Props) {
             {t("search.noImage")}
           </div>
         )}
-        {r.priceLevel ? (
-          <p className="absolute top-3 right-3 rounded-full bg-white/95 px-2.5 py-1 text-sm font-semibold text-stone-900 shadow-sm">
-            <PriceLevel level={r.priceLevel} t={t} />
-          </p>
-        ) : null}
       </div>
       <div className="flex flex-1 flex-col p-5">
         <h3 className="text-lg font-bold tracking-tight break-words text-stone-900">
@@ -57,14 +52,23 @@ export function RestaurantCard({ restaurant: r, href, locale, t }: Props) {
             {r.name}
           </Link>
         </h3>
-        {place && (
-          <p className="mt-1.5 flex items-start gap-1.5 text-sm text-stone-600">
-            <MapPinIcon className="mt-0.5 size-4 shrink-0 text-stone-500" />
-            {place}
+        <div className="mt-1.5 flex items-start justify-between gap-3 text-sm">
+          <p className="flex min-w-0 items-start gap-1.5 text-stone-600">
+            {place && (
+              <>
+                <MapPinIcon className="mt-0.5 size-4 shrink-0 text-orange-600" />
+                {place}
+              </>
+            )}
           </p>
-        )}
+          {r.priceLevel ? (
+            <p className="shrink-0 font-bold text-stone-900">
+              <PriceLevel level={r.priceLevel} t={t} />
+            </p>
+          ) : null}
+        </div>
         {r.cuisines.length > 0 && (
-          <ul className="mt-3 flex flex-wrap gap-1.5 text-sm">
+          <ul className="mt-auto flex flex-wrap gap-1.5 pt-4 text-sm">
             {r.cuisines.map((c) => (
               <li key={c.id} className="rounded-full bg-orange-50 px-2.5 py-0.5 font-medium text-orange-800">
                 {cuisineName(c, locale)}
@@ -72,10 +76,6 @@ export function RestaurantCard({ restaurant: r, href, locale, t }: Props) {
             ))}
           </ul>
         )}
-        <p aria-hidden="true" className="mt-auto flex items-center gap-1.5 pt-4 text-sm font-semibold text-orange-700">
-          {t("search.viewDetails")}
-          <ArrowIcon className="size-4 transition motion-safe:group-hover:translate-x-1" />
-        </p>
       </div>
     </article>
   );

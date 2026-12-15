@@ -47,3 +47,19 @@ A production build on port 3100 against the demo database (made-up data). Pages:
 - No reference screenshot was received with the brief.
 - BUG-005 was not re-measured.
 - Manual screen-reader test (CHORE-014) not done.
+
+## 6. Owner's reference style (same day)
+
+The owner sent a reference screenshot. Matched: pin logo with "Cambodia" under the name, filled active tab, globe by the language links, Angkor Wat hero with "Cambodia" in orange and a stroke under it, curved hero edge, one-row search bar with icons, round cuisine photos in tiles, section titles with an orange bar, four cards a row, an offer-style owner banner beside three benefits.
+Left out, because the platform has no data for them: ratings and review counts, "Open now", favourites, the notification bell, special offers, "Secure payment" (no payment is taken) and "24/7 support".
+
+The search button is orange-600 with 19 px bold text: large text needs 3:1, and white on orange-600 is 3.6:1.
+The demo database (made-up data, local only) now has real photos for its six restaurants, uploaded through the owner API. This is not part of the code.
+
+| Command | Result |
+|---|---|
+| `npm run lint`, `npx tsc --noEmit`, `npm test` | clean; 147 passed (35 files) |
+| `npm run build` | passed |
+| `npm run test:e2e`, empty database | 128 passed (4.0 m) |
+| screenshots, 5 widths, 9 pages | no horizontal overflow |
+| `trace_check.py`, hook tests | OK, OK |

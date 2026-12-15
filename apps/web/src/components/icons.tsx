@@ -101,3 +101,30 @@ export const CheckIcon = (p: IconProps) => (
     <path d="m5 12 5 5 9-10" />
   </Icon>
 );
+export const SearchIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
+  </Icon>
+);
+export const UserIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+  </Icon>
+);
+export const BoltIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
+  </Icon>
+);
+/** The brand mark: a map pin with a fork and spoon. */
+export function LogoMark({ className }: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 40 40" fill="none" className={className}>
+      <path d="M20 37s-12-10.4-12-20a12 12 0 0 1 24 0c0 9.6-12 20-12 20z" fill="currentColor" />
+      <circle cx="20" cy="17" r="6.5" fill="white" />
+      <path d="M3 6v7a2.5 2.5 0 0 0 2.5 2.5V28M3 6v5m2.5-5v5M8 6v7a2.5 2.5 0 0 1-2.5 2.5M37 28V6c-2.5 1.6-3.5 5-3.5 10H37" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}

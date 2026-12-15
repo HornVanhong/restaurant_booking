@@ -6,9 +6,9 @@ platform: restaurants show only the photos their owners upload. Every file is fr
 
 | File | Unsplash photo |
 |---|---|
-| `hero.jpg`, `hero-sm.jpg` | https://unsplash.com/photos/f-LMDUrne7Y |
+| `hero.jpg`, `hero-sm.jpg` (Angkor Wat at sunset) | https://unsplash.com/photos/lrG4nki2kYM |
 | `dining.jpg` | https://unsplash.com/photos/4OcwZ7SwsJI |
-| `terrace.jpg` | https://unsplash.com/photos/NbCSwr_ttD8 |
+| `offer.jpg` | https://unsplash.com/photos/Ez2eH_YQHGI |
 | `about.jpg` | https://unsplash.com/photos/rrmWPnF7Lfc |
 | `cuisines/khmer.jpg` | https://unsplash.com/photos/_33r6H_hiz4 |
 | `cuisines/italian.jpg` | https://unsplash.com/photos/_3dTLrMwiW8 |

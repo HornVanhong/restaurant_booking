@@ -41,13 +41,15 @@ export const en = {
     pageOf: "Page {page} of {total}",
   },
   home: {
+    titlePlace: "Cambodia",
+    searchPlaceholder: "e.g. Khmer food, café",
+    viewAll: "View all",
     allCuisines: "All cuisines",
     scrollBack: "Previous cuisines",
     scrollOn: "More cuisines",
     whyTitle: "Why book with us",
     why: {
       easy: { title: "Easy online reservations", body: "Pick a date, a time and your party size, and your table is booked in moments." },
-      local: { title: "Discover local restaurants", body: "Browse restaurants across Cambodia by cuisine, city and price." },
       nopay: { title: "No payment online", body: "You pay at the restaurant. We never ask for card details." },
       manage: { title: "Manage your bookings", body: "See your upcoming reservations and cancel online before the restaurant’s deadline." },
     },
@@ -71,7 +73,6 @@ export const en = {
     ownersBody: "List your restaurant after a short review, then manage your profile, menu, tables, opening hours and reservations.",
   },
   search: {
-    viewDetails: "View details",
     title: "Restaurants",
     formLabel: "Search restaurants",
     name: "Name or keyword",

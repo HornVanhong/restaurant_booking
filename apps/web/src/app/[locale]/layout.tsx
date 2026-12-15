@@ -3,7 +3,7 @@ import { Noto_Sans_Khmer, Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
 
 import { AuthProvider } from "@/components/auth/AuthProvider";
-import { PlateIcon } from "@/components/icons";
+import { LogoMark } from "@/components/icons";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getMessages } from "@/lib/i18n/catalog";
 import { LOCALES } from "@/lib/i18n/config";
@@ -37,13 +37,8 @@ async function SiteFooter() {
     <footer className="mt-16 bg-stone-900 text-stone-300">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-[2fr_1fr_1fr]">
         <div>
-          <p className="flex items-center gap-2.5 text-lg font-bold text-white">
-            <span
-              aria-hidden="true"
-              className="flex size-9 items-center justify-center rounded-xl bg-orange-500 text-white"
-            >
-              <PlateIcon className="size-6" />
-            </span>
+          <p className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-white">
+            <LogoMark className="size-10 text-orange-500" />
             {t("app.name")}
           </p>
           <p className="mt-3 max-w-sm text-sm">{t("footer.tagline")}</p>

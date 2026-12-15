@@ -1,5 +1,6 @@
 import Form from "next/form";
 
+import { MapPinIcon, SearchIcon, UserIcon } from "@/components/icons";
 import { cardClass, controlClass, primaryButtonClass } from "@/components/ui/styles";
 import type { Cuisine } from "@/lib/api/types";
 import type { Locale } from "@/lib/i18n/config";
@@ -14,6 +15,64 @@ interface Props {
   values: URLSearchParams;
   /** Omit for the short form on the home page. */
   cuisines?: Cuisine[];
+}
+
+/** The home page's one-row search bar. Labels stay visible above each value (NFR-006). */
+function HeroSearch({ action, t, values, provinces, parties }: Props & { provinces: [string, string][]; parties: [string, string][] }) {
+  const field = "flex min-w-0 items-center gap-3 rounded-2xl px-4 py-2.5 transition-colors hover:bg-stone-50 lg:rounded-none lg:py-1.5 lg:hover:bg-transparent";
+  const label = "block text-xs font-medium text-stone-600";
+  const control =
+    "mt-0.5 block w-full min-w-0 truncate rounded-md border-0 bg-transparent p-0 text-sm font-semibold text-stone-900 placeholder:font-normal placeholder:text-stone-500";
+  const choice = (name: string, text: string, options: [string, string][], Icon: typeof MapPinIcon) => (
+    <label className={field}>
+      <Icon className="size-5 shrink-0 text-stone-700" />
+      <span className="min-w-0 flex-1">
+        <span className={label}>{text}</span>
+        <select name={name} defaultValue={values.get(name) ?? ""} className={control}>
+          {options.map(([option, optionText]) => (
+            <option key={option} value={option}>
+              {optionText}
+            </option>
+          ))}
+        </select>
+      </span>
+    </label>
+  );
+  return (
+    <Form
+      action={action}
+      role="search"
+      aria-label={t("search.formLabel")}
+      className="grid gap-1 rounded-3xl bg-white p-2 shadow-lift sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_auto] lg:items-center lg:gap-0 lg:rounded-full lg:py-2 lg:pr-2 lg:pl-3 lg:[&>label+label]:border-l lg:[&>label+label]:border-stone-200"
+    >
+      <label className={`${field} sm:col-span-2 lg:col-span-1`}>
+        <SearchIcon className="size-5 shrink-0 text-stone-700" />
+        <span className="min-w-0 flex-1">
+          <span className={label}>{t("search.name")}</span>
+          <input
+            type="search"
+            name="q"
+            maxLength={100}
+            defaultValue={values.get("q") ?? ""}
+            placeholder={t("home.searchPlaceholder")}
+            className={control}
+          />
+        </span>
+      </label>
+      {choice("province", t("search.province"), [["", t("search.anyProvince")], ...provinces], MapPinIcon)}
+      {choice("partySize", t("search.partySize"), [["", t("search.anyParty")], ...parties], UserIcon)}
+      <div className="p-1 sm:col-span-2 lg:col-span-1 lg:p-0 lg:pl-2">
+        {/* 19 px bold is large text, so white on orange-600 needs 3:1 and has 3.6:1 (NFR-006). */}
+        <button
+          type="submit"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-orange-600 px-7 text-[1.1875rem] font-bold text-white shadow-md shadow-orange-600/25 transition hover:bg-orange-700"
+        >
+          <SearchIcon className="size-5" />
+          {t("search.submit")}
+        </button>
+      </div>
+    </Form>
+  );
 }
 
 interface ChoiceProps {
@@ -45,6 +104,7 @@ export function SearchForm({ action, locale, t, values, cuisines }: Props) {
   const provinces = PROVINCE_CODES.map((code): [string, string] => [code, t(provinceKey(code))]).sort(byName);
   const parties = Array.from({ length: 20 }, (_, i): [string, string] => [String(i + 1), String(i + 1)]);
   const value = (name: string) => values.get(name) ?? "";
+  if (!cuisines) return <HeroSearch action={action} locale={locale} t={t} values={values} provinces={provinces} parties={parties} />;
 
   return (
     // Remount when the URL changes, so the fields show the filters that are in effect.
