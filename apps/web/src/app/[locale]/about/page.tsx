@@ -249,13 +249,14 @@ export default async function AboutPage() {
             loading="lazy"
             className="absolute inset-0 -z-20 size-full object-cover"
           />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-charcoal/95 via-charcoal/80 to-charcoal/40" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-charcoal/40 via-charcoal/20 to-transparent" />
           <Rings className="absolute -top-16 -right-16 -z-10 size-72 text-ivory/15" />
-          <div className="max-w-2xl px-6 py-14 sm:px-12 sm:py-20">
+          {/* A glass panel on the photo: the panel, not the photo, carries the text contrast. */}
+          <div className="glass-dark m-4 max-w-2xl rounded-3xl px-6 py-10 sm:m-8 sm:px-10 sm:py-14 lg:m-12">
             <h2 id="cta-title" className="font-editorial text-3xl leading-tight text-balance sm:text-5xl">
               {t("about.cta.title")}
             </h2>
-            <p className="mt-5 text-lg leading-relaxed text-ivory/85">{t("about.cta.text")}</p>
+            <p className="mt-5 text-lg leading-relaxed text-stone-100">{t("about.cta.text")}</p>
             <Link
               href={href("/restaurants")}
               className={`${button} mt-9 bg-ivory text-charcoal hover:-translate-y-0.5 hover:bg-white hover:shadow-lg focus-visible:outline-ivory`}

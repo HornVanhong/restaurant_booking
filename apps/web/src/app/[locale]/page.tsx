@@ -116,7 +116,8 @@ export default async function HomePage() {
           ))}
         </div>
         <div className="mx-auto w-full max-w-7xl px-4 pt-14 pb-24 sm:px-6 sm:pt-20 sm:pb-32 lg:pt-24">
-          <div className="max-w-2xl">
+          {/* Glass over the darkened photo: the scrim behind it keeps the orange word above 4.5:1. */}
+          <div className="glass-dark max-w-2xl rounded-3xl p-6 sm:p-8">
             <h1 className="motion-enter text-4xl font-extrabold tracking-tight text-balance text-white sm:text-5xl lg:text-6xl">
               {at < 0 ? (
                 title
@@ -266,6 +267,10 @@ export default async function HomePage() {
           />
           <span
             aria-hidden="true"
+            className="absolute bottom-10 left-1/3 -z-10 size-72 rounded-full bg-orange-500/25 blur-3xl"
+          />
+          <span
+            aria-hidden="true"
             className="absolute -right-24 -bottom-32 -z-10 size-96 rounded-full bg-amber-500/15 blur-3xl"
           />
           <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
@@ -311,7 +316,7 @@ export default async function HomePage() {
             {benefits.map(({ key, Icon }, index) => (
               <li
                 key={key}
-                className="reveal group/why flex gap-4 rounded-2xl bg-white/6 p-5 ring-1 ring-white/10 transition duration-300 ease-(--ease-soft) hover:-translate-y-1 hover:bg-white/10 hover:ring-orange-400/40"
+                className="reveal glass-frost group/why flex gap-4 rounded-2xl p-5 transition duration-300 ease-(--ease-soft) hover:-translate-y-1 hover:border-orange-400/50"
                 style={{ "--i": index } as React.CSSProperties}
               >
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300 ring-1 ring-orange-400/30 transition duration-300 ease-(--ease-spring) group-hover/why:-rotate-6">

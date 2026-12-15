@@ -20,7 +20,7 @@ interface Props {
 /** The home page's one-row search bar. Labels stay visible above each value (NFR-006). */
 function HeroSearch({ action, t, values, provinces, parties }: Props & { provinces: [string, string][]; parties: [string, string][] }) {
   const field =
-    "group/field flex min-w-0 items-center gap-3 rounded-2xl px-4 py-2.5 transition-colors duration-200 hover:bg-stone-50 focus-within:bg-orange-50/70 lg:rounded-none lg:py-1.5 lg:hover:bg-transparent lg:focus-within:bg-transparent";
+    "group/field flex min-w-0 items-center gap-3 rounded-2xl bg-white px-4 py-2.5 transition-colors duration-200 hover:bg-stone-50 focus-within:bg-orange-50 lg:rounded-full lg:py-2";
   const label = "block text-xs font-medium text-stone-600";
   const control =
     "mt-0.5 block w-full min-w-0 truncate rounded-md border-0 bg-transparent p-0 text-sm font-semibold text-stone-900 placeholder:font-normal placeholder:text-stone-500";
@@ -44,7 +44,7 @@ function HeroSearch({ action, t, values, provinces, parties }: Props & { provinc
       action={action}
       role="search"
       aria-label={t("search.formLabel")}
-      className="grid gap-1 rounded-3xl bg-white p-2 shadow-lift ring-orange-500/30 transition-shadow duration-300 focus-within:ring-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_auto] lg:items-center lg:gap-0 lg:rounded-full lg:py-2 lg:pr-2 lg:pl-3 lg:[&>label+label]:border-l lg:[&>label+label]:border-stone-200"
+      className="glass grid gap-2 rounded-3xl p-2 ring-orange-500/30 transition-shadow duration-300 focus-within:ring-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_auto] lg:items-center lg:rounded-full"
     >
       <label className={`${field} sm:col-span-2 lg:col-span-1`}>
         <SearchIcon className="size-5 shrink-0 text-stone-700 transition-[color,scale] duration-200 group-focus-within/field:scale-110 group-focus-within/field:text-orange-700" />
@@ -62,7 +62,7 @@ function HeroSearch({ action, t, values, provinces, parties }: Props & { provinc
       </label>
       {choice("province", t("search.province"), [["", t("search.anyProvince")], ...provinces], MapPinIcon)}
       {choice("partySize", t("search.partySize"), [["", t("search.anyParty")], ...parties], UserIcon)}
-      <div className="p-1 sm:col-span-2 lg:col-span-1 lg:p-0 lg:pl-2">
+      <div className="sm:col-span-2 lg:col-span-1">
         {/* 19 px bold is large text, so white on orange-600 needs 3:1 and has 3.6:1 (NFR-006). */}
         <button
           type="submit"

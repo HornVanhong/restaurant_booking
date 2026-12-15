@@ -244,3 +244,49 @@ Owner brief: a premium personal dining dashboard at `/account`, after a screensh
 | `trace_check.py`, hook tests | OK, OK |
 
 Not run: a screenshot of the error state (covered by the code path only).
+
+## 14. Glass style (CHORE-033, same day)
+
+Owner decision: apply a shared light and dark glass style to the home hero search bar, the hero text panel and the Open/Closed badges, the owner benefit cards, and the About closing card. Forms, inputs and plain lists stay solid white.
+- **Classes** (`globals.css`, components layer, so utilities can still adjust them):
+  - `.glass`: white at 76% with a 16 px blur. Text must be stone-700 or darker.
+  - `.glass-dark`: near-black at 62%. White text.
+  - `.glass-frost`: white at 9%, for light text on a section that is dark behind it.
+  - `.glass-open` and `.glass-closed` tint `.glass-dark` for the badges.
+- **Where:**
+  - Search bar: a `.glass` frame with a solid white pill for every field (the form stays solid white).
+  - Hero headline and intro: a `.glass-dark` panel over the dark scrim of the photo.
+  - Badges on restaurant cards: `.glass-open` and `.glass-closed`.
+  - Owner benefit cards: `.glass-frost`, with one more soft orange light behind them so the blur shows.
+  - About closing card: the overlay is lighter and the text sits in a `.glass-dark` panel.
+- **Fallbacks:** with no `backdrop-filter`, with `prefers-reduced-transparency: reduce`, or in forced colors, each class is a solid colour and the blur is off.
+- **Worst-case contrast** (computed, then tested):
+
+| Surface | Text | Over pure white | Over pure black |
+|---|---|---|---|
+| `.glass` | stone-700 | 10.3 | 5.8 |
+| `.glass` | stone-900 | 17.5 | 9.8 |
+| `.glass-dark` | white | 5.1 | 19.5 |
+| `.glass-dark` | stone-100 | 4.7 | 17.9 |
+| `.glass-open` | white | 5.7 | 12.1 |
+| `.glass-closed` | white | 6.9 | 18.7 |
+| solid fallbacks | white on emerald-800 7.7; stone-300 on stone-900 11.7 | | |
+
+  The orange word of the home headline (orange-400, 5.0:1) and the lighter greys rely on the darkened photo behind the panel; over pure white they would not hold. The owner cards (`.glass-frost`) rely on their dark section; axe measures them in the normal page scan.
+- **Tests** (`e2e/glass.spec.ts`, both languages, desktop and phone projects):
+  - the blur and the alpha floors are in the computed styles, and every field in the search frame is `rgb(255, 255, 255)`;
+  - with `prefers-reduced-transparency: reduce` emulated (CDP), every glass surface on `/` and `/about` has no blur and an opaque background, and the page passes axe and the 320 px reflow check;
+  - with plain white put behind every glass surface, axe's colour-contrast scan of the glass finds nothing (the orange headline word is excluded, as above).
+- **Bug found by the tests:** the badge tint was an important utility and overrode the solid fallback; it is now two classes with their own fallbacks.
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit`, `npx eslint src e2e`, `npm test` | clean; 157 passed |
+| `npm run build` | passed |
+| `npm run test:e2e`, empty database | 144 passed (4.9 m), none failed. The normal axe scan and 320 px reflow of `/` and `/about` (TC-116, en and km) are in it |
+| `glass.spec.ts`, 2 repeats, both projects | 24 of 24 passed |
+| screenshots: hero en 1440, km 1440 and 320; owner section en 1440 and 320; About card en 1440, km 320 | blur visible, text readable, no sideways scroll |
+| `trace_check.py`, hook tests | OK, OK |
+
+Not run: a browser without `backdrop-filter` (no such browser is installed; the `@supports` rule is read by the test only through the reduced-transparency path). Real devices were not used.
+
