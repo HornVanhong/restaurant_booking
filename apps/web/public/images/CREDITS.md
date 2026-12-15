@@ -1,0 +1,21 @@
+# Image credits
+
+Stock photographs used as decoration in the web app (CHORE-024). They are not pictures of any restaurant on the
+platform: restaurants show only the photos their owners upload. Every file is from Unsplash, under the Unsplash License
+(free to use, including commercially; no attribution required). Files were resized and recompressed for the web.
+
+| File | Unsplash photo |
+|---|---|
+| `hero.jpg`, `hero-sm.jpg` | https://unsplash.com/photos/f-LMDUrne7Y |
+| `dining.jpg` | https://unsplash.com/photos/4OcwZ7SwsJI |
+| `terrace.jpg` | https://unsplash.com/photos/NbCSwr_ttD8 |
+| `about.jpg` | https://unsplash.com/photos/rrmWPnF7Lfc |
+| `cuisines/khmer.jpg` | https://unsplash.com/photos/_33r6H_hiz4 |
+| `cuisines/italian.jpg` | https://unsplash.com/photos/_3dTLrMwiW8 |
+| `cuisines/japanese.jpg` | https://unsplash.com/photos/5KS7T3Gs3CA |
+| `cuisines/chinese.jpg` | https://unsplash.com/photos/0RNqWu4AEVE |
+| `cuisines/seafood.jpg` | https://unsplash.com/photos/hEKN_m0qGMA |
+| `cuisines/vegetarian.jpg` | https://unsplash.com/photos/IGfIGP5ONV0 |
+| `cuisines/fast-food.jpg` | https://unsplash.com/photos/PxJ9zkM2wdA |
+| `cuisines/dessert.jpg` | https://unsplash.com/photos/SfwR4SlW7tE |
+| `cuisines/cafe.jpg` | https://unsplash.com/photos/Ic8RmXGyfNc |

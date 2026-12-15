@@ -92,7 +92,7 @@ export function ReviewForm({ restaurant, date, partySize, startsAt }: Props) {
 
   return (
     <div className="space-y-6">
-      <dl className={`${cardClass} grid gap-4 border-t-4 border-t-orange-800 sm:grid-cols-2`}>
+      <dl className={`${cardClass} grid gap-4 border-t-4 border-t-orange-500 sm:grid-cols-2`}>
         <div>
           <dt className="text-sm text-stone-600">{t("booking.restaurantLabel")}</dt>
           <dd className="font-medium">{restaurant.name}</dd>

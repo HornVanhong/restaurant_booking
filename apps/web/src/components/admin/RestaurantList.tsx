@@ -72,7 +72,7 @@ export function RestaurantList() {
               {page.items.map((r) => (
                 <li key={r.id} className={`${cardClass} space-y-1`}>
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <Link href={href(`/admin/restaurants/${r.id}`)} className={`${textLinkClass} font-serif text-lg break-words`}>
+                    <Link href={href(`/admin/restaurants/${r.id}`)} className={`${textLinkClass} font-display text-lg break-words`}>
                       {r.name}
                     </Link>
                     <RestaurantStatusBadge status={r.status} />

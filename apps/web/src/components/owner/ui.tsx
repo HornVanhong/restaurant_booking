@@ -14,5 +14,5 @@ export function Named({ label, name }: { label: string; name: string }) {
 }
 
 export function PageTitle({ children }: { children: React.ReactNode }) {
-  return <h1 className="font-serif text-2xl tracking-tight break-words sm:text-3xl">{children}</h1>;
+  return <h1 className="font-display text-2xl tracking-tight break-words sm:text-3xl">{children}</h1>;
 }

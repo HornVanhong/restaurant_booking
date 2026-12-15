@@ -34,8 +34,8 @@ export function ReservationItem({ reservation: r }: { reservation: Reservation }
       <DateTile date={r.localDate} locale={locale} active={r.status === "CONFIRMED"} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <p className="font-serif text-xl tracking-tight break-words">
-            <Link href={href(`/restaurants/${r.restaurant.slug}`)} className="hover:text-orange-900 hover:underline">
+          <p className="font-display text-xl tracking-tight break-words">
+            <Link href={href(`/restaurants/${r.restaurant.slug}`)} className="hover:text-orange-800 hover:underline">
               {r.restaurant.name}
             </Link>
           </p>
@@ -64,11 +64,11 @@ function DateTile({ date, locale, active }: { date: string; locale: Locale; acti
     <div
       aria-hidden="true"
       className={`flex w-16 shrink-0 flex-col items-center self-start rounded-xl border py-2 max-[24rem]:hidden ${
-        active ? "border-orange-200 bg-orange-50 text-orange-900" : "border-stone-200 bg-stone-100 text-stone-700"
+        active ? "border-orange-200 bg-orange-50 text-orange-800" : "border-stone-200 bg-stone-100 text-stone-700"
       }`}
     >
       <span className="text-xs font-semibold uppercase">{month}</span>
-      <span className="font-serif text-2xl leading-tight tabular-nums">{Number(date.slice(8))}</span>
+      <span className="font-display text-2xl leading-tight tabular-nums">{Number(date.slice(8))}</span>
     </div>
   );
 }
@@ -97,7 +97,7 @@ function ListContent() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
-      <h1 className="font-serif text-3xl tracking-tight">{t("reservations.title")}</h1>
+      <h1 className="font-display text-3xl tracking-tight">{t("reservations.title")}</h1>
       <nav aria-label={t("reservations.tabs")} className={`${subNavClass} flex flex-wrap gap-1`}>
         {SCOPES.map((s) => (
           <Link

@@ -70,7 +70,7 @@ function Frame({ id, children }: { id: string; children: React.ReactNode }) {
       <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-10 sm:px-6">
         {missing ? (
           <>
-            <h1 className="font-serif text-2xl">{t("owner.notFound")}</h1>
+            <h1 className="font-display text-2xl">{t("owner.notFound")}</h1>
             <p>{back}</p>
           </>
         ) : resource.error ? (
@@ -87,7 +87,7 @@ function Frame({ id, children }: { id: string; children: React.ReactNode }) {
       <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
         <p className="text-sm">{back}</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <p className="font-serif text-2xl tracking-tight break-words">{restaurant.name}</p>
+          <p className="font-display text-2xl tracking-tight break-words">{restaurant.name}</p>
           <RestaurantStatusBadge status={restaurant.status} />
         </div>
         <nav aria-label={t("owner.sections")} className={subNavClass}>

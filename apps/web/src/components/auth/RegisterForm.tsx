@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import { PasswordField } from "@/components/ui/PasswordField";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { textLinkClass } from "@/components/ui/styles";
 import { useFocusFirstInvalid } from "@/components/ui/useFocusFirstInvalid";
@@ -81,11 +82,11 @@ export function RegisterForm() {
       <FormAlert message={formError && t(formError)} />
       <fieldset>
         <legend className="text-sm font-medium text-stone-800">{t("auth.accountType")}</legend>
-        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+        <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
           {ACCOUNT_TYPES.map((type) => (
             <label
               key={type.value}
-              className="flex cursor-pointer gap-3 rounded-lg border border-stone-300 p-3 has-[:checked]:border-amber-700 has-[:checked]:bg-amber-50"
+              className="flex cursor-pointer items-start gap-3 rounded-xl border border-stone-300 bg-stone-50/40 p-4 transition-colors hover:border-stone-400 hover:bg-stone-50 has-[:checked]:border-orange-700 has-[:checked]:bg-orange-50/75 has-[:checked]:ring-1 has-[:checked]:ring-orange-700/20"
             >
               <input
                 type="radio"
@@ -93,34 +94,35 @@ export function RegisterForm() {
                 value={type.value}
                 checked={accountType === type.value}
                 onChange={() => setAccountType(type.value)}
-                className="mt-1 size-4 accent-orange-800"
+                className="mt-1 size-4 shrink-0 accent-orange-700"
               />
-              <span>
+              <span className="min-w-0">
                 <span className="block text-sm font-semibold text-stone-900">{t(type.label)}</span>
-                <span className="block text-sm text-stone-600">{t(type.description)}</span>
+                <span className="mt-1 block text-sm leading-snug text-stone-600">{t(type.description)}</span>
               </span>
             </label>
           ))}
         </div>
       </fieldset>
-      <Field
-        label={t("auth.fullName")}
-        autoComplete="name"
-        value={displayName}
-        onChange={(e) => setDisplayName(e.target.value)}
-        error={errors.displayName && t(errors.displayName)}
-      />
-      <Field
-        label={t("auth.email")}
-        type="email"
-        autoComplete="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        error={errors.email && t(errors.email)}
-      />
-      <Field
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          label={t("auth.fullName")}
+          autoComplete="name"
+          value={displayName}
+          onChange={(e) => setDisplayName(e.target.value)}
+          error={errors.displayName && t(errors.displayName)}
+        />
+        <Field
+          label={t("auth.email")}
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={errors.email && t(errors.email)}
+        />
+      </div>
+      <PasswordField
         label={t("auth.password")}
-        type="password"
         autoComplete="new-password"
         hint={t("auth.passwordHint")}
         value={password}
@@ -136,10 +138,10 @@ export function RegisterForm() {
         onChange={(e) => setPhone(e.target.value)}
         error={errors.phone && t(errors.phone)}
       />
-      <Button type="submit" busy={busy} className="w-full">
+      <Button type="submit" busy={busy} className="w-full py-3">
         {busy ? t("auth.creating") : t("auth.create")}
       </Button>
-      <p className="text-center text-sm text-stone-600">
+      <p className="border-t border-stone-100 pt-4 text-center text-sm text-stone-600">
         {t("auth.haveAccount")}{" "}
         <Link href={next ? `${href("/login")}?next=${encodeURIComponent(next)}` : href("/login")} className={textLinkClass}>
           {t("auth.signIn")}

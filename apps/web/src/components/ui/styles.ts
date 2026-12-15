@@ -9,13 +9,13 @@ export const controlClass =
 const buttonBase =
   "inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-center text-sm font-semibold transition motion-safe:active:translate-y-px";
 
-export const primaryButtonClass = `${buttonBase} bg-orange-800 text-white shadow-sm hover:bg-orange-900`;
+export const primaryButtonClass = `${buttonBase} bg-orange-700 text-white shadow-sm hover:bg-orange-800`;
 export const secondaryButtonClass = `${buttonBase} border border-stone-300 bg-white text-stone-900 hover:border-stone-400 hover:bg-orange-50`;
 
 export const primaryLinkClass = primaryButtonClass;
 export const secondaryLinkClass = secondaryButtonClass;
 export const textLinkClass =
-  "font-medium text-orange-800 underline decoration-orange-800/40 underline-offset-4 hover:decoration-orange-800";
+  "font-medium text-orange-700 underline decoration-orange-700/40 underline-offset-4 hover:decoration-orange-700";
 
 export const badgeClass =
   "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-medium ring-1 ring-inset ring-current/20";
@@ -23,7 +23,7 @@ export const badgeClass =
 /** Section links: the current one has a tint and an underline bar, so it is not told by colour alone. */
 export const subNavClass = "mt-4 rounded-2xl border border-stone-200 bg-white p-1.5 shadow-card";
 export const subNavLinkClass =
-  "block rounded-xl px-3 py-2 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100 aria-[current=page]:bg-orange-50 aria-[current=page]:text-orange-900 aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-orange-800)]";
+  "block rounded-xl px-3 py-2 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100 aria-[current=page]:bg-orange-50 aria-[current=page]:text-orange-800 aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-orange-700)]";
 
 export const alertClass = "rounded-xl border border-l-4 border-red-200 border-l-red-700 bg-red-50 px-4 py-3 text-sm text-red-800";
 export const successClass = "rounded-xl border border-l-4 border-emerald-200 border-l-emerald-700 bg-emerald-50 px-4 py-3 text-sm text-emerald-900";

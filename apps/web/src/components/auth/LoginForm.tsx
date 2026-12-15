@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import { PasswordField } from "@/components/ui/PasswordField";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { textLinkClass } from "@/components/ui/styles";
 import { useFocusFirstInvalid } from "@/components/ui/useFocusFirstInvalid";
@@ -65,18 +66,17 @@ export function LoginForm() {
         onChange={(e) => setEmail(e.target.value)}
         error={errors.email && t(errors.email)}
       />
-      <Field
+      <PasswordField
         label={t("auth.password")}
-        type="password"
         autoComplete="current-password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         error={errors.password && t(errors.password)}
       />
-      <Button type="submit" busy={busy} className="w-full">
+      <Button type="submit" busy={busy} className="w-full py-3">
         {busy ? t("auth.signingIn") : t("nav.signIn")}
       </Button>
-      <p className="text-center text-sm text-stone-600">
+      <p className="border-t border-stone-100 pt-4 text-center text-sm text-stone-600">
         {t("auth.newHere")}{" "}
         <Link href={next ? `${href("/register")}?next=${encodeURIComponent(next)}` : href("/register")} className={textLinkClass}>
           {t("auth.createAccount")}

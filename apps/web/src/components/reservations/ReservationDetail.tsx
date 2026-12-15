@@ -1,5 +1,6 @@
 "use client";
 
+import { BookingSteps } from "@/components/booking/BookingSteps";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -61,7 +62,7 @@ function DetailContent() {
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6">
-      <h1 className="font-serif text-3xl tracking-tight">{t("reservations.detailTitle")}</h1>
+      <h1 className="font-display text-3xl tracking-tight">{t("reservations.detailTitle")}</h1>
       {announcement && (
         <p
           ref={announcementRef}
@@ -114,17 +115,25 @@ function ConfirmedBanner({ reference }: { reference: string }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   return (
-    <div role="status" className="mt-4 rounded-2xl border border-l-4 border-emerald-200 border-l-emerald-700 bg-emerald-50 px-5 py-4">
-      <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold text-emerald-900">
-        {t("booking.confirmed")}
-      </h2>
-      <p className="mt-2">
-        {t("booking.reference")}:{" "}
-        <strong className="inline-block rounded-lg border border-emerald-300 bg-white px-2.5 py-0.5 font-mono text-lg tracking-wider break-all">
-          {reference}
-        </strong>
-      </p>
-    </div>
+    <>
+      <div className="mt-4">
+        <BookingSteps current={3} />
+      </div>
+      <div
+        role="status"
+        className="mt-4 rounded-2xl border border-l-4 border-emerald-200 border-l-emerald-700 bg-emerald-50 px-5 py-4"
+      >
+        <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold text-emerald-900">
+          {t("booking.confirmed")}
+        </h2>
+        <p className="mt-2">
+          {t("booking.reference")}:{" "}
+          <strong className="inline-block rounded-lg border border-emerald-300 bg-white px-2.5 py-0.5 font-mono text-lg tracking-wider break-all">
+            {reference}
+          </strong>
+        </p>
+      </div>
+    </>
   );
 }
 

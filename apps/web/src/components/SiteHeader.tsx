@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect, useRef } from "react";
 
 import { useAuth } from "@/components/auth/AuthProvider";
-import { PlateIcon } from "@/components/icons";
+import { ChevronDownIcon, MenuIcon, PlateIcon } from "@/components/icons";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ROLE_HOME } from "@/lib/auth/types";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -17,9 +17,18 @@ const ROLE_LINK_LABEL = {
 } as const;
 
 const linkClass =
-  "rounded-full px-3.5 py-2 font-medium text-stone-700 transition-colors hover:bg-stone-100 hover:text-stone-900 aria-[current=page]:bg-orange-100 aria-[current=page]:text-orange-900 aria-[current=page]:shadow-[inset_0_0_0_1px_var(--color-orange-300)]";
+  "rounded-full px-3.5 py-2 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100 hover:text-stone-900 aria-[current=page]:bg-orange-50 aria-[current=page]:text-orange-700";
+const menuLinkClass =
+  "block rounded-xl px-3 py-2.5 text-sm font-medium text-stone-800 transition-colors hover:bg-stone-100 aria-[current=page]:bg-orange-50 aria-[current=page]:text-orange-700";
+const panelClass =
+  "absolute right-0 top-full z-50 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-2xl border border-stone-200 bg-white p-2 shadow-lift";
 
-type NavLinkProps = { to: string; exact?: boolean; className?: string; children: React.ReactNode };
+type NavLinkProps = {
+  to: string;
+  exact?: boolean;
+  className?: string;
+  children: React.ReactNode;
+};
 
 function CurrentNavLink({ to, exact, className = linkClass, children }: NavLinkProps) {
   const pathname = usePathname();
@@ -47,69 +56,183 @@ function NavLink(props: NavLinkProps) {
   );
 }
 
+/** Reads the path, so it sits in its own Suspense boundary and never blocks prerendering. */
+function CloseOnNavigation({ target }: { target: React.RefObject<HTMLDetailsElement | null> }) {
+  const pathname = usePathname();
+  useEffect(() => {
+    target.current?.removeAttribute("open");
+  }, [pathname, target]);
+  return null;
+}
+
+/**
+ * A native disclosure: it opens without JavaScript. With JavaScript it also closes on a page change, on Escape and on a
+ * click elsewhere.
+ */
+function Dropdown({
+  summary,
+  summaryClass,
+  children,
+}: {
+  summary: React.ReactNode;
+  summaryClass: string;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const away = (e: PointerEvent) => {
+      if (ref.current?.open && !ref.current.contains(e.target as Node)) ref.current.removeAttribute("open");
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, []);
+  return (
+    <details
+      ref={ref}
+      className="relative"
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && ref.current?.open) {
+          ref.current.removeAttribute("open");
+          ref.current.querySelector("summary")?.focus();
+        }
+      }}
+    >
+      <Suspense fallback={null}>
+        <CloseOnNavigation target={ref} />
+      </Suspense>
+      <summary className={summaryClass}>{summary}</summary>
+      <div className={panelClass}>{children}</div>
+    </details>
+  );
+}
+
 export function SiteHeader() {
   const { status, user, logout } = useAuth();
   const { t, href } = useI18n();
   const router = useRouter();
+  const customer = user?.role === "CUSTOMER";
 
   async function onSignOut() {
     await logout();
     router.replace(href("/"));
   }
 
+  const pageLinks = (className?: string) => (
+    <>
+      <NavLink to={href("/")} exact className={className}>
+        {t("nav.home")}
+      </NavLink>
+      <NavLink to={href("/restaurants")} className={className}>
+        {t("nav.restaurants")}
+      </NavLink>
+      {status === "authenticated" && customer && (
+        <NavLink to={href("/account/reservations")} className={className}>
+          {t("nav.myReservations")}
+        </NavLink>
+      )}
+      <NavLink to={href("/about")} className={className}>
+        {t("nav.about")}
+      </NavLink>
+    </>
+  );
+
   return (
-    <header className="border-t-4 border-b border-t-orange-800 border-b-stone-200 bg-white shadow-card">
-      {/* Narrow: name and language on the first row, links below. Wide: one row. The language switcher is at the far
-          end in both, so it never moves when the session check changes the links beside it (BUG-005). */}
-      <nav
-        aria-label={t("nav.main")}
-        className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6 md:flex"
-      >
-        <Link href={href("/")} className="flex items-center gap-2.5 py-1 font-serif text-lg tracking-tight text-stone-900 max-[24rem]:text-base sm:text-xl">
+    <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+      <nav aria-label={t("nav.main")} className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-6">
+        <Link
+          href={href("/")}
+          className="mr-2 flex shrink-0 items-center gap-2.5 rounded-xl py-1 text-lg font-bold tracking-tight text-stone-900"
+        >
           <span
             aria-hidden="true"
-            className="flex size-9 items-center justify-center rounded-xl bg-linear-to-br from-orange-700 to-orange-900 text-white shadow-sm max-[24rem]:hidden"
+            className="flex size-9 items-center justify-center rounded-xl bg-orange-500 text-white shadow-sm"
           >
             <PlateIcon className="size-6" />
           </span>
-          {t("app.name")}
+          <span className="max-sm:sr-only">{t("app.name")}</span>
         </Link>
-        <div className="col-span-2 row-start-2 flex flex-wrap items-center gap-1 text-sm md:ml-4 md:flex-1">
-          <NavLink to={href("/restaurants")}>{t("nav.restaurants")}</NavLink>
-          <div className="contents md:ml-auto md:flex md:items-center md:gap-1">
-            {status === "authenticated" && user ? (
-              <>
-                {user.role === "CUSTOMER" && (
-                  <NavLink to={href("/account/reservations")}>{t("nav.myReservations")}</NavLink>
+
+        <div className="hidden items-center gap-1 lg:flex">{pageLinks()}</div>
+
+        <div className="ml-auto flex items-center gap-1.5">
+          {status === "authenticated" && user ? (
+            <Dropdown
+              summaryClass="flex items-center gap-2 rounded-full border border-stone-200 py-1 pr-2.5 pl-1 text-sm font-medium text-stone-800 transition-colors hover:border-stone-300 hover:bg-stone-50"
+              summary={
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="flex size-8 items-center justify-center rounded-full bg-orange-500 font-bold text-white"
+                  >
+                    {[...user.displayName.trim()][0]?.toUpperCase()}
+                  </span>
+                  <span className="max-w-32 truncate max-md:sr-only">{user.displayName}</span>
+                  <span className="sr-only">{t("nav.account")}</span>
+                  <ChevronDownIcon className="size-4 text-stone-500" />
+                </>
+              }
+            >
+              <p className="px-3 pt-2 pb-1 text-sm font-semibold break-words text-stone-900">{user.displayName}</p>
+              <p className="px-3 pb-2 text-sm break-all text-stone-600">{user.email}</p>
+              <div className="border-t border-stone-100 pt-1">
+                {customer && (
+                  <NavLink to={href("/account/reservations")} className={menuLinkClass}>
+                    {t("nav.myReservations")}
+                  </NavLink>
                 )}
                 {/* A customer's account area contains their reservations, which have their own link. */}
-                <NavLink to={href(ROLE_HOME[user.role])} exact={user.role === "CUSTOMER"}>
+                <NavLink to={href(ROLE_HOME[user.role])} exact={customer} className={menuLinkClass}>
                   {t(ROLE_LINK_LABEL[user.role])}
                 </NavLink>
+              </div>
+              <div className="mt-1 border-t border-stone-100 pt-1">
                 <button
                   type="button"
                   onClick={onSignOut}
-                  className="rounded-full border border-stone-300 px-4 py-2 font-medium text-stone-900 transition-colors hover:border-orange-700 hover:bg-orange-50 hover:text-orange-900 md:ml-2"
+                  className="block w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium text-red-700 hover:bg-red-50"
                 >
                   {t("nav.signOut")}
                 </button>
-              </>
-            ) : (
-              // Hidden but taking their space while the session is checked, so nothing jumps.
-              <div className={`contents ${status === "loading" ? "invisible" : ""}`}>
-                <NavLink to={href("/login")}>{t("nav.signIn")}</NavLink>
-                <Link
-                  href={href("/register")}
-                  className="rounded-full bg-orange-800 px-4 py-2 font-semibold text-white shadow-sm transition-colors hover:bg-orange-900 md:ml-2"
-                >
-                  {t("nav.createAccount")}
-                </Link>
               </div>
-            )}
+            </Dropdown>
+          ) : (
+            // Hidden but taking their space while the session is checked, so the language links don't move.
+            <div className={`flex items-center gap-1.5 ${status === "loading" ? "invisible" : ""}`}>
+              <NavLink to={href("/login")}>{t("nav.signIn")}</NavLink>
+              <Link
+                href={href("/register")}
+                className="rounded-full bg-orange-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-orange-800 max-sm:hidden"
+              >
+                {t("nav.createAccount")}
+              </Link>
+            </div>
+          )}
+          <div className="ml-1 text-sm">
+            <LanguageSwitcher />
           </div>
-        </div>
-        <div className="col-start-2 row-start-1 text-sm md:border-l md:border-stone-200 md:pl-4">
-          <LanguageSwitcher />
+          <div className="lg:hidden">
+            <Dropdown
+              summaryClass="flex size-10 items-center justify-center rounded-full border border-stone-200 text-stone-800 hover:bg-stone-50"
+              summary={
+                <>
+                  <MenuIcon className="size-5" />
+                  <span className="sr-only">{t("nav.menu")}</span>
+                </>
+              }
+            >
+              {pageLinks(menuLinkClass)}
+              {status !== "authenticated" && (
+                <div className="mt-1 border-t border-stone-100 pt-2 sm:hidden">
+                  <Link
+                    href={href("/register")}
+                    className="block rounded-xl bg-orange-700 px-3 py-2.5 text-center text-sm font-semibold text-white hover:bg-orange-800"
+                  >
+                    {t("nav.createAccount")}
+                  </Link>
+                </div>
+              )}
+            </Dropdown>
+          </div>
         </div>
       </nav>
     </header>

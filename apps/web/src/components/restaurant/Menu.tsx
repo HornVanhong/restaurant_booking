@@ -11,7 +11,7 @@ export function Menu({ menu, locale, t }: { menu: PublicMenu; locale: Locale; t:
     <div className="space-y-6">
       {sections.map((section) => (
         <div key={section.id}>
-          <h3 className="border-b-2 border-orange-200 pb-1 font-serif text-lg break-words">{section.name}</h3>
+          <h3 className="border-b-2 border-orange-200 pb-1 font-display text-lg break-words">{section.name}</h3>
           {section.description && <p className="text-sm text-stone-600">{section.description}</p>}
           <ul className="mt-2 divide-y divide-stone-100">
             {section.items.map((item) => (
@@ -20,7 +20,7 @@ export function Menu({ menu, locale, t }: { menu: PublicMenu; locale: Locale; t:
                   <span className="block font-medium">{item.name}</span>
                   {item.description && <span className="block text-sm text-stone-600">{item.description}</span>}
                 </span>
-                <span className="text-right font-semibold whitespace-nowrap text-orange-900 tabular-nums">{formatMoney(item.price, locale)}</span>
+                <span className="text-right font-semibold whitespace-nowrap text-orange-800 tabular-nums">{formatMoney(item.price, locale)}</span>
               </li>
             ))}
           </ul>

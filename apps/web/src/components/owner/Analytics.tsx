@@ -62,9 +62,9 @@ export function Analytics({ restaurantId, timeZone }: { restaurantId: string; ti
 
 function Tile({ label, value, note }: { label: string; value: number; note?: string }) {
   return (
-    <div className="rounded-2xl border border-stone-200 border-t-4 border-t-orange-800 bg-white p-4 shadow-card">
+    <div className="rounded-2xl border border-stone-200 border-t-4 border-t-orange-500 bg-white p-4 shadow-card">
       <dt className="text-sm text-stone-600">{label}</dt>
-      <dd className="mt-1 font-serif text-3xl font-semibold tabular-nums">{value}</dd>
+      <dd className="mt-1 font-display text-3xl font-semibold tabular-nums">{value}</dd>
       {note && <dd className="mt-1 text-sm text-stone-600">{note}</dd>}
     </div>
   );

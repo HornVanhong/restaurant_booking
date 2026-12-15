@@ -47,7 +47,7 @@ function ListContent() {
               <ul className="space-y-3">
                 {items.map((r) => (
                   <li key={r.id} className={`${cardClass} flex flex-wrap items-center justify-between gap-3`}>
-                    <Link href={href(`/owner/restaurants/${r.id}`)} className="font-serif text-lg underline">
+                    <Link href={href(`/owner/restaurants/${r.id}`)} className="font-display text-lg underline">
                       {r.name}
                     </Link>
                     <RestaurantStatusBadge status={r.status} />

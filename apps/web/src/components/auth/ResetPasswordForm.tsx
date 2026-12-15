@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
+import { PasswordField } from "@/components/ui/PasswordField";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { Loading } from "@/components/ui/Loading";
-import { primaryLinkClass } from "@/components/ui/styles";
+import { alertClass, primaryLinkClass, successClass } from "@/components/ui/styles";
 import { useFocusFirstInvalid } from "@/components/ui/useFocusFirstInvalid";
 import { resetPassword } from "@/lib/api/admin";
 import { compact, fromApiError, passwordError, type FieldErrors } from "@/lib/auth/validation";
@@ -73,12 +73,20 @@ export function ResetPasswordForm() {
   }
 
   if (token === undefined) return <Loading />;
-  if (token === null) return <p role="alert">{t("reset.noCode")}</p>;
+  if (token === null) {
+    return (
+      <p role="alert" className={alertClass}>
+        {t("reset.noCode")}
+      </p>
+    );
+  }
   if (done) {
     return (
       <div className="space-y-4">
-        <p role="status">{t("reset.done")}</p>
-        <Link href={href("/login")} className={primaryLinkClass}>
+        <p role="status" className={successClass}>
+          {t("reset.done")}
+        </p>
+        <Link href={href("/login")} className={`${primaryLinkClass} w-full py-3`}>
           {t("reset.signIn")}
         </Link>
       </div>
@@ -87,24 +95,22 @@ export function ResetPasswordForm() {
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-5">
       <FormAlert message={formError && t(formError)} />
-      <Field
+      <PasswordField
         label={t("reset.password")}
-        type="password"
         autoComplete="new-password"
         hint={t("auth.passwordHint")}
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         error={errors.password && t(errors.password)}
       />
-      <Field
+      <PasswordField
         label={t("reset.again")}
-        type="password"
         autoComplete="new-password"
         value={again}
         onChange={(e) => setAgain(e.target.value)}
         error={errors.again && t(errors.again)}
       />
-      <Button type="submit" busy={busy} className="w-full">
+      <Button type="submit" busy={busy} className="w-full py-3">
         {busy ? t("reset.submitting") : t("reset.submit")}
       </Button>
     </form>

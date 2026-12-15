@@ -179,7 +179,7 @@ function Today({ restaurant: r }: { restaurant: OwnerRestaurant }) {
         return (
           <section className={`${cardClass} space-y-3`}>
             <h2 className="font-semibold">{t("owner.overview.today", { date: formatDate(date, locale) })}</h2>
-            <p className="flex flex-wrap gap-2 font-medium [&>span]:rounded-xl [&>span]:bg-orange-50 [&>span]:px-4 [&>span]:py-2 [&>span]:text-orange-900">
+            <p className="flex flex-wrap gap-2 font-medium [&>span]:rounded-xl [&>span]:bg-orange-50 [&>span]:px-4 [&>span]:py-2 [&>span]:text-orange-800">
               <span>{t("owner.overview.todayReservations", { count: active })}</span>
               <span>{t("owner.overview.todayCovers", { count: figures.totals.covers })}</span>
             </p>

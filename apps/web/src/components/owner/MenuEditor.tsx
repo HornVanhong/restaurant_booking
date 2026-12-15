@@ -105,7 +105,7 @@ function Section({ restaurantId, section, sections, index, run, done }: SectionP
   return (
     <section className={`${cardClass} space-y-3`}>
       <div>
-        <h2 className="font-serif text-xl break-words">{name}</h2>
+        <h2 className="font-display text-xl break-words">{name}</h2>
         {section.description && <p className="text-sm text-stone-600">{section.description}</p>}
         {!section.visible && <p className="text-sm font-medium text-amber-900">{t("owner.menu.hidden")}</p>}
       </div>

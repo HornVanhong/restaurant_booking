@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { BookingPanel } from "@/components/booking/BookingPanel";
+import { BookingSteps } from "@/components/booking/BookingSteps";
 import { cuisineName, provinceKey } from "@/components/discovery/options";
 import { PriceLevel } from "@/components/discovery/RestaurantCard";
+import { ClockIcon, GlobeIcon, MapPinIcon, PhoneIcon } from "@/components/icons";
 import { Menu } from "@/components/restaurant/Menu";
 import { OpeningHours } from "@/components/restaurant/OpeningHours";
 import { cardClass, primaryLinkClass, textLinkClass } from "@/components/ui/styles";
@@ -48,12 +50,12 @@ export default async function RestaurantPage({ params, searchParams }: PageProps
   const id = (name: string) => `${name}-${locale}-${slug}`;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-serif text-4xl tracking-tight break-words sm:text-5xl">{restaurant.name}</h1>
+          <h1 className="font-display text-4xl break-words sm:text-5xl">{restaurant.name}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-            <p className="rounded-full bg-orange-50 px-3 py-1 font-medium text-orange-900">
+            <p className="rounded-full bg-orange-50 px-3 py-1 font-medium text-orange-800">
               {restaurant.cuisines.map((c) => cuisineName(c, locale)).join(", ")}
             </p>
             {restaurant.province && (
@@ -99,7 +101,7 @@ export default async function RestaurantPage({ params, searchParams }: PageProps
                     src={image.url}
                     alt={image.altText ?? ""}
                     loading={index === 0 ? "eager" : "lazy"}
-                    className={`w-full rounded-2xl bg-stone-100 object-cover shadow-card ${
+                    className={`w-full rounded-3xl bg-stone-100 object-cover shadow-card ${
                       images.length === 1 ? "aspect-[16/9] lg:aspect-[3/1]" : "aspect-[4/3]"
                     } ${images.length > 2 ? "lg:aspect-auto lg:min-h-0 lg:flex-1" : ""}`}
                   />
@@ -116,92 +118,104 @@ export default async function RestaurantPage({ params, searchParams }: PageProps
       )}
 
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_23rem]">
-      <div className="min-w-0 space-y-6">
-      <section aria-labelledby={id("about-heading")} className={cardClass}>
-        <h2 id={id("about-heading")} className="font-serif text-xl tracking-tight">
-          {t("restaurant.about")}
-        </h2>
-        <p className="mt-2 whitespace-pre-line">{restaurant.description || t("restaurant.noDescription")}</p>
-      </section>
+        <div className="min-w-0 space-y-6">
+          <section aria-labelledby={id("about-heading")} className={cardClass}>
+            <h2 id={id("about-heading")} className="font-display text-xl">
+              {t("restaurant.about")}
+            </h2>
+            <p className="mt-2 whitespace-pre-line">{restaurant.description || t("restaurant.noDescription")}</p>
+          </section>
 
-      <section aria-labelledby={id("contact-heading")} className={cardClass}>
-        <h2 id={id("contact-heading")} className="font-serif text-xl tracking-tight">
-          {t("restaurant.contact")}
-        </h2>
-        <dl className="mt-2 grid gap-3 sm:grid-cols-2">
-          <div>
-            <dt className="text-sm text-stone-600">{t("restaurant.phone")}</dt>
-            <dd>
-              {restaurant.phone ? (
-                <a href={`tel:${restaurant.phone}`} className={textLinkClass}>
-                  {restaurant.phone}
-                </a>
-              ) : (
-                t("common.notProvided")
-              )}
-            </dd>
+          <section aria-labelledby={id("contact-heading")} className={cardClass}>
+            <h2 id={id("contact-heading")} className="font-display text-xl">
+              {t("restaurant.contact")}
+            </h2>
+            <dl className="mt-2 grid gap-3 sm:grid-cols-2">
+              <div>
+                <dt className="flex items-center gap-1.5 text-sm text-stone-600">
+                  <PhoneIcon className="size-4 text-orange-700" />
+                  {t("restaurant.phone")}
+                </dt>
+                <dd>
+                  {restaurant.phone ? (
+                    <a href={`tel:${restaurant.phone}`} className={textLinkClass}>
+                      {restaurant.phone}
+                    </a>
+                  ) : (
+                    t("common.notProvided")
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt className="flex items-center gap-1.5 text-sm text-stone-600">
+                  <GlobeIcon className="size-4 text-orange-700" />
+                  {t("restaurant.website")}
+                </dt>
+                <dd className="break-all">
+                  {website ? (
+                    <a href={website} target="_blank" rel="noopener noreferrer" className={textLinkClass}>
+                      {t("restaurant.visitWebsite")}
+                    </a>
+                  ) : (
+                    t("common.notProvided")
+                  )}
+                </dd>
+              </div>
+              <div className="sm:col-span-2">
+                <dt className="flex items-center gap-1.5 text-sm text-stone-600">
+                  <MapPinIcon className="size-4 text-orange-700" />
+                  {t("restaurant.address")}
+                </dt>
+                <dd>
+                  {[address?.line, address?.locality, address?.province && t(provinceKey(address.province.code))]
+                    .filter(Boolean)
+                    .join(", ") || t("common.notProvided")}
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <section aria-labelledby={id("hours-heading")} className={cardClass}>
+            <h2 id={id("hours-heading")} className="flex items-center gap-2 font-display text-xl">
+              <ClockIcon className="size-5 text-orange-700" />
+              {t("restaurant.hours")}
+            </h2>
+            <p className="mb-2 text-sm text-stone-600">
+              {t("restaurant.localTimeNote", { zone: zoneLabel(restaurant.timeZone) })}
+            </p>
+            <OpeningHours hours={restaurant.openingHours} locale={locale} t={t} />
+          </section>
+
+          <section aria-labelledby={id("menu-heading")} className={cardClass}>
+            <h2 id={id("menu-heading")} className="mb-3 font-display text-xl">
+              {t("restaurant.menu")}
+            </h2>
+            <Menu menu={menu} locale={locale} t={t} />
+          </section>
+        </div>
+        <section
+          id={id("book")}
+          tabIndex={-1}
+          aria-labelledby={id("book-heading")}
+          // Stays in view beside the details where the window is tall enough, and scrolls within itself if it must.
+          className={`${cardClass} @container border-t-4 border-t-orange-500 lg:[@media(min-height:40rem)]:sticky lg:[@media(min-height:40rem)]:top-20 lg:[@media(min-height:40rem)]:max-h-[calc(100dvh-6rem)] lg:[@media(min-height:40rem)]:overflow-y-auto`}
+        >
+          <h2 id={id("book-heading")} className="mb-3 font-display text-xl">
+            {t("booking.title")}
+          </h2>
+          <div className="mb-4">
+            <BookingSteps current={1} />
           </div>
-          <div>
-            <dt className="text-sm text-stone-600">{t("restaurant.website")}</dt>
-            <dd className="break-all">
-              {website ? (
-                <a href={website} target="_blank" rel="noopener noreferrer" className={textLinkClass}>
-                  {t("restaurant.visitWebsite")}
-                </a>
-              ) : (
-                t("common.notProvided")
-              )}
-            </dd>
-          </div>
-          <div className="sm:col-span-2">
-            <dt className="text-sm text-stone-600">{t("restaurant.address")}</dt>
-            <dd>
-              {[address?.line, address?.locality, address?.province && t(provinceKey(address.province.code))]
-                .filter(Boolean)
-                .join(", ") || t("common.notProvided")}
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      <section aria-labelledby={id("hours-heading")} className={cardClass}>
-        <h2 id={id("hours-heading")} className="font-serif text-xl tracking-tight">
-          {t("restaurant.hours")}
-        </h2>
-        <p className="mb-2 text-sm text-stone-600">
-          {t("restaurant.localTimeNote", { zone: zoneLabel(restaurant.timeZone) })}
-        </p>
-        <OpeningHours hours={restaurant.openingHours} locale={locale} t={t} />
-      </section>
-
-      <section aria-labelledby={id("menu-heading")} className={cardClass}>
-        <h2 id={id("menu-heading")} className="mb-3 font-serif text-xl tracking-tight">
-          {t("restaurant.menu")}
-        </h2>
-        <Menu menu={menu} locale={locale} t={t} />
-      </section>
-
-      </div>
-      <section
-        id={id("book")}
-        tabIndex={-1}
-        aria-labelledby={id("book-heading")}
-        // Stays in view beside the details where the window is tall enough, and scrolls within itself if it must.
-        className={`${cardClass} @container border-t-4 border-t-orange-800 lg:[@media(min-height:40rem)]:sticky lg:[@media(min-height:40rem)]:top-4 lg:[@media(min-height:40rem)]:max-h-[calc(100dvh-2rem)] lg:[@media(min-height:40rem)]:overflow-y-auto`}
-      >
-        <h2 id={id("book-heading")} className="mb-3 font-serif text-xl tracking-tight">
-          {t("booking.title")}
-        </h2>
-        <BookingPanel
-          // New values in the URL (the "choose another time" link) start the panel afresh.
-          key={`${slug}|${first(query.date) ?? ""}|${first(query.partySize) ?? ""}`}
-          slug={slug}
-          timeZone={restaurant.timeZone}
-          booking={restaurant.booking}
-          initialDate={first(query.date)}
-          initialParty={Number.isInteger(party) && party > 0 ? party : undefined}
-        />
-      </section>
+          <BookingPanel
+            // New values in the URL (the "choose another time" link) start the panel afresh.
+            key={`${slug}|${first(query.date) ?? ""}|${first(query.partySize) ?? ""}`}
+            slug={slug}
+            timeZone={restaurant.timeZone}
+            booking={restaurant.booking}
+            initialDate={first(query.date)}
+            initialParty={Number.isInteger(party) && party > 0 ? party : undefined}
+          />
+        </section>
       </div>
     </div>
   );

@@ -27,7 +27,7 @@ test("TC-110: a visitor chooses a time, creates an account and confirms", async 
   // The sign-in page stays mounted but hidden for back navigation, so match the visible fields only.
   await page.getByRole("textbox", { name: "Full name" }).fill("Dara Sok");
   await page.getByRole("textbox", { name: "Email" }).fill(uniqueEmail("customer"));
-  await page.getByLabel("Password").filter({ visible: true }).fill(PASSWORD);
+  await page.getByLabel("Password", { exact: true }).filter({ visible: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
 
   await expect(page.getByRole("heading", { name: "Review your reservation" })).toBeFocused();

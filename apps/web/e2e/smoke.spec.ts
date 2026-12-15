@@ -5,7 +5,7 @@ test("home page renders in the default language", async ({ page }) => {
 
   await expect(page).toHaveURL(/\/en$/);
   await expect(page).toHaveTitle("Restaurant Booking Platform");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find a table in Cambodia");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Discover the Best Restaurants in Cambodia");
 });
 
 test("liveness endpoint reports UP", async ({ request }) => {

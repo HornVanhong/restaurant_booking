@@ -1,24 +1,39 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-serif: var(--font-fraunces);
-  /* Warm paper behind white surfaces; terracotta (orange-800) is the action colour, 7:1 on white. */
-  --color-paper: #faf7f2;
-  --shadow-card: 0 1px 2px rgb(68 40 20 / 0.05), 0 4px 16px -6px rgb(68 40 20 / 0.09);
-  --shadow-lift: 0 2px 4px rgb(68 40 20 / 0.06), 0 14px 32px -10px rgb(68 40 20 / 0.2);
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-jakarta);
+  /* Brand orange #F97316 (orange-500) marks the logo and accents. Text and white-on-orange buttons use orange-700
+     (#C2410C), the nearest shade with 4.5:1 contrast on white (NFR-006). */
+  --color-paper: #fafaf9;
+  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.04), 0 2px 10px -4px rgb(28 25 23 / 0.06);
+  --shadow-lift: 0 2px 6px rgb(28 25 23 / 0.06), 0 18px 36px -14px rgb(28 25 23 / 0.22);
 }
 
 @layer base {
+  html {
+    /* The sticky header must never cover a focused control or a link target (WCAG 2.4.11). */
+    scroll-padding-top: 5rem;
+  }
   body {
     background: var(--color-paper);
+  }
+  .font-display {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
   }
   ::selection {
     background: var(--color-amber-200);
   }
   input[type="radio"],
   input[type="checkbox"] {
-    accent-color: var(--color-orange-800);
+    accent-color: var(--color-orange-700);
   }
   button:not(:disabled),
   summary {
@@ -76,8 +91,8 @@ input[type="date"]:focus-within {
 /* Khmer needs its own font and more line height, or vowel signs above and below get clipped (NFR-009). */
 :lang(km),
 :lang(km) .font-sans,
-:lang(km) .font-serif {
-  font-family: var(--font-noto-khmer), var(--font-geist-sans), sans-serif;
+:lang(km) .font-display {
+  font-family: var(--font-noto-khmer), var(--font-jakarta), sans-serif;
 }
 
 :lang(km) :is(h1, h2, h3, h4, p, li, td, th, dt, dd, label, legend, a, span, div, button, input, select, textarea) {

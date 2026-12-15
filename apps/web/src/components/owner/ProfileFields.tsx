@@ -142,7 +142,7 @@ export function ProfileFields({ draft, set, errors, cuisines }: Props) {
                   disabled={!checked && full}
                   aria-invalid={errors.cuisineIds ? true : undefined}
                   onChange={(e) => toggle(c.id, e.target.checked)}
-                  className="size-5 accent-orange-800"
+                  className="size-5 accent-orange-700"
                 />
                 {cuisineName(c, locale)}
               </label>

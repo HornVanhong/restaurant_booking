@@ -6,10 +6,12 @@ interface FieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label: string;
   error?: string;
   hint?: string;
+  /** A control drawn inside the field's right edge, such as the password toggle. */
+  end?: React.ReactNode;
 }
 
 /** Labelled input with an accessible error and hint (NFR-006). */
-export function Field({ label, error, hint, id, className, ...input }: FieldProps) {
+export function Field({ label, error, hint, id, className, end, ...input }: FieldProps) {
   const generated = useId();
   const inputId = id ?? generated;
   const hintId = hint ? `${inputId}-hint` : undefined;
@@ -21,13 +23,16 @@ export function Field({ label, error, hint, id, className, ...input }: FieldProp
       <label htmlFor={inputId} className="block text-sm font-medium text-stone-800">
         {label}
       </label>
-      <input
-        id={inputId}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        className={controlClass}
-        {...input}
-      />
+      <div className="relative">
+        <input
+          id={inputId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          className={`${controlClass} ${end ? "pr-12" : ""}`}
+          {...input}
+        />
+        {end}
+      </div>
       {hint && !error && (
         <p id={hintId} className="mt-1.5 text-sm text-stone-600">
           {hint}

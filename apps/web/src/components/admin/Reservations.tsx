@@ -176,7 +176,7 @@ function Row({ reservation: r, now, onOnly, onCancelled, onStale }: RowProps) {
         </Link>
         <StatusBadge status={r.status} />
       </div>
-      <p className="font-serif text-lg">
+      <p className="font-display text-lg">
         {formatDate(r.localDate, locale)}, {formatTime(r.startsAt, zone)}–{formatTime(r.endsAt, zone)}{" "}
         <span className="text-sm text-stone-600">({zoneLabel(zone, new Date(r.startsAt))})</span>
       </p>

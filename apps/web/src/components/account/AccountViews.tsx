@@ -27,16 +27,16 @@ function AccountContent() {
   const customer = user.role === "CUSTOMER";
   return (
     <div className={`mx-auto w-full px-4 py-10 sm:px-6 ${customer ? "max-w-5xl" : "max-w-3xl"}`}>
-      <h1 className="font-serif text-3xl tracking-tight sm:text-4xl">{t("account.title")}</h1>
+      <h1 className="font-display text-3xl tracking-tight sm:text-4xl">{t("account.title")}</h1>
       <div className={`mt-6 grid items-start gap-8 ${customer ? "lg:grid-cols-[19rem_minmax(0,1fr)]" : ""}`}>
         <div className={`${cardClass} text-center`}>
           <span
             aria-hidden="true"
-            className="mx-auto flex size-20 items-center justify-center rounded-full bg-linear-to-br from-orange-700 to-orange-900 font-serif text-3xl text-white"
+            className="mx-auto flex size-20 items-center justify-center rounded-full bg-orange-500 font-display text-3xl text-white"
           >
             {[...user.displayName.trim()][0]?.toUpperCase()}
           </span>
-          <p className="mt-3 font-serif text-2xl tracking-tight break-words">{user.displayName}</p>
+          <p className="mt-3 font-display text-2xl tracking-tight break-words">{user.displayName}</p>
           <dl className="mt-4 space-y-3 border-t border-stone-100 pt-4 text-left">
             <div>
               <dt className="text-sm text-stone-600">{t("account.email")}</dt>
@@ -82,7 +82,7 @@ function NextReservations() {
   }, []);
   return (
     <section aria-labelledby={headingId} className="min-w-0">
-      <h2 id={headingId} className="font-serif text-2xl tracking-tight">
+      <h2 id={headingId} className="font-display text-2xl tracking-tight">
         {t("account.nextReservations")}
       </h2>
       {items === null ? (
@@ -114,7 +114,7 @@ function ProfileContent() {
   if (!user) return null;
   return (
     <div className="mx-auto w-full max-w-xl px-4 py-10 sm:px-6">
-      <h1 className="font-serif text-3xl tracking-tight">{t("profile.title")}</h1>
+      <h1 className="font-display text-3xl tracking-tight">{t("profile.title")}</h1>
       <div className={`${cardClass} mt-6`}>
         <ProfileForm user={user} />
       </div>

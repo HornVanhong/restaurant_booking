@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { phnomPenhDate, Seed, token } from "./support/seed";
-import { requireApi } from "./support/ui";
+import { followHeaderLink, requireApi } from "./support/ui";
 
 test.beforeEach(async ({ page }) => requireApi(page));
 
@@ -63,7 +63,7 @@ test("TC-109: ids stay unique while earlier restaurant pages are kept for back n
   await page.goto(`/en/restaurants?q=${word}`);
   await list.getByRole("link", { name: first.name }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(first.name);
-  await page.getByRole("navigation").getByRole("link", { name: "Restaurants", exact: true }).click();
+  await followHeaderLink(page, "Restaurants");
   await page.getByRole("searchbox", { name: "Name or keyword" }).fill(word);
   await page.getByRole("button", { name: "Search" }).click();
   await list.getByRole("link", { name: second.name }).click();

@@ -13,7 +13,7 @@ export function generateMetadata() {
 export default async function RegisterPage() {
   const { t } = await getI18n();
   return (
-    <AuthCard title={t("auth.registerTitle")} subtitle={t("auth.registerSubtitle")}>
+    <AuthCard title={t("auth.registerTitle")} subtitle={t("auth.registerSubtitle")} wide>
       <Suspense fallback={<Loading />}>
         <RegisterForm />
       </Suspense>

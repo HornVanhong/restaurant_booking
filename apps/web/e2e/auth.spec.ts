@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { PASSWORD, uniqueEmail } from "./support/seed";
-import { requireApi } from "./support/ui";
+import { requireApi, signOut } from "./support/ui";
 
 /** Full-stack auth flows (SPEC-001 TC-033..TC-035) on localized paths (SPEC-004 TC-119). */
 test.beforeEach(async ({ page }) => requireApi(page));
@@ -13,7 +13,7 @@ test("TC-034: customer registers, stays signed in after reload, and signs out", 
   await expect(page).toHaveURL(/\/en\/register$/);
   await page.getByLabel("Full name").fill("Dara Sok");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
 
   await expect(page).toHaveURL(/\/en\/account$/);
@@ -23,7 +23,7 @@ test("TC-034: customer registers, stays signed in after reload, and signs out", 
   await page.reload();
   await expect(page.getByTestId("account-email")).toHaveText(email);
 
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await signOut(page);
   await expect(page).toHaveURL(/\/en$/);
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
 
@@ -36,7 +36,7 @@ test("TC-149: a reload that loses the renewed cookie keeps the user signed in", 
   await page.goto("/register");
   await page.getByLabel("Full name").fill("Dara Sok");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByTestId("account-email")).toHaveText(email);
 
@@ -59,7 +59,7 @@ test("TC-035: owner reaches the owner area but not the admin area", async ({ pag
   await expect(page.getByLabel("I own a restaurant")).toBeChecked();
   await page.getByLabel("Full name").fill("Owner One");
   await page.getByLabel("Email").fill(uniqueEmail("owner"));
-  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
 
   await expect(page).toHaveURL(/\/en\/owner$/);
@@ -72,7 +72,7 @@ test("TC-035: owner reaches the owner area but not the admin area", async ({ pag
 test("TC-033: wrong password shows an accessible error", async ({ page }) => {
   await page.goto("/login");
   await page.getByLabel("Email").fill(uniqueEmail("nobody"));
-  await page.getByLabel("Password").fill("wrong password");
+  await page.getByLabel("Password", { exact: true }).fill("wrong password");
   await page.getByRole("button", { name: "Sign in" }).click();
 
   // Scoped to <main>: Next.js adds its own empty role="alert" route announcer.

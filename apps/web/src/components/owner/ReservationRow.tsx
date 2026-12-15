@@ -39,9 +39,9 @@ export function ReservationRow({ restaurantId, timeZone, reservation: r, now, on
   }
 
   return (
-    <li className={`${cardClass} space-y-2 border-l-4 border-l-orange-800`}>
+    <li className={`${cardClass} space-y-2 border-l-4 border-l-orange-500`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <p className="font-serif text-lg">
+        <p className="font-display text-lg">
           {formatDate(r.localDate, locale)}, {formatTime(r.startsAt, timeZone)}–{formatTime(r.endsAt, timeZone)}
         </p>
         <StatusBadge status={r.status} />

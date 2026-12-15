@@ -31,7 +31,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   const root = href("/admin");
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
-      <p className="font-serif text-2xl tracking-tight">{t("admin.title")}</p>
+      <p className="font-display text-2xl tracking-tight">{t("admin.title")}</p>
       <nav aria-label={t("admin.sections")} className={subNavClass}>
         <ul className="flex flex-wrap gap-1">
           {SECTIONS.map(([name, path]) => {

@@ -42,36 +42,46 @@ export default async function RestaurantsPage({ searchParams }: PageProps<"/[loc
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <h1 className="font-serif text-3xl tracking-tight sm:text-4xl">{t("search.title")}</h1>
-      <div className="mt-6">
-        <SearchForm action={href("/restaurants")} locale={locale} t={t} values={query} cuisines={cuisines} />
+    <>
+      <div className="border-b border-orange-100 bg-orange-50">
+        <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
+          <h1 className="font-display text-3xl sm:text-4xl">{t("search.title")}</h1>
+          <div className="mt-6">
+            <SearchForm action={href("/restaurants")} locale={locale} t={t} values={query} cuisines={cuisines} />
+          </div>
+        </div>
       </div>
-      {ignored.length > 0 && (
-        <p role="status" className={`mt-4 ${warningClass}`}>
-          {t("search.ignored", {
-            filters: ignored.map((name) => (FILTER_LABEL[name] ? t(FILTER_LABEL[name]) : name.slice(0, 30))).join(", "),
-          })}
-        </p>
-      )}
-      <ResultsHeading signature={query.toString()}>{t("search.count", { count: results.totalElements })}</ResultsHeading>
-      {results.items.length === 0 ? (
-        <p className={`${emptyClass} mt-4`}>
-          {t("search.empty")}{" "}
-          <Link href={href("/restaurants")} className={textLinkClass}>
-            {t("search.clear")}
-          </Link>
-        </p>
-      ) : (
-        <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {results.items.map((r) => (
-            <li key={r.id}>
-              <RestaurantCard restaurant={r} href={href(`/restaurants/${r.slug}`)} locale={locale} t={t} />
-            </li>
-          ))}
-        </ul>
-      )}
-      <Pagination page={results.page} totalPages={results.totalPages} hrefFor={pageHref} t={t} />
-    </div>
+      <div className="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-6">
+        {ignored.length > 0 && (
+          <p role="status" className={`mt-4 ${warningClass}`}>
+            {t("search.ignored", {
+              filters: ignored
+                .map((name) => (FILTER_LABEL[name] ? t(FILTER_LABEL[name]) : name.slice(0, 30)))
+                .join(", "),
+            })}
+          </p>
+        )}
+        <ResultsHeading signature={query.toString()}>
+          {t("search.count", { count: results.totalElements })}
+        </ResultsHeading>
+        {results.items.length === 0 ? (
+          <p className={`${emptyClass} mt-4`}>
+            {t("search.empty")}{" "}
+            <Link href={href("/restaurants")} className={textLinkClass}>
+              {t("search.clear")}
+            </Link>
+          </p>
+        ) : (
+          <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {results.items.map((r) => (
+              <li key={r.id}>
+                <RestaurantCard restaurant={r} href={href(`/restaurants/${r.slug}`)} locale={locale} t={t} />
+              </li>
+            ))}
+          </ul>
+        )}
+        <Pagination page={results.page} totalPages={results.totalPages} hrefFor={pageHref} t={t} />
+      </div>
+    </>
   );
 }

@@ -8,7 +8,7 @@ export default function ErrorPage({ retry }: { error: unknown; retry: () => void
   const { t } = useI18n();
   return (
     <div role="alert" className="mx-auto max-w-lg px-6 py-20 text-center">
-      <h1 className="font-serif text-3xl tracking-tight">{t("error.title")}</h1>
+      <h1 className="font-display text-3xl tracking-tight">{t("error.title")}</h1>
       <p className="mt-3 text-stone-600">{t("error.body")}</p>
       <Button className="mt-6" onClick={() => retry()}>
         {t("common.tryAgain")}

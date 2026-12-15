@@ -44,3 +44,17 @@ export async function expectAccessiblePage(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth), `${page.url()} at 320 px`).toBeLessThanOrEqual(320);
   await page.setViewportSize(viewport);
 }
+
+/** Follows a page link in the site header. Below 1024 px those links sit in the header's menu (CHORE-024). */
+export async function followHeaderLink(page: Page, name: string) {
+  const header = page.locator("header nav");
+  const link = header.getByRole("link", { name, exact: true });
+  if (!(await link.isVisible())) await header.locator("summary").last().click();
+  await link.click();
+}
+
+/** Signs out from the account menu in the site header (CHORE-024). */
+export async function signOut(page: Page) {
+  await page.locator("header nav summary").first().click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { BookingSteps } from "@/components/booking/BookingSteps";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -24,9 +25,7 @@ export function ReviewView() {
 }
 
 type Loaded =
-  | { kind: "ready"; restaurant: RestaurantDetail }
-  | { kind: "unavailable" }
-  | { kind: "error"; message: MessageKey };
+  { kind: "ready"; restaurant: RestaurantDetail } | { kind: "unavailable" } | { kind: "error"; message: MessageKey };
 
 function ReviewContent() {
   const { t, href } = useI18n();
@@ -36,13 +35,19 @@ function ReviewContent() {
   const partySize = Number(search.get("partySize"));
   const startsAt = search.get("startsAt") ?? "";
   const complete =
-    /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isInteger(partySize) && partySize > 0 && !Number.isNaN(Date.parse(startsAt));
+    /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    Number.isInteger(partySize) &&
+    partySize > 0 &&
+    !Number.isNaN(Date.parse(startsAt));
   const [attempt, setAttempt] = useState(0);
   // A booking step: keyboard and screen-reader users start at its heading (SPEC-004 §2.9).
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   const request = `${slug}|${date}|${partySize}|${startsAt}|${attempt}`;
-  const [loaded, setLoaded] = useState<{ request: string; result: Loaded } | null>(null);
+  const [loaded, setLoaded] = useState<{
+    request: string;
+    result: Loaded;
+  } | null>(null);
 
   useEffect(() => {
     if (!complete) return;
@@ -70,7 +75,8 @@ function ReviewContent() {
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6">
-      <h1 ref={heading} tabIndex={-1} className="font-serif text-3xl tracking-tight">
+      <BookingSteps current={2} />
+      <h1 ref={heading} tabIndex={-1} className="mt-6 font-display text-3xl">
         {t("booking.reviewTitle")}
       </h1>
       <div className="mt-6">

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { PASSWORD, phnomPenhDate, Seed, token, uniqueEmail } from "./support/seed";
-import { requireApi, signIn } from "./support/ui";
+import { followHeaderLink, requireApi, signIn } from "./support/ui";
 
 test.beforeEach(async ({ page }) => requireApi(page));
 
@@ -58,7 +58,7 @@ test("TC-115: the whole interface switches to Khmer and the choice is remembered
   await expect(page.locator('section[id^="book-"] legend')).toContainText(khmerDate);
   await expect(page.locator('section[id^="book-"]')).not.toContainText(/January|February|March|April|June|July|August|September|October|November|December/);
 
-  await page.getByRole("navigation").getByRole("link", { name: "ភោជនីយដ្ឋាន", exact: true }).click();
+  await followHeaderLink(page, "ភោជនីយដ្ឋាន");
   await expect(page).toHaveURL(/\/km\/restaurants$/);
   await page.goto("/");
   await expect(page).toHaveURL(/\/km$/);

@@ -188,7 +188,7 @@ export function BookingPanel({ slug, timeZone, booking, initialDate, initialPart
               {slots.map((slot) => (
                 <label
                   key={slot.startsAt}
-                  className="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-300 bg-white px-3 py-2 tabular-nums transition-colors hover:border-orange-700 hover:bg-orange-50 has-[:checked]:border-orange-800 has-[:checked]:bg-orange-100 has-[:checked]:font-semibold"
+                  className="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-300 bg-white px-3 py-2 tabular-nums transition-colors hover:border-orange-700 hover:bg-orange-50 has-[:checked]:border-orange-700 has-[:checked]:bg-orange-100 has-[:checked]:font-semibold"
                 >
                   <input
                     type="radio"
@@ -196,7 +196,7 @@ export function BookingPanel({ slug, timeZone, booking, initialDate, initialPart
                     value={slot.startsAt}
                     checked={selected === slot.startsAt}
                     onChange={() => setSelected(slot.startsAt)}
-                    className="size-4 accent-orange-800"
+                    className="size-4 accent-orange-700"
                   />
                   {formatTime(slot.startsAt, timeZone)}
                 </label>
