@@ -130,3 +130,7 @@
 - A scroll-driven `.reveal` (`animation-timeline: view()`) inside a sideways-scrolling row never finishes, because the row is now the nearest scroller and does not scroll vertically. Turn the reveal off inside the row.
 - Playwright `getByLabel` on a `<select>` wrapped in its `<label>` does not match the label text alone: the name includes the chosen option. Find selects by `name` in layout tests.
 
+## 2026-12-16 - Contract between web and API (CHORE-038)
+- The API runs with `fail-on-unknown-properties: true`: a field the web sends that the request schema lacks is a 400, not ignored. Keep the web's request types exact per operation (create and patch differ: `TableCreate` has no `active`).
+- To check web URLs against `openapi.json`, run the API functions with a stubbed `fetch` and a stand-in argument (a Proxy that turns into "p1"), not a regex over the source: most URLs are built from helpers. Arguments that are path segments (such as `moderate`'s action) need their real values.
+

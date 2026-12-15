@@ -245,3 +245,9 @@
 - **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §17. Full e2e run 166 passed, 2 skipped by design.
 - **Verified by:** Claude (Opus 5.5)
 
+## 2026-12-16 - CHORE-038 Backend and frontend checked together
+- **Req IDs:** CHORE-038 (NFR-007, SPEC-004 §2.4)
+- **Work:** new unit test `src/lib/api/contract.test.ts`: every request the web app can make (62 API functions, plus the literal sign-in, profile, refresh and server-page reads) must be an operation in `docs/api/openapi.json`. `createTable` no longer accepts `active`, which the API rejects on create.
+- **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §18. Backend `./mvnw verify` 96 unit and 145 integration tests passed; web 222 unit tests passed.
+- **Verified by:** Claude (Opus 5.5)
+

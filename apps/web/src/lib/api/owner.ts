@@ -100,7 +100,8 @@ export interface TableInput {
 }
 
 export const listTables = (id: string): Promise<DiningTable[]> => apiFetch(`${base(id)}/tables`);
-export const createTable = (id: string, body: TableInput): Promise<DiningTable> =>
+// A new table is always active: the API rejects `active` on create (unknown fields fail), so the type leaves it out.
+export const createTable = (id: string, body: Omit<TableInput, "active">): Promise<DiningTable> =>
   apiFetch(`${base(id)}/tables`, { method: "POST", json: body });
 export const updateTable = (id: string, tableId: string, body: TableInput): Promise<DiningTable> =>
   apiFetch(`${base(id)}/tables/${part(tableId)}`, { method: "PATCH", json: body });

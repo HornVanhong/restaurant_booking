@@ -355,3 +355,28 @@ Tests (`e2e/mobile.spec.ts`, 360 px with touch, `en` and `km`, run in both proje
 
 Not run: a real phone or tablet (all checks use Chromium's device emulation); Safari on iOS, where snap scrolling and `backdrop-filter` can behave differently.
 
+## 18. Backend and frontend checked together (CHORE-038, 2026-12-16)
+
+Owner request: check the backend with the frontend. Three checks, plus the end-to-end suite that already drives the real API from the browser (166 passed earlier the same day, §17).
+
+**1. Backend suite** (`cd apps/api && ./mvnw verify`, Testcontainers PostgreSQL): BUILD SUCCESS in 2 min 20 s; 96 unit tests and 145 integration tests, no failures, errors or skips. Among them: `OpenApiIT` (the checked-in `docs/api/openapi.json` equals what the running API serves), `AuthorizationMatrixIT`, `TenantIsolationIT` and `ConcurrentBookingIT`.
+
+**2. Every web request is a documented API operation.** New unit test `apps/web/src/lib/api/contract.test.ts`. It calls every exported function of `admin.ts`, `booking.ts` and `owner.ts` with a stubbed `fetch` that records method and URL, and checks each request against the operations in `openapi.json`. It also reads the literal API paths elsewhere in the app from the source: sign-in, register, sign-out, profile update, the session refresh and the server-side page reads (`publicGet`).
+- Result: 65 tests passed; 62 functions each reached a documented operation.
+- The test was checked against a planted fault: changing `/no-show` to `/noshow` in `owner.ts` made it fail with `POST /api/v1/owner/restaurants/p1/reservations/p1/noshow is not in docs/api/openapi.json`; the file was then restored.
+- API operations the web does not call by URL, by design: `GET /api/v1/media/{key}` (images, loaded by `<img src>`).
+
+**3. Error codes.** The API's `ErrorCode` enum has 35 codes. 28 map to their own catalog message in `errorMessages.ts`. The other 7 fall back by status to the generic message, which is intended: `UNAUTHENTICATED`, `REFRESH_TOKEN_INVALID` and `REFRESH_TOKEN_REUSED` are handled by the session layer (refresh, or back to sign-in); `CSRF_HEADER_MISSING` cannot happen (the web always sends the header); `METHOD_NOT_ALLOWED` is now ruled out by check 2; `MALFORMED_REQUEST` and `INTERNAL_ERROR` are not something a visitor can act on. `NETWORK_ERROR` is the web's own code.
+
+**4. Field names.** A one-off script compared the fields of 36 web types (`types.ts`, `admin.ts`, `owner.ts`) with the matching OpenAPI schemas. No response field the web reads is missing from the API. One request type was looser than the API: `TableInput` allows `active`, which `TableCreate` does not have, and the API fails on unknown fields. The form never sends it on create, so there was no live bug; `createTable` now takes `Omit<TableInput, "active">` so the compiler stops it.
+
+| Command | Result |
+|---|---|
+| `cd apps/api && ./mvnw verify` | BUILD SUCCESS; 96 unit, 145 integration, 0 failed |
+| `npx vitest run src/lib/api/contract.test.ts` | 65 passed |
+| `npx tsc --noEmit`, `npx eslint src`, `npm test` | clean; 222 passed (38 files) |
+| `npm run build` | passed |
+| `trace_check.py`, hook tests | OK, OK |
+
+Not covered by these checks: response field types and nullability beyond names (the end-to-end suite exercises real responses), and the shape of query strings (names of query parameters are not compared with the OpenAPI parameters).
+
