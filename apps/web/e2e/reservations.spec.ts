@@ -100,3 +100,55 @@ test("TC-113: the reservations dashboard counts, searches, cancels from the list
   await expect(page.getByRole("heading", { name: "Your next great meal is waiting." })).toBeVisible();
   await expect(page.getByRole("link", { name: "Explore Restaurants" })).toBeVisible();
 });
+
+test("TC-113: the account overview shows the profile, the account menu, real counts and the next bookings", async ({
+  page,
+  request,
+}) => {
+  const seed = new Seed(request);
+  const flexible = await seed.bookable();
+  const customer = await seed.user();
+  const first = await seed.reservation(customer, flexible, phnomPenhDate(3), "18:00");
+  const second = await seed.reservation(customer, flexible, phnomPenhDate(4), "19:00");
+  const gone = await seed.reservation(customer, flexible, phnomPenhDate(5), "18:00");
+  await seed.cancel(customer, gone.id);
+
+  await signIn(page, customer.email, "/en/account");
+  await expect(page.getByRole("heading", { level: 1, name: "My Account" })).toBeVisible();
+  await expect(page.getByTestId("account-email")).toHaveText(customer.email);
+
+  // The menu lists only pages that exist, and marks this one.
+  const menu = page.getByRole("navigation", { name: "Account" });
+  await expect(menu.getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
+  await expect(menu.getByRole("link", { name: "My reservations" })).toHaveAttribute("href", "/en/account/reservations");
+  await expect(menu.getByRole("link", { name: "Profile settings" })).toHaveAttribute("href", "/en/account/profile");
+
+  const summary = page.getByRole("region", { name: "Reservation summary" });
+  await expect(summary.getByRole("listitem").filter({ hasText: "Upcoming" })).toContainText("2");
+  await expect(summary.getByRole("listitem").filter({ hasText: "Cancelled" })).toContainText("1");
+
+  // Upcoming first, soonest first; the other two tabs show the rest.
+  await expect(page.getByRole("link", { name: /^View reservation/ })).toHaveText([
+    `View reservation ${first.reference}`,
+    `View reservation ${second.reference}`,
+  ]);
+  await page.getByRole("button", { name: "Cancelled", exact: true }).click();
+  await expect(page.getByRole("link", { name: `View reservation ${gone.reference}` })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^View reservation/ })).toHaveCount(1);
+  await page.getByRole("button", { name: "Upcoming", exact: true }).click();
+
+  // Cancelling here works as on the reservations page, and the counts follow.
+  await page.getByRole("button", { name: `Cancel reservation ${first.reference}` }).click();
+  await page
+    .getByRole("dialog", { name: "Cancel this reservation?" })
+    .getByRole("button", { name: "Cancel reservation" })
+    .click();
+  await expect(page.getByText("Reservation cancelled.")).toBeFocused();
+  await expect(page.getByRole("link", { name: /^View reservation/ })).toHaveText([`View reservation ${second.reference}`]);
+  await expect(summary.getByRole("listitem").filter({ hasText: "Upcoming" })).toContainText("1");
+  await expect(summary.getByRole("listitem").filter({ hasText: "Cancelled" })).toContainText("2");
+
+  // Menu link, then edit profile still work.
+  await menu.getByRole("link", { name: "Profile settings" }).click();
+  await expect(page).toHaveURL(/\/en\/account\/profile$/);
+});

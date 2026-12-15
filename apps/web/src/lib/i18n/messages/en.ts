@@ -256,6 +256,16 @@ export const en = {
     allReservations: "All reservations",
     editProfile: "Edit profile",
     signedInAs: "Signed in as {name}.",
+    heading: "My Account",
+    description: "Manage your profile and dining experiences.",
+    navLabel: "Account",
+    nav: { overview: "Overview", reservations: "My reservations", profile: "Profile settings" },
+    experiences: {
+      title: "Your Dining Experiences",
+      subtitle: "Keep track of your upcoming and past restaurant bookings.",
+      viewAll: "View all",
+      welcomeText: "Discover amazing restaurants and reserve your perfect table.",
+    },
   },
   profile: {
     title: "Profile",

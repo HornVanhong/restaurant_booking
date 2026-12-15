@@ -220,3 +220,27 @@ Owner brief: a premium reservation dashboard in place of the two-column card lis
 | `trace_check.py`, hook tests | OK, OK |
 
 Not run: a screenshot of the welcome state and of the error state (both are covered by the e2e test or the code path only; the welcome is asserted by text, not looked at).
+
+## 13. Account page redesign (CHORE-032, same day)
+
+Owner brief: a premium personal dining dashboard at `/account`, after a screenshot at `/km/account` (a tall profile card, very large photos and restaurant names wrapping in narrow columns).
+- **Layout:** header "My Account" with an icon; on desktop a 17.5 rem left column (compact profile card and the account menu) and the content on the right, in a container up to 1200 px; stacked on phones and tablets. Owners and admins get the same header, card and menu in one centred column (they have no reservations).
+- **Profile card:** initial in a round avatar, name, account type, email (`data-testid="account-email"` kept) and "Edit profile". Nothing else about the account is shown.
+- **Account menu:** Overview (marked current), My reservations (customers only) and Profile settings. These are the only account routes that exist; none were added.
+- **Content:** the three summary cards (the same component and counting rules as §12), then "Your Dining Experiences" with Upcoming, Past and Cancelled, showing up to three bookings each, "All reservations" and "View all (n)" links to the full list, and cancelling from here with the same dialog. The tabs are toggle buttons (`aria-pressed`) because they switch the view in place; the reservations page keeps its link tabs.
+- **Reservation card (shared with §12):** the photo is now an inset rounded image of 176 by 160 px on wide cards, with the date chip on it. The card lays itself out by its own width with container queries: details beside the photo with status and actions in a column of their own from 768 px of card width (256 px column, wraps the phone link), and a row under the details below that. This is what keeps the restaurant name from being squeezed beside a sidebar at 1024 px. Found in the browser: in Khmer the actions poked out of a 208 px column; widened and the phone link allowed to wrap.
+- **Welcome:** "Your next great meal is waiting." with the account page's own description text.
+- **Not built:** change booking and contact endpoints do not exist (View, Cancel and Call are shown). The search box is on the reservations page only: the overview shows three per tab.
+- **Khmer:** all new keys exist in `km.ts`, my wording, for the native-speaker review (CHORE-013). No new dependencies.
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit`, `npx eslint src e2e`, `npm test` | clean; 157 passed |
+| `npm run build` | passed |
+| `npm run test:e2e`, empty database | 132 passed (3.7 m), none failed; includes the new overview test (desktop and mobile) and axe on `/account` in both languages |
+| `reservations.spec.ts`, both projects, 2 repeats | 12 of 12 passed |
+| page width at 1440, 1280, 768, 360 px (en) and 1440, 390 px (km), owner at 1440 and 390 | `scrollWidth` equals the viewport at each |
+| screenshots of the same | layout reads correctly; the Khmer overflow above was seen here and fixed |
+| `trace_check.py`, hook tests | OK, OK |
+
+Not run: a screenshot of the error state (covered by the code path only).

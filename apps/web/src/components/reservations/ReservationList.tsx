@@ -22,7 +22,7 @@ export { ReservationItem };
 const SCOPES = ["upcoming", "past", "cancelled"] as const;
 type Scope = (typeof SCOPES)[number];
 /** The most the API returns in one page. The summary and the cancelled tab read the past reservations up to this many. */
-const PAST_LIMIT = 100;
+export const PAST_LIMIT = 100;
 
 export function ReservationList() {
   return (
@@ -32,7 +32,7 @@ export function ReservationList() {
   );
 }
 
-interface Summary {
+export interface Summary {
   upcoming: number;
   past: Page<Reservation>;
 }
@@ -224,7 +224,7 @@ function Header() {
  * "cancelled" count the past ones by status. When there are more past reservations than one page returns, the counts
  * are a lower bound and are shown with a plus sign.
  */
-function SummaryCards({ totals }: { totals?: Summary }) {
+export function SummaryCards({ totals }: { totals?: Summary }) {
   const { t, locale } = useI18n();
   const items: { key: "upcoming" | "completed" | "cancelled"; Icon: typeof CalendarIcon; tone: string; value?: number }[] = [
     { key: "upcoming", Icon: CalendarIcon, tone: "bg-orange-100 text-orange-800", value: totals?.upcoming },
@@ -343,7 +343,7 @@ function Cards({
 }
 
 /** Nothing upcoming: a welcome rather than an empty list. The photo is a local file, as decoration. */
-function Welcome() {
+export function Welcome({ text = "reservations.welcome.text" }: { text?: MessageKey }) {
   const { t, href } = useI18n();
   return (
     <section className="motion-pop relative isolate overflow-hidden rounded-3xl bg-stone-900 text-white shadow-lift">
@@ -352,7 +352,7 @@ function Welcome() {
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-stone-950/90 via-stone-950/70 to-stone-950/30" />
       <div className="max-w-xl px-6 py-12 sm:px-12 sm:py-16">
         <h2 className="font-display text-3xl leading-tight text-balance sm:text-4xl">{t("reservations.welcome.title")}</h2>
-        <p className="mt-4 text-lg text-stone-200">{t("reservations.welcome.text")}</p>
+        <p className="mt-4 text-lg text-stone-200">{t(text)}</p>
         <Link
           href={href("/restaurants")}
           className="group/go mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-orange-500 px-7 font-bold text-stone-950 transition duration-300 ease-(--ease-soft) hover:-translate-y-0.5 hover:bg-orange-400 hover:shadow-lg"
@@ -366,7 +366,7 @@ function Welcome() {
 }
 
 /** Cards in the shape of the real ones, while the list loads. Decoration; the page says it is busy. */
-function LoadingCards() {
+export function LoadingCards() {
   const { t } = useI18n();
   return (
     <div aria-busy="true">
