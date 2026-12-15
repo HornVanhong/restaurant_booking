@@ -193,3 +193,30 @@ Owner brief: a premium editorial About page, "Premium Editorial + Modern Cambodi
 | `trace_check.py`, hook tests | OK, OK |
 
 The full suite was not green: two BUG-005 failures, then green on re-run.
+
+## 12. My reservations dashboard (CHORE-031, same day)
+
+Owner brief: a premium reservation dashboard in place of the two-column card list of §10.
+- **Header:** "Your Dining Journey" with a plate icon, the subtitle and a "Find a restaurant" button.
+- **Summary cards:** Upcoming, Completed, Cancelled, counted from the customer's own reservations: the API total for upcoming, and the past ones counted by status (the API returns at most 100 per page, so the two past counts get a plus sign beyond that). They count up once in view.
+- **Not built, and why:** there is no "Pending" status (the statuses are Confirmed, Cancelled, Completed, Missed), so the third card is Cancelled. The API has no search, date or status filter, and no change-booking or contact endpoint, so there is no date filter and no "Modify" action. Search is a box that filters the reservations on the open page by restaurant name or reference. The "more actions" menu is not a menu: View, Cancel and Call are shown directly, because a dialog inside a closed menu is fragile for keyboard users.
+- **Tabs:** Upcoming and Past are the API's lists. Cancelled is the cancelled ones among the past, read from the same request as the summary.
+- **Card:** the restaurant's cover photo (from its public page, one request per restaurant, shared by all its cards) with a date chip on it; name, place, date, time, party size and a reference chip; status badge, "View reservation", "Cancel reservation" (only when the API says `cancellable`; same dialog as the detail page) and a phone link for a confirmed booking when the restaurant published a number. The card is complete when the lookup fails.
+- **States:** a welcome with a photo when there is nothing upcoming ("Your next great meal is waiting."), grey placeholder cards while loading, an alert with "Try again" on an error, and a status message that takes focus after a cancellation.
+- **Fixed on the way:** the new Cancel buttons shared a name with the detail page's button and made a test click a hidden one. List buttons now carry the reference in their name, and the old tests use the exact name.
+- **Palette:** brand orange-700 stays for actions (white on `#C65D35` is 4.2:1); `#EAE6E1` borders and the `#16845B`-family green badges are in use. The page background stays the site's own.
+- **Wave:** the footer is shared by every page, so it stays.
+- **Khmer:** all new keys exist in `km.ts`, my wording, for the native-speaker review (CHORE-013).
+- **New dependencies:** none. Motion is the existing CSS system.
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit`, `npx eslint src e2e`, `npm test` | clean; 157 passed |
+| `npm run build` | passed |
+| `npm run test:e2e`, empty database | 130 passed (4.5 m), none failed; includes the new dashboard test and axe on the list in both languages |
+| `reservations.spec.ts` + `keyboard.spec.ts`, desktop, 4 repeats | 12 of 12 passed (after the name fix; before it, the old TC-113 test failed 1 in 2) |
+| page width at 1440, 768, 360 px (en) and 1440, 390 px (km) | `scrollWidth` equals the viewport at each |
+| screenshots: Upcoming en 1440, 360; km 1440, 390; Past en 768 | layout reads correctly, Khmer month and text shown |
+| `trace_check.py`, hook tests | OK, OK |
+
+Not run: a screenshot of the welcome state and of the error state (both are covered by the e2e test or the code path only; the welcome is asserted by text, not looked at).

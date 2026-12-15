@@ -16,10 +16,14 @@ interface Props {
   onCancelled: (reservation: Reservation) => void;
   /** The reservation changed underneath us (deadline passed, already final): show why and reload it. */
   onStale: (message: MessageKey) => void;
+  /** The opener's look; the detail page keeps the default. */
+  buttonClassName?: string;
+  /** Added to the opener's name for screen readers, so several of them on one page are told apart. */
+  reference?: string;
 }
 
 /** A native modal dialog: the browser makes the page behind it inert, which keeps focus inside. */
-export function CancelDialog({ reservationId, onCancelled, onStale }: Props) {
+export function CancelDialog({ reservationId, onCancelled, onStale, buttonClassName, reference }: Props) {
   const { t } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
@@ -73,9 +77,13 @@ export function CancelDialog({ reservationId, onCancelled, onStale }: Props) {
         ref={opener}
         type="button"
         onClick={open}
-        className="rounded-lg border border-red-300 bg-white px-5 py-2.5 text-sm font-semibold text-red-800 hover:bg-red-50"
+        className={
+          buttonClassName ??
+          "rounded-lg border border-red-300 bg-white px-5 py-2.5 text-sm font-semibold text-red-800 hover:bg-red-50"
+        }
       >
         {t("reservations.cancel")}
+        {reference && <span className="sr-only"> {reference}</span>}
       </button>
       <dialog
         ref={dialog}

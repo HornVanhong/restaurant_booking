@@ -208,3 +208,9 @@
 - **Work:** new About page (hero, story, mission, three feature cards, real restaurant count, closing call to action); ivory, forest and terracotta palette; Playfair headline font; Khmer text added (needs the native-speaker review, CHORE-013); `/about` added to the axe test.
 - **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §11. The full e2e run had two BUG-005 failures that passed on re-run.
 - **Verified by:** Claude (Sonnet 5.5)
+
+## 2026-12-15 - CHORE-031 My reservations dashboard
+- **Req IDs:** CHORE-031 (NFR-006, NFR-009)
+- **Work:** header, three real-count summary cards, Upcoming/Past/Cancelled tabs, search, photo reservation cards with View/Cancel/Call, welcome empty state, skeleton and error states; Khmer text for every new key.
+- **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §12. Full e2e run 130 of 130.
+- **Verified by:** Claude (Sonnet 5.5)

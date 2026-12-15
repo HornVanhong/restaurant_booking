@@ -83,7 +83,7 @@ test("TC-117: search, book and cancel with the keyboard only", async ({ page, re
   await expect(page.getByRole("heading", { name: "Reservation confirmed" })).toBeFocused();
   await expect(main).toContainText("10:30 (GMT+7)");
 
-  const cancel = page.getByRole("button", { name: "Cancel reservation" });
+  const cancel = page.getByRole("button", { name: "Cancel reservation", exact: true });
   await tabTo(page, cancel);
   await press("Enter");
   const dialog = page.getByRole("dialog");
