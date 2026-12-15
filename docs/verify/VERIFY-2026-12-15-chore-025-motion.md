@@ -149,3 +149,23 @@ The owner banner and the separate white benefits panel are now one dark block (`
 | overflow script, 7 pages, 5 widths | no horizontal overflow |
 | screenshots: km 1440, 390, 320 px; en 1440, 768 px | photo fades with no hard edge; text and cards readable |
 | `trace_check.py`, hook tests | OK, OK |
+
+## 10. My reservations page redesign (CHORE-029, same day)
+
+Owner screenshot of `/km/account/reservations`: "I want this UI better than". The page was a plain stack of white cards with a text button.
+- **Card:** a solid orange date tile (month and day), the restaurant name, a status pill, then the date, the time and the party size each with an icon, a reference chip and a round arrow. The whole card is one link to the reservation, with the restaurant name still linking to the restaurant. The link's accessible name is unchanged ("View reservation {reference}"), so the tests that find it did not change.
+- **Layout:** the page is wider and the cards sit in two columns from 1024 px; the tab bar fits its content.
+- **Fix found on the way:** the date tile took its month from the browser, and Chromium has no Khmer data, so `/km` showed "DEC". `formatMonthShort()` builds the Khmer name from the same CLDR table as the full date (new unit test).
+- **Shared card:** the account home page uses the same card for the next bookings, so it changed too.
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit`, `npx eslint src`, `npm test` | clean; 157 passed (37 files) |
+| `npm run build` | passed |
+| `npm run test:e2e`, empty database | 127 passed, 1 failed (3.8 m): TC-144 desktop, the language click on an owner page ignored (BUG-005) |
+| `npx playwright test e2e/owner-localization.spec.ts --repeat-each=4` | 7 passed, 1 failed: the same step again. Not caused by this change: owner pages were not touched |
+| overflow script, 7 pages, 5 widths | no horizontal overflow |
+| screenshots: km 1440 and 390 px, en 1440 and 820 px | cards, tile and tabs read correctly; Khmer month shown |
+| `trace_check.py`, hook tests | OK, OK |
+
+The accessibility checks (TC-116, in both languages, including this page and the reservation detail page) passed in the full run. The full suite was not green: BUG-005 failed once, so this is not a clean 128/128.

@@ -41,6 +41,13 @@ export function formatDate(localDate: string, locale: Locale): string {
   }).format(date);
 }
 
+/** A short month name for calendar tiles. Khmer comes from the CLDR names above, since Chromium has no Khmer data. */
+export function formatMonthShort(localDate: string, locale: Locale): string {
+  const date = asUtcDate(localDate);
+  if (locale === "km") return KM_MONTHS[date.getUTCMonth()];
+  return new Intl.DateTimeFormat(TAG, { month: "short", timeZone: "UTC" }).format(date);
+}
+
 /** Wall-clock time of an instant in the restaurant's zone (never the browser's, §9.1 #9). Same in both languages. */
 export function formatTime(instant: string, zone: string): string {
   return new Intl.DateTimeFormat(TAG, {

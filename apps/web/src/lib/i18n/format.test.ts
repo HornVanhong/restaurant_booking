@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { addDays, formatDate, formatDateTime, formatMoney, formatTime, todayIn, weekdayName, zoneLabel } from "./format";
+import {
+  addDays,
+  formatDate,
+  formatDateTime,
+  formatMoney,
+  formatMonthShort,
+  formatTime,
+  todayIn,
+  weekdayName,
+  zoneLabel,
+} from "./format";
 
 const INSTANT = "2027-01-15T11:00:00Z";
 
@@ -19,6 +29,12 @@ describe("formatting (TC-101)", () => {
     expect(weekdayName(1, "en")).toBe("Monday");
     expect(weekdayName(7, "en")).toBe("Sunday");
     expect(weekdayName(1, "km")).toBe("ចន្ទ");
+  });
+
+  it("names the month of a calendar tile in Khmer, which Chromium cannot", () => {
+    expect(formatMonthShort("2027-01-15", "en")).toBe("Jan");
+    expect(formatMonthShort("2027-01-15", "km")).toBe("មករា");
+    expect(formatMonthShort("2026-12-17", "km")).toBe("ធ្នូ");
   });
 
   it("formats exact decimal amounts", () => {

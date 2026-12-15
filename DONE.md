@@ -196,3 +196,9 @@
 - **Work:** the owner banner and the benefits panel became one dark block with the photo fading in and the benefits as cards inside it; stacked on tablets and phones.
 - **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §9
 - **Verified by:** Claude (Sonnet 5.5)
+
+## 2026-12-15 - CHORE-029 My reservations page redesign
+- **Req IDs:** CHORE-029 (NFR-006, NFR-009)
+- **Work:** new reservation card (orange date tile, icons, whole-card link, two columns on desktop); the Khmer month on the tile, which showed English.
+- **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §10. The full e2e run had one BUG-005 failure (TC-144, an owner page), recorded there.
+- **Verified by:** Claude (Sonnet 5.5)
