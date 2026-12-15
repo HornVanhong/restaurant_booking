@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { smallButtonClass } from "@/components/owner/ui";
 import { RequireRole } from "@/components/auth/RequireRole";
 import { cardClass, emptyClass, subNavClass, subNavLinkClass, textLinkClass } from "@/components/ui/styles";
 import { listMyReservations } from "@/lib/api/booking";
 import { errorMessageKey } from "@/lib/api/errorMessages";
 import type { Page, Reservation } from "@/lib/api/types";
+import type { Locale } from "@/lib/i18n/config";
 import { formatDate, formatTime } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { MessageKey } from "@/lib/i18n/translate";
@@ -28,29 +30,46 @@ export function ReservationList() {
 export function ReservationItem({ reservation: r }: { reservation: Reservation }) {
   const { locale, t, href } = useI18n();
   return (
-    <li className={`${cardClass} border-l-4 border-l-orange-800`}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <p className="font-serif text-lg">
-            <Link href={href(`/restaurants/${r.restaurant.slug}`)} className="underline">
+    <li className={`${cardClass} flex gap-4 transition hover:border-orange-300 hover:shadow-lift`}>
+      <DateTile date={r.localDate} locale={locale} active={r.status === "CONFIRMED"} />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <p className="font-serif text-xl tracking-tight break-words">
+            <Link href={href(`/restaurants/${r.restaurant.slug}`)} className="hover:text-orange-900 hover:underline">
               {r.restaurant.name}
             </Link>
           </p>
-          <p className="mt-1 font-medium">
-            {formatDate(r.localDate, locale)}, {formatTime(r.startsAt, r.restaurant.timeZone)}
-          </p>
-          <p className="text-sm text-stone-600">
-            {t("booking.people", { count: r.partySize })} · {t("booking.reference")} {r.reference}
-          </p>
+          <StatusBadge status={r.status} />
         </div>
-        <StatusBadge status={r.status} />
+        <p className="mt-1 font-medium">
+          {formatDate(r.localDate, locale)}, {formatTime(r.startsAt, r.restaurant.timeZone)}
+        </p>
+        <p className="text-sm text-stone-600">
+          {t("booking.people", { count: r.partySize })} · {t("booking.reference")} {r.reference}
+        </p>
+        <p className="mt-3">
+          <Link href={href(`/account/reservations/${r.id}`)} className={`${smallButtonClass} text-center`}>
+            {t("reservations.view", { reference: r.reference })}
+          </Link>
+        </p>
       </div>
-      <p className="mt-3 border-t border-stone-100 pt-3 text-sm">
-        <Link href={href(`/account/reservations/${r.id}`)} className={textLinkClass}>
-          {t("reservations.view", { reference: r.reference })}
-        </Link>
-      </p>
     </li>
+  );
+}
+
+/** A glanceable calendar leaf. Hidden from screen readers: the full date is in the text beside it. */
+function DateTile({ date, locale, active }: { date: string; locale: Locale; active: boolean }) {
+  const month = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
+  return (
+    <div
+      aria-hidden="true"
+      className={`flex w-16 shrink-0 flex-col items-center self-start rounded-xl border py-2 max-[24rem]:hidden ${
+        active ? "border-orange-200 bg-orange-50 text-orange-900" : "border-stone-200 bg-stone-100 text-stone-700"
+      }`}
+    >
+      <span className="text-xs font-semibold uppercase">{month}</span>
+      <span className="font-serif text-2xl leading-tight tabular-nums">{Number(date.slice(8))}</span>
+    </div>
   );
 }
 

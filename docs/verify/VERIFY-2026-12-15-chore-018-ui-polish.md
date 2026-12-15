@@ -51,3 +51,9 @@ Made-up demo data in a temporary database. Customer, owner and admin pages, in `
 - The outline drawn around `main` after a page change is removed; controls keep their focus outline.
 - Lint and typecheck clean, 143 unit tests, `npm run test:e2e` on an empty database: 128 passed. No horizontal overflow at 320 or 1210 px.
 - Not checked: the sticky panel with a full list of times in a short window.
+
+## 8. Follow-up: CHORE-021 account page (2026-12-15)
+
+- Profile card with initial, name and actions beside the next reservations; reservation cards gain a date tile (hidden from screen readers, the date is in the text).
+- Lint and typecheck clean, 143 unit tests. No horizontal overflow at 1210 px (`en`) or 320 px (`km`).
+- `npm run test:e2e`, empty database: 127 passed, 1 failed (TC-144, the language link click). Repeating TC-144 gave 1 failure in 30 runs here and 1 in 60 on `944ef60`. Recorded as BUG-005.
