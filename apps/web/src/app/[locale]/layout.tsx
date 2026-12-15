@@ -35,7 +35,9 @@ export async function generateMetadata(): Promise<Metadata> {
 /** No `nav` landmark here, so the header stays the only navigation with these link names. */
 async function SiteFooter() {
   const { t, href } = await getI18n();
-  const link = "motion-underline pb-0.5 text-stone-300 hover:text-white";
+  // The link is a 32 px tap target; the animated underline stays on the words.
+  const link = "group/link inline-block py-1.5 text-stone-300 hover:text-white";
+  const words = "motion-underline pb-0.5";
   return (
     <footer className="mt-16 text-stone-300">
       {/* Decorative ripples, unlike the hero's single swell: three short waves, light orange to dark, into the footer. */}
@@ -70,25 +72,25 @@ async function SiteFooter() {
           </div>
           <div>
             <p className="text-sm font-semibold text-white">{t("footer.explore")}</p>
-            <ul className="mt-3 space-y-2 text-sm">
+            <ul className="mt-2 space-y-0.5 text-sm">
               <li>
                 <Link href={href("/restaurants")} className={link}>
-                  {t("reservations.findRestaurant")}
+                  <span className={words}>{t("reservations.findRestaurant")}</span>
                 </Link>
               </li>
               <li>
                 <Link href={href("/about")} className={link}>
-                  {t("about.title")}
+                  <span className={words}>{t("about.title")}</span>
                 </Link>
               </li>
             </ul>
           </div>
           <div>
             <p className="text-sm font-semibold text-white">{t("footer.business")}</p>
-            <ul className="mt-3 space-y-2 text-sm">
+            <ul className="mt-2 space-y-0.5 text-sm">
               <li>
                 <Link href={href("/register?type=owner")} className={link}>
-                  {t("home.listYourRestaurant")}
+                  <span className={words}>{t("home.listYourRestaurant")}</span>
                 </Link>
               </li>
             </ul>

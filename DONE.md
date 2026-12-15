@@ -239,3 +239,9 @@
 - **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §16. Full e2e run 152 of 152.
 - **Verified by:** Claude (Sonnet 5.5)
 
+## 2026-12-16 - CHORE-037 Mobile layout pass
+- **Req IDs:** CHORE-037 (NFR-006, NFR-009)
+- **Work:** on phones (under 640 px): the header menus open as a full-width panel instead of hanging off the left of the screen; the home page's newest restaurants are a swipe row (page about 40% shorter); the restaurant search filters sit two to a row; footer links and the restaurant page's phone and website links are at least 32 px tall.
+- **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §17. Full e2e run 166 passed, 2 skipped by design.
+- **Verified by:** Claude (Opus 5.5)
+

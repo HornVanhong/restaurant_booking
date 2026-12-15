@@ -238,10 +238,11 @@ export default async function HomePage() {
             <p className={`${emptyClass} mt-5`}>{t("home.none")}</p>
           ) : (
             <HoverGrid
-              className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              // Phones: one row to swipe, with the next card peeking in, instead of eight cards stacked.
+              className="snap-row mt-5 grid gap-6 max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:gap-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-3 max-sm:[scrollbar-width:none] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
               items={newest.items.map((r, index) => ({
                 key: r.id,
-                className: "reveal",
+                className: "reveal max-sm:w-[80%] max-sm:shrink-0 max-sm:snap-start",
                 style: { "--i": index % 4 } as React.CSSProperties,
                 node: (
                   <RestaurantCard

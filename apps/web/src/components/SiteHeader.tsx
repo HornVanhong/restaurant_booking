@@ -20,8 +20,10 @@ const linkClass =
   "rounded-full px-3.5 py-2 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100 hover:text-stone-900 aria-[current=page]:bg-orange-700 aria-[current=page]:font-semibold aria-[current=page]:text-white aria-[current=page]:shadow-md aria-[current=page]:shadow-orange-700/25";
 const menuLinkClass =
   "block rounded-xl px-3 py-2.5 text-sm font-medium text-stone-800 transition-colors hover:bg-stone-100 aria-[current=page]:bg-orange-50 aria-[current=page]:text-orange-700";
+// On phones the menu opens as a full-width panel under the header: anchored to its button it would run off the
+// screen, because the account button sits mid-header there.
 const panelClass =
-  "absolute right-0 top-full z-50 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-2xl border border-stone-200 bg-white p-2 shadow-lift";
+  "absolute right-0 top-full z-50 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-2xl border border-stone-200 bg-white p-2 shadow-lift max-sm:fixed max-sm:inset-x-3 max-sm:top-16 max-sm:w-auto";
 
 type NavLinkProps = {
   to: string;

@@ -138,7 +138,7 @@ export default async function RestaurantPage({ params, searchParams }: PageProps
                 </dt>
                 <dd>
                   {restaurant.phone ? (
-                    <a href={`tel:${restaurant.phone}`} className={textLinkClass}>
+                    <a href={`tel:${restaurant.phone}`} className={`${textLinkClass} inline-block py-1.5`}>
                       {restaurant.phone}
                     </a>
                   ) : (
@@ -153,7 +153,7 @@ export default async function RestaurantPage({ params, searchParams }: PageProps
                 </dt>
                 <dd className="break-all">
                   {website ? (
-                    <a href={website} target="_blank" rel="noopener noreferrer" className={textLinkClass}>
+                    <a href={website} target="_blank" rel="noopener noreferrer" className={`${textLinkClass} inline-block py-1.5`}>
                       {t("restaurant.visitWebsite")}
                     </a>
                   ) : (

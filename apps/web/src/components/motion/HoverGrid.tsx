@@ -46,7 +46,7 @@ export function HoverGrid({ items, className }: { items: HoverGridItem[]; classN
     <div className="relative isolate">
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-0 -z-10 rounded-[1.75rem] bg-orange-100"
+        className="pointer-events-none absolute top-0 left-0 -z-10 rounded-[1.75rem] bg-orange-100 max-sm:hidden"
         style={{
           width: box ? box.w + PAD * 2 : 0,
           height: box ? box.h + PAD * 2 : 0,

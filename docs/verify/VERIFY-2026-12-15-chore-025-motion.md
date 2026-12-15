@@ -324,3 +324,34 @@ TC-116 (axe and the 320 px reflow check of `/`, `/restaurants?q=...`, login, reg
 
 Not verified: the pause button and the flipping heading with a screen reader (TC-120 stays a manual task); the Khmer button wording ("ផ្អាកឈ្មោះទីកន្លែង", "ចាក់ឈ្មោះទីកន្លែង") is mine and needs the CHORE-013 native review; the spotlight's effect on the headline's contrast over the photo was checked by eye only, because axe cannot measure text over an image (it is placed on the right and at 20% opacity); a touch device (the tilt and highlight are skipped for touch input, tested only with the phone project's emulated touch).
 
+## 17. Mobile layout pass (CHORE-037, 2026-12-16)
+
+Owner request: check the site on phones and make it look good. Audit first, on the demo stack, with a script that opens every main page at 360 and 390 px (Pixel 7 profile, touch) in `en` and `km`, as a guest, a customer and an owner. For each page it reports sideways scrolling, any element outside the screen, and tap targets under 24 px; it also saves a full-page screenshot at 390 px.
+
+Found:
+- **Sideways scrolling:** none, on any page, at either width, in either language.
+- **Account menu off screen:** on every signed-in page the menu panel was anchored to the right of the account button, which sits mid-header on a phone. Opened, it ran from x = -115 to 173 px at 360 px wide.
+- **Home page length:** the eight newest restaurants stacked as eight full cards; the page was about 5,380 px tall at 390 px.
+- **Restaurant search:** six full-width fields and the button took about a full screen before the first result.
+- **Small tap targets:** the footer links (20 px tall) and the restaurant page's phone and website links (21 px).
+
+Changed (all under 640 px only; wider screens are as before):
+- The header menus open as a full-width panel under the header (`fixed inset-x-3 top-16`). Measured after: x 12 to 348 px at 360 px, in `en` and `km`.
+- The home page's newest restaurants are one swipe row: cards 80% wide with the next one peeking in, snap scrolling, the scroll reveal off inside the row. The 390 px home page went from 14,125 to 8,271 screenshot pixels (about 41% shorter). The card highlight from CHORE-036 is hidden on phones, where it was never shown anyway (touch).
+- The search filters are two to a row; the name field spans both; the last row is "sort" and the search button.
+- Footer links are 32 px tall with the underline still under the words; the phone and website links on a restaurant page have the same padding.
+
+Still under 24 px by the script's count, and left as they are: restaurant names on cards (the whole card is the link), the two checkboxes on the register form (inside their labels, which take the tap), and the hero search fields (inside their 48 px white pills, which take the tap).
+
+Tests (`e2e/mobile.spec.ts`, 360 px with touch, `en` and `km`, run in both projects; 32 of 32 over two repeats): the newest restaurants are one row with the second card peeking in, the first card is shown, and the page does not scroll sideways; the cuisine and province filters share a row; the account menu opens inside the screen; footer links are at least 32 px tall. The CHORE-036 card-highlight test now skips below 640 px (2 skips in the full run).
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit`, `npx eslint src e2e`, `npm test` | clean; 157 passed |
+| `npm run test:e2e`, empty database | 166 passed, 2 skipped (the highlight test on the phone project), none failed (4.9 m) |
+| audit script after the change, demo stack, 360 and 390 px | no sideways scroll; no element outside the screen; the small targets listed above only |
+| screenshots: menu open km 360; home en 390; restaurants km 390 | checked by eye |
+| `trace_check.py`, hook tests | OK, OK |
+
+Not run: a real phone or tablet (all checks use Chromium's device emulation); Safari on iOS, where snap scrolling and `backdrop-filter` can behave differently.
+

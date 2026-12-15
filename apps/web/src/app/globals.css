@@ -239,7 +239,8 @@ input[type="date"]:focus-within {
 }
 
 .motion-underline:hover,
-.motion-underline:focus-visible {
+.motion-underline:focus-visible,
+a:is(:hover, :focus-visible) > .motion-underline {
   background-size: 100% 1px;
 }
 
@@ -247,6 +248,13 @@ input[type="date"]:focus-within {
  * Scroll reveals, driven by the scroll position itself: no script, nothing to wait for, and content that is already on
  * screen when the page opens is shown as it is. Browsers without scroll timelines simply show everything.
  */
+/* A swipe row scrolls sideways, so a reveal tied to vertical scrolling would never finish: show its cards. */
+@media (width < 40rem) {
+  .snap-row > .reveal {
+    animation: none;
+  }
+}
+
 @supports (animation-timeline: view()) {
   .reveal {
     animation: reveal linear both;

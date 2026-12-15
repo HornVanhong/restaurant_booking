@@ -114,9 +114,10 @@ export function SearchForm({ action, locale, t, values, cuisines }: Props) {
       action={action}
       role="search"
       aria-label={t("search.formLabel")}
-      className={`${cardClass} grid gap-4 sm:grid-cols-2 lg:grid-cols-4`}
+      // Two columns even on phones, so the filters take half the height; the name field spans both.
+      className={`${cardClass} grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-4 lg:grid-cols-4`}
     >
-      <label className="block text-sm font-medium text-stone-800">
+      <label className="col-span-2 block min-w-0 text-sm font-medium text-stone-800 sm:col-span-1">
         {t("search.name")}
         <input type="search" name="q" maxLength={100} defaultValue={value("q")} className={controlClass} />
       </label>

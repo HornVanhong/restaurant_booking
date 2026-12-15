@@ -92,6 +92,8 @@ for (const locale of LOCALES) {
     page,
     request,
   }) => {
+    // Phones get a swipe row and no highlight (see mobile.spec.ts).
+    test.skip(page.viewportSize()!.width < 640, "no highlight below 640 px");
     await new Seed(request).bookable();
     for (const path of [`/${locale}`, `/${locale}/restaurants`]) {
       await page.goto(path);

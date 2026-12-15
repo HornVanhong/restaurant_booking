@@ -125,3 +125,8 @@
 - A heading whose parts sit in separate boxes gets spaces in its accessible name at the box edges, even in Khmer, which has none. A test comparing the name must allow one optional space there.
 - A test that moves the mouse over an element must scroll it into view first, or the pointer goes outside the window and nothing is hovered. A highlight that slides sideways on a desktop grid slides down on a one-column phone grid.
 
+## 2026-12-16 - Mobile pass (CHORE-037)
+- A menu anchored `right-0` to its button runs off the left of a phone screen when the button is mid-header. Audit with the menu closed misses it only if the panel is `display: none`; here it was measured at x = -115 px. On phones, open such panels as `fixed inset-x-3` under the header. The header's `backdrop-filter` makes it the containing block of fixed children, so `top-16` is measured from the header.
+- A scroll-driven `.reveal` (`animation-timeline: view()`) inside a sideways-scrolling row never finishes, because the row is now the nearest scroller and does not scroll vertically. Turn the reveal off inside the row.
+- Playwright `getByLabel` on a `<select>` wrapped in its `<label>` does not match the label text alone: the name includes the chosen option. Find selects by `name` in layout tests.
+
