@@ -4,7 +4,7 @@ import { cuisineName } from "@/components/discovery/options";
 import { RestaurantCard } from "@/components/discovery/RestaurantCard";
 import { SearchForm } from "@/components/discovery/SearchForm";
 import { Carousel } from "@/components/discovery/Carousel";
-import { cuisinePhoto } from "@/components/discovery/cuisinePhoto";
+import { byFeatured, cuisinePhoto } from "@/components/discovery/cuisinePhoto";
 import { ArrowIcon, BoltIcon, ChevronDownIcon, ListIcon, WalletIcon } from "@/components/icons";
 import { emptyClass } from "@/components/ui/styles";
 import { publicGet } from "@/lib/api/server";
@@ -51,7 +51,9 @@ export default async function HomePage() {
     publicGet<Cuisine[]>("/cuisines"),
   ]);
   const collator = new Intl.Collator(locale);
-  const sorted = [...cuisines].sort((a, b) => collator.compare(cuisineName(a, locale), cuisineName(b, locale)));
+  const sorted = [...cuisines]
+    .sort((a, b) => collator.compare(cuisineName(a, locale), cuisineName(b, locale)))
+    .sort(byFeatured);
   const chips = (list: Cuisine[]) => (
     <ul className="mt-3 flex flex-wrap gap-2">
       {list.map((c) => (
@@ -139,12 +141,12 @@ export default async function HomePage() {
                   const photo = cuisinePhoto(c.slug);
                   const name = cuisineName(c, locale);
                   return (
-                    <li key={c.id} className="w-32 shrink-0 snap-start sm:w-36">
+                    <li key={c.id} className="w-32 shrink-0 snap-start sm:w-[8.5rem] xl:w-[7.25rem]">
                       <Link
                         href={href(`/restaurants?cuisine=${c.slug}`)}
-                        className="group flex h-full flex-col items-center gap-2 rounded-3xl border border-stone-200 bg-white px-3 pt-4 pb-3 text-center shadow-card transition hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-lift motion-reduce:hover:translate-y-0"
+                        className="group flex h-full flex-col items-center gap-2 rounded-[1.75rem] bg-stone-100 px-3 pt-3 pb-3.5 text-center transition hover:-translate-y-0.5 hover:bg-orange-50 hover:shadow-card motion-reduce:hover:translate-y-0"
                       >
-                        <span className="block size-20 overflow-hidden rounded-full bg-orange-50 ring-4 ring-orange-50">
+                        <span className="block size-24 overflow-hidden rounded-full bg-white shadow-md ring-4 ring-white xl:size-[5.5rem]">
                           {photo ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
@@ -162,7 +164,7 @@ export default async function HomePage() {
                             </span>
                           )}
                         </span>
-                        <span className="text-sm font-semibold break-words text-stone-900 group-hover:text-orange-700">
+                        <span className="text-sm font-bold break-words text-stone-900 group-hover:text-orange-700">
                           {name}
                         </span>
                       </Link>

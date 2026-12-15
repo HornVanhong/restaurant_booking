@@ -63,3 +63,15 @@ The demo database (made-up data, local only) now has real photos for its six res
 | `npm run test:e2e`, empty database | 128 passed (4.0 m) |
 | screenshots, 5 widths, 9 pages | no horizontal overflow |
 | `trace_check.py`, hook tests | OK, OK |
+
+## 7. Cuisine row to the owner's second reference (same day)
+
+Grey rounded tiles with a large round dish photo, arrows on both sides (disabled while the row cannot scroll that way), and the reference's order: cuisines with a photo first (Khmer, Italian, Japanese, Chinese, Seafood, Vegetarian, Fast food, Dessert, Café), then the rest by name. New dessert photo. The demo database (local, made-up) gained Chinese, Fast Food and Dessert, each with one approved restaurant, photo, hours, menu and tables, added through the admin and owner API.
+
+| Command | Result |
+|---|---|
+| `npm run lint`, `npx tsc --noEmit`, `npm test` | clean; 148 passed (35 files) |
+| `npm run build` | passed |
+| `npm run test:e2e`, empty database | 128 passed (4.0 m) |
+| screenshots against the rebuilt demo, 5 widths, 9 pages | no horizontal overflow |
+| `trace_check.py`, hook tests | OK, OK |

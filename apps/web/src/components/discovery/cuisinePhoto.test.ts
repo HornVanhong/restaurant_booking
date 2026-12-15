@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cuisinePhoto } from "./cuisinePhoto";
+import { byFeatured, cuisinePhoto } from "./cuisinePhoto";
 
 describe("cuisinePhoto (CHORE-024)", () => {
   it("matches admin slugs by keyword", () => {
@@ -11,5 +11,10 @@ describe("cuisinePhoto (CHORE-024)", () => {
 
   it("gives no photo rather than a repeated one", () => {
     expect(cuisinePhoto("zed-abc")).toBeUndefined();
+  });
+
+  it("puts featured cuisines first, Khmer leading, and keeps the order of the rest", () => {
+    const sorted = ["zed", "caf", "alpha", "khmer", "italian"].map((slug) => ({ slug })).sort(byFeatured);
+    expect(sorted.map((c) => c.slug)).toEqual(["khmer", "italian", "caf", "zed", "alpha"]);
   });
 });

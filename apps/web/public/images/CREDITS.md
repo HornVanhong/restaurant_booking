@@ -17,5 +17,5 @@ platform: restaurants show only the photos their owners upload. Every file is fr
 | `cuisines/seafood.jpg` | https://unsplash.com/photos/hEKN_m0qGMA |
 | `cuisines/vegetarian.jpg` | https://unsplash.com/photos/IGfIGP5ONV0 |
 | `cuisines/fast-food.jpg` | https://unsplash.com/photos/PxJ9zkM2wdA |
-| `cuisines/dessert.jpg` | https://unsplash.com/photos/SfwR4SlW7tE |
+| `cuisines/dessert.jpg` | https://unsplash.com/photos/0G_amnmFJlY |
 | `cuisines/cafe.jpg` | https://unsplash.com/photos/Ic8RmXGyfNc |

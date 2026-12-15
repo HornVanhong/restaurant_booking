@@ -15,7 +15,16 @@ const PHOTOS: [RegExp, string][] = [
   [/caf|coffee/, "cafe"],
 ];
 
+const rank = (slug: string) => PHOTOS.findIndex(([pattern]) => pattern.test(slug.toLowerCase()));
+
 export function cuisinePhoto(slug: string): string | undefined {
-  const match = PHOTOS.find(([pattern]) => pattern.test(slug.toLowerCase()));
-  return match && `/images/cuisines/${match[1]}.jpg`;
+  const index = rank(slug);
+  return index < 0 ? undefined : `/images/cuisines/${PHOTOS[index][1]}.jpg`;
+}
+
+/** Puts the cuisines that have a photo first, in the order above (Khmer first); the rest keep their order. */
+export function byFeatured(a: { slug: string }, b: { slug: string }): number {
+  const ra = rank(a.slug);
+  const rb = rank(b.slug);
+  return (ra < 0 ? PHOTOS.length : ra) - (rb < 0 ? PHOTOS.length : rb);
 }
