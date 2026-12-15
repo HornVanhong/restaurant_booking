@@ -134,14 +134,17 @@ input[type="date"]:focus-within {
   }
 }
 
-/* The hero photo eases back from a slight zoom. */
-.motion-photo {
-  animation: settle 1.8s var(--ease-soft) backwards;
+/* The showing hero photo zooms in slowly while it is on screen (each photo once; the slideshow has a pause button). */
+.motion-kenburns {
+  animation: kenburns 9s ease-out both;
 }
 
-@keyframes settle {
+@keyframes kenburns {
   from {
-    transform: scale(1.08);
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.1);
   }
 }
 

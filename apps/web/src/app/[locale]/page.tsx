@@ -4,6 +4,7 @@ import { cuisineName } from "@/components/discovery/options";
 import { RestaurantCard } from "@/components/discovery/RestaurantCard";
 import { SearchForm } from "@/components/discovery/SearchForm";
 import { Carousel } from "@/components/discovery/Carousel";
+import { HeroSlideshow } from "@/components/discovery/HeroSlideshow";
 import { byFeatured, cuisinePhoto } from "@/components/discovery/cuisinePhoto";
 import { ArrowIcon, BoltIcon, ChevronDownIcon, ListIcon, WalletIcon } from "@/components/icons";
 import { emptyClass } from "@/components/ui/styles";
@@ -84,15 +85,7 @@ export default async function HomePage() {
     <>
       <div className="relative isolate overflow-hidden bg-stone-900">
         {/* Decoration: the alt text is empty and the dark layer keeps the white text above 4.5:1. */}
-        <picture>
-          <source media="(min-width: 48rem)" srcSet="/images/hero.jpg" />
-          <img
-            src="/images/hero-sm.jpg"
-            alt=""
-            fetchPriority="high"
-            className="motion-photo absolute inset-0 -z-10 size-full object-cover object-[70%_50%]"
-          />
-        </picture>
+        <HeroSlideshow />
         <div
           aria-hidden="true"
           className="absolute inset-0 -z-10 bg-linear-to-r from-stone-950/85 via-stone-950/55 to-stone-950/10 max-lg:bg-stone-950/60"

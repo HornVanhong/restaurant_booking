@@ -88,3 +88,21 @@ Hook tests: `OK`.
 ## 5. Verdict
 
 - [x] **Verified:** the full suite passes. The one remaining failure mode is the open BUG-005, which predates this change.
+
+## 6. Follow-up: CHORE-026 hero slideshow (same day)
+
+`HeroSlideshow.tsx` (client) replaces the single hero photo. It shows four local photos (`public/images/CREDITS.md`) and moves to the next one every 7 s.
+- **Accessibility:** a pause/play button and one button per photo, top-right of the hero (WCAG 2.2.2). Under reduced motion it starts paused.
+- **Behaviour:** it does not advance in a hidden tab, and it fetches only the shown and next photos.
+- **Photo choice:** a Pub Street photo was tried and dropped, because its large beer-brand signs would read as an advert.
+
+| Command | Result |
+|---|---|
+| `npm run lint`, `npx tsc --noEmit`, `npm test` | clean; 155 passed (37 files), 3 new in `HeroSlideshow.test.tsx` |
+| `npm run build` | passed |
+| `npm run test:e2e`, empty database | 128 passed (4.0 m) |
+| overflow script, 7 pages, 1440/1280/768/390/360 px | no horizontal overflow |
+| screenshots at 2.5 s, 9.5 s, 16.5 s (1440 and 390 px) | photos 1, 2, 3 shown in turn; controls clear of the search card |
+| `trace_check.py`, hook tests | OK, OK |
+
+The unused `.motion-photo` rule was removed after these runs; `npm run build` passed again afterwards.

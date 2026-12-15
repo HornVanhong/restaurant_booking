@@ -47,6 +47,11 @@ export const en = {
     allCuisines: "All cuisines",
     scrollBack: "Previous cuisines",
     scrollOn: "More cuisines",
+    slideshow: {
+      pause: "Pause the background photos",
+      play: "Play the background photos",
+      photo: "Show background photo {number} of {total}",
+    },
     whyTitle: "Why book with us",
     why: {
       easy: { title: "Easy online reservations", body: "Pick a date, a time and your party size, and your table is booked in moments." },

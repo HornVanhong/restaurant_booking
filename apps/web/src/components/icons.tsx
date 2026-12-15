@@ -128,3 +128,19 @@ export function LogoMark({ className }: IconProps) {
     </svg>
   );
 }
+
+export function PauseIcon({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="M8 5v14M16 5v14" strokeWidth="3" />
+    </Icon>
+  );
+}
+
+export function PlayIcon({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="M7 4.5v15l12-7.5Z" fill="currentColor" />
+    </Icon>
+  );
+}

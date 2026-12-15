@@ -177,3 +177,9 @@
 - **Work:** CSS motion system (easing values, load entrances, scroll-driven reveals, spring and sweep effects), applied to the home hero, search, cuisine tiles, restaurant cards, promo, footer links, results, restaurant photos, time slots, booking steps, reservations, buttons, fields, the password toggle, alerts and dialogs. No new dependency, no backend change, no invented data. Everything is off under reduced motion.
 - **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md`
 - **Verified by:** Claude (Opus 5.5)
+
+## 2026-12-15 - CHORE-026 home hero slideshow
+- **Req IDs:** CHORE-026 (NFR-006, NFR-011)
+- **Work:** the home hero background cross-fades every 7 seconds between four local photos (Angkor Wat, Phnom Penh riverside, the Royal Palace at night, a candle-lit dinner), each with a slow zoom. There is a pause/play button and a button per photo (WCAG 2.2.2). The slideshow starts paused under reduced motion and does not advance in a hidden tab. A photo is fetched only when it is shown or, while playing, next.
+- **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §6
+- **Verified by:** Claude (Opus 5.5)

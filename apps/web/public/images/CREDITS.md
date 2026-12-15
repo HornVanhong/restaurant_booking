@@ -7,6 +7,9 @@ platform: restaurants show only the photos their owners upload. Every file is fr
 | File | Unsplash photo |
 |---|---|
 | `hero.jpg`, `hero-sm.jpg` (Angkor Wat at sunset) | https://unsplash.com/photos/lrG4nki2kYM |
+| `hero-riverside.jpg`, `hero-riverside-sm.jpg` (Phnom Penh riverside at night, Tep Dara) | https://unsplash.com/photos/z0_qJKVqIfE |
+| `hero-palace.jpg`, `hero-palace-sm.jpg` (Royal Palace, Phnom Penh, at night, sam onn chan) | https://unsplash.com/photos/kbVAuJJLv7o |
+| `hero-dinner.jpg`, `hero-dinner-sm.jpg` (candle-lit dinner, Romain Gal) | https://unsplash.com/photos/UEjjO-aJtZ8 |
 | `dining.jpg` | https://unsplash.com/photos/4OcwZ7SwsJI |
 | `offer.jpg` | https://unsplash.com/photos/Ez2eH_YQHGI |
 | `about.jpg` | https://unsplash.com/photos/rrmWPnF7Lfc |
