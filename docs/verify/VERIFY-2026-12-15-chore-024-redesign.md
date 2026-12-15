@@ -75,3 +75,17 @@ Grey rounded tiles with a large round dish photo, arrows on both sides (disabled
 | `npm run test:e2e`, empty database | 128 passed (4.0 m) |
 | screenshots against the rebuilt demo, 5 widths, 9 pages | no horizontal overflow |
 | `trace_check.py`, hook tests | OK, OK |
+
+## 8. Restaurant cards to the owner's third reference (same day)
+
+Wide photo, round badge overlapping it (the photo of the restaurant's first cuisine, as decoration: restaurants have no logo), name, orange pin with the area in bold and the province muted (not repeated when they are the same), coloured cuisine chip, price on the right, four cards a row on wide screens.
+"Open now" / "Closed now" is worked out from each restaurant's published hours in its own time zone, with past-midnight intervals and closed-day exceptions (`lib/hours/openNow.ts`, 4 unit tests). The list API has no hours, so the home and search pages read each listed restaurant's public page on the server (`lib/api/openStatus.ts`); a restaurant that cannot be read gets no badge.
+Left out: ratings and review counts (FR-017 is Draft), favourite hearts (no requirement), second tags such as "Outdoor" (no data).
+
+| Command | Result |
+|---|---|
+| `npm run lint`, `npx tsc --noEmit`, `npm test` | clean; 152 passed (36 files) |
+| `npm run build` | passed |
+| `npm run test:e2e`, empty database | 128 passed (3.8 m) |
+| overflow script, 7 pages, 1440/1280/768/390/360 px | no horizontal overflow |
+| `trace_check.py`, hook tests | OK, OK |

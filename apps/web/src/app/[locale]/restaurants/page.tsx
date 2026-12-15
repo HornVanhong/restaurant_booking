@@ -6,6 +6,7 @@ import { ResultsHeading } from "@/components/discovery/ResultsHeading";
 import { SearchForm } from "@/components/discovery/SearchForm";
 import { emptyClass, textLinkClass, warningClass } from "@/components/ui/styles";
 import { toApiSearch } from "@/lib/api/search";
+import { openStatus } from "@/lib/api/openStatus";
 import { publicGet } from "@/lib/api/server";
 import type { Cuisine, Page, RestaurantSummary } from "@/lib/api/types";
 import { pageMetadata } from "@/lib/i18n/metadata";
@@ -34,6 +35,7 @@ export default async function RestaurantsPage({ searchParams }: PageProps<"/[loc
     publicGet<Page<RestaurantSummary>>(`/restaurants?${query}`),
     publicGet<Cuisine[]>("/cuisines"),
   ]);
+  const open = await openStatus(results.items.map((r) => r.slug));
   const pageHref = (page: number) => {
     const next = new URLSearchParams(query);
     if (page > 0) next.set("page", String(page));
@@ -72,10 +74,16 @@ export default async function RestaurantsPage({ searchParams }: PageProps<"/[loc
             </Link>
           </p>
         ) : (
-          <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {results.items.map((r) => (
               <li key={r.id}>
-                <RestaurantCard restaurant={r} href={href(`/restaurants/${r.slug}`)} locale={locale} t={t} />
+                <RestaurantCard
+                  restaurant={r}
+                  href={href(`/restaurants/${r.slug}`)}
+                  locale={locale}
+                  t={t}
+                  open={open[r.slug]}
+                />
               </li>
             ))}
           </ul>

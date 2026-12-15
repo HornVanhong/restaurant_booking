@@ -7,6 +7,7 @@ import { Carousel } from "@/components/discovery/Carousel";
 import { byFeatured, cuisinePhoto } from "@/components/discovery/cuisinePhoto";
 import { ArrowIcon, BoltIcon, ChevronDownIcon, ListIcon, WalletIcon } from "@/components/icons";
 import { emptyClass } from "@/components/ui/styles";
+import { openStatus } from "@/lib/api/openStatus";
 import { publicGet } from "@/lib/api/server";
 import type { Cuisine, Page, RestaurantSummary } from "@/lib/api/types";
 import { pageMetadata } from "@/lib/i18n/metadata";
@@ -50,6 +51,7 @@ export default async function HomePage() {
     publicGet<Page<RestaurantSummary>>("/restaurants?sort=newest&size=8"),
     publicGet<Cuisine[]>("/cuisines"),
   ]);
+  const open = await openStatus(newest.items.map((r) => r.slug));
   const collator = new Intl.Collator(locale);
   const sorted = [...cuisines]
     .sort((a, b) => collator.compare(cuisineName(a, locale), cuisineName(b, locale)))
@@ -111,7 +113,13 @@ export default async function HomePage() {
                       preserveAspectRatio="none"
                       className="absolute -bottom-3 left-0 h-3 w-full text-orange-500"
                     >
-                      <path d="M3 12C60 3 140 1 197 6" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+                      <path
+                        d="M3 12C60 3 140 1 197 6"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                      />
                     </svg>
                   </span>
                   {title.slice(at + place.length)}
@@ -196,7 +204,13 @@ export default async function HomePage() {
             <ul className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {newest.items.map((r) => (
                 <li key={r.id}>
-                  <RestaurantCard restaurant={r} href={href(`/restaurants/${r.slug}`)} locale={locale} t={t} />
+                  <RestaurantCard
+                    restaurant={r}
+                    href={href(`/restaurants/${r.slug}`)}
+                    locale={locale}
+                    t={t}
+                    open={open[r.slug]}
+                  />
                 </li>
               ))}
             </ul>

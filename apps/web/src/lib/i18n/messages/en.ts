@@ -73,6 +73,8 @@ export const en = {
     ownersBody: "List your restaurant after a short review, then manage your profile, menu, tables, opening hours and reservations.",
   },
   search: {
+    openNow: "Open now",
+    closedNow: "Closed now",
     title: "Restaurants",
     formLabel: "Search restaurants",
     name: "Name or keyword",
