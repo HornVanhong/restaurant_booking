@@ -57,3 +57,11 @@ Made-up demo data in a temporary database. Customer, owner and admin pages, in `
 - Profile card with initial, name and actions beside the next reservations; reservation cards gain a date tile (hidden from screen readers, the date is in the text).
 - Lint and typecheck clean, 143 unit tests. No horizontal overflow at 1210 px (`en`) or 320 px (`km`).
 - `npm run test:e2e`, empty database: 127 passed, 1 failed (TC-144, the language link click). Repeating TC-144 gave 1 failure in 30 runs here and 1 in 60 on `944ef60`. Recorded as BUG-005.
+
+## 9. Follow-up: CHORE-022 header (2026-12-15)
+
+- Pill links, a two-way language control at the far right (top right on phones), round sign-in and sign-out buttons.
+- Lint and typecheck clean. `npm test`: one focus assertion in `ProfileEditor.test.tsx` failed once and passed in five later runs (143 passed).
+- `npm run test:e2e`, empty database: 128 passed. Header screenshots, `en` and `km`, signed in and out, 1210 and 320 px: no horizontal overflow.
+- TC-144 repeated 40 times per browser: 79 passed, 1 failed. BUG-005 stays open.
+- On phones the language control is drawn top right but comes after the links in focus order.

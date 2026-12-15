@@ -35,7 +35,7 @@ function Links({ hrefFor }: { hrefFor: (locale: Locale) => string }) {
   }
 
   return (
-    <ul aria-label={t("nav.language")} className="flex gap-1">
+    <ul aria-label={t("nav.language")} className="flex gap-0.5 rounded-full bg-stone-100 p-1">
       {LOCALES.map((locale) => (
         <li key={locale}>
           {/* A plain link: changing language loads a new document (see lib/navigation). */}
@@ -45,7 +45,7 @@ function Links({ hrefFor }: { hrefFor: (locale: Locale) => string }) {
             lang={locale}
             aria-current={locale === current ? "true" : undefined}
             onClick={(e) => choose(e, locale)}
-            className="inline-block rounded-lg px-2 py-2 text-stone-700 hover:bg-orange-50 aria-[current=true]:font-semibold aria-[current=true]:underline aria-[current=true]:underline-offset-4"
+            className="inline-block rounded-full px-2.5 py-1 text-stone-700 transition-colors hover:text-orange-900 aria-[current=true]:bg-white aria-[current=true]:font-semibold aria-[current=true]:text-stone-900 aria-[current=true]:underline aria-[current=true]:underline-offset-4 aria-[current=true]:shadow-sm"
           >
             {t(`nav.switchTo.${locale}`)}
           </a>

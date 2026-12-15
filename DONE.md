@@ -158,3 +158,9 @@
 - **Work:** account page and reservation cards. One intermittent test failure that predates this work: BUG-005.
 - **Verification:** `docs/verify/VERIFY-2026-12-15-chore-018-ui-polish.md` §8.
 - **Verified by:** Claude (Sonnet 5.5)
+
+## 2026-12-15 - CHORE-022 header redesign
+- **Req IDs:** CHORE-022 (NFR-006, NFR-009)
+- **Work:** header layout and language control. BUG-005 is still open.
+- **Verification:** `docs/verify/VERIFY-2026-12-15-chore-018-ui-polish.md` §9.
+- **Verified by:** Claude (Sonnet 5.5)
