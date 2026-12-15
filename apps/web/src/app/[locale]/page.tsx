@@ -132,8 +132,23 @@ export default async function HomePage() {
             <SearchForm action={href("/restaurants")} locale={locale} t={t} values={new URLSearchParams()} />
           </div>
         </div>
-        {/* The page background rises in a soft curve over the photo's lower edge. */}
-        <div aria-hidden="true" className="absolute inset-x-[-10%] -bottom-12 h-24 rounded-[50%] bg-paper" />
+        {/* The page background rises over the photo's lower edge in a wave, with a translucent orange crest behind it. */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 140"
+          preserveAspectRatio="none"
+          className="absolute inset-x-0 -bottom-px h-14 w-full text-paper sm:h-20 lg:h-28"
+        >
+          <path
+            d="M0 70C180 118 360 128 560 96C760 64 900 16 1100 22C1260 27 1370 60 1440 84V140H0Z"
+            className="fill-orange-500"
+            opacity="0.55"
+          />
+          <path
+            d="M0 100C200 132 400 132 620 104C840 76 980 48 1160 54C1300 59 1390 82 1440 98V140H0Z"
+            fill="currentColor"
+          />
+        </svg>
       </div>
 
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">

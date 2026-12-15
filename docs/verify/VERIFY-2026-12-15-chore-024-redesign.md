@@ -89,3 +89,15 @@ Left out: ratings and review counts (FR-017 is Draft), favourite hearts (no requ
 | `npm run test:e2e`, empty database | 128 passed (3.8 m) |
 | overflow script, 7 pages, 1440/1280/768/390/360 px | no horizontal overflow |
 | `trace_check.py`, hook tests | OK, OK |
+
+## 9. Hero wave (same day)
+
+The hero's lower edge is now an SVG wave (decorative, `aria-hidden`) in two layers: a translucent orange crest behind a page-coloured wave. It is 56 px tall on phones, 80 px at `sm` and 112 px at `lg`.
+
+| Command | Result |
+|---|---|
+| `npm run lint`, `npx tsc --noEmit`, `npm test` | clean; 152 passed (36 files) |
+| `npm run build` | passed |
+| `npm run test:e2e`, empty database | 128 passed (3.8 m) |
+| overflow script, 7 pages, 1440/1280/768/390/360 px | no horizontal overflow |
+| `trace_check.py`, hook tests | OK, OK |
