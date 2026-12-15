@@ -94,3 +94,10 @@
 - PostgreSQL treats TERM as "wait for all clients"; a restart test must send INT, as the official image's stop signal does.
 - Java heap percentages follow the host's memory unless the container has a limit.
 - The local database keeps every e2e run's rows; the unpaged cuisine screen now nears the 30 s test timeout. Run the suite on a throwaway Compose project for a clean result.
+
+## 2026-12-15 - Full redesign (CHORE-023, CHORE-024)
+- Two agents shared one checkout: Antigravity left uncommitted work under CHORE-023, and Claude took the same ID and overwrote `SiteHeader.tsx` before seeing it. Its version was lost. Before editing, read `git status` and the TODO board for other owners' `in-progress` rows, and commit or stash in-progress work before another agent starts.
+- The web app has no Prettier config. `npx prettier` defaults to 80 columns and rewraps whole files; the code is written to 120. Use `--print-width 120`, on changed files only.
+- `git apply --include` takes a glob, so `[locale]` in a path is a character class and silently matches nothing. Escape it: `\[locale\]`.
+- A client component that calls `usePathname` must sit inside `<Suspense>`, or `next build` fails to prerender every page with that header (`CLIENT_HOOK_DYNAMIC`).
+- Playwright `getByLabel("Password")` also matches a "Show password" button. Use `{ exact: true }`.
