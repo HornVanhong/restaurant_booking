@@ -265,15 +265,14 @@ export default async function HomePage() {
               src="/images/offer.jpg"
               alt=""
               loading="lazy"
-              className="absolute inset-y-0 right-0 -z-10 hidden h-full w-3/5 object-cover transition-transform duration-[1200ms] ease-(--ease-soft) group-hover/offer:scale-105 sm:block"
+              className="absolute inset-y-0 right-0 -z-10 hidden h-full w-[45%] object-cover [-webkit-mask-image:linear-gradient(to_right,transparent,black_35%)] [mask-image:linear-gradient(to_right,transparent,black_35%)] transition-transform duration-[1200ms] ease-(--ease-soft) group-hover/offer:scale-105 sm:block"
             />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 -z-10 hidden bg-linear-to-r from-orange-50 from-35% via-orange-50/60 via-50% to-transparent to-70% sm:block"
-            />
-            <div className="max-w-md px-6 py-10 sm:px-10">
+            <div className="max-w-sm px-6 py-10 sm:px-10">
               <p className="text-sm font-bold tracking-wide text-orange-700 uppercase">{t("footer.business")}</p>
-              <h2 id="owner-heading" className="mt-2 text-3xl font-extrabold tracking-tight text-stone-900">
+              <h2
+                id="owner-heading"
+                className="mt-2 text-3xl font-extrabold tracking-tight text-balance text-stone-900"
+              >
                 {t("home.ownerTitle")}
               </h2>
               <p className="mt-3 text-stone-700">{t("home.ownerBody")}</p>

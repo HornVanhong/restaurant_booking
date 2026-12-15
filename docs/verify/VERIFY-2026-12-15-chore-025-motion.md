@@ -119,3 +119,16 @@ The owner asked to remove the visible dots and pause bar. WCAG 2.2.2 (NFR-006) s
 | overflow script, 7 pages, 5 widths | no horizontal overflow |
 | screenshot with the button focused | the button shows top-right with its label |
 | `trace_check.py`, hook tests | OK, OK |
+
+## 8. Follow-up: Khmer owner banner (CHORE-027, same day)
+
+The photo on the home page's owner banner ends in a hard edge against the cream panel, and the Khmer body text runs into it. Changes: the photo covers 45% of the banner and fades in with a CSS mask, replacing the overlay gradient; the text column is `max-w-sm` so it stops before the photo; the heading uses `text-balance`.
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit`, `npm run lint`, `npm test` | clean; 156 passed (37 files) |
+| `npm run build` | passed |
+| `npm run test:e2e`, empty database | 128 passed (4.3 m); includes axe checks of the Khmer home page |
+| overflow script, 7 pages, 5 widths | no horizontal overflow |
+| screenshots of the Khmer banner at 1440 and 390 px | no hard edge; text clear of the photo |
+| `trace_check.py`, hook tests | OK, OK |

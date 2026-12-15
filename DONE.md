@@ -184,3 +184,9 @@
 - **Work (follow-up):** at the owner's request the visible dots and pause bar were removed; the pause button now appears only on keyboard focus (WCAG 2.2.2).
 - **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §6, §7
 - **Verified by:** Claude (Opus 5.5)
+
+## 2026-12-15 - CHORE-027 Khmer owner banner
+- **Req IDs:** CHORE-027 (NFR-006, NFR-009)
+- **Work:** the owner banner's photo fades in with a CSS mask instead of a hard edge, the text column stops before the photo, and the Khmer heading uses balanced wrapping.
+- **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §8
+- **Verified by:** Claude (Haiku 5.5)
