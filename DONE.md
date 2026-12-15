@@ -227,3 +227,9 @@
 - **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §14
 - **Verified by:** Claude (Sonnet 5.5)
 
+## 2026-12-15 - CHORE-035 HeroUI pilot: Tabs on the Account page
+- **Req IDs:** CHORE-035 (NFR-006, NFR-011)
+- **Work:** added `@heroui/react` and `@heroui/styles` 3.2.9 (owner request: use HeroUI in small parts). Only its theme, utilities, variants and the tabs styles are imported in `globals.css`. The Upcoming/Past/Cancelled switch in "Your Dining Experiences" is now HeroUI `Tabs` (real tab roles, arrow keys). HeroUI's accent is the brand orange-700 and its muted text is stone-700.
+- **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §15. Full e2e run 132 of 132.
+- **Verified by:** Claude (Sonnet 5.5)
+

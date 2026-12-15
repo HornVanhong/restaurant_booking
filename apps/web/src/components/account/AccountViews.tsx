@@ -1,5 +1,6 @@
 "use client";
 
+import { Tabs } from "@heroui/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -191,26 +192,25 @@ function DiningExperiences() {
           </Link>
         </div>
 
-        <div role="group" aria-label={t("reservations.tabs")} className="mt-5 flex flex-wrap gap-1 border-b border-[#eae6e1]">
-          {TABS.map((id) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={id === tab}
-              onClick={() => setTab(id)}
-              className="rounded-t-xl px-4 py-3 text-base font-medium text-stone-700 transition-colors hover:bg-stone-100 aria-pressed:bg-orange-50 aria-pressed:text-orange-800 aria-pressed:shadow-[inset_0_-2px_0_var(--color-orange-700)]"
-            >
-              {t(id === "cancelled" ? "reservations.cancelledTab" : `reservations.${id}`)}
-            </button>
-          ))}
-        </div>
-
+        {/* HeroUI Tabs (CHORE-035): real tab semantics, arrow-key navigation, one tab panel for the selected list. */}
+        <Tabs selectedKey={tab} onSelectionChange={(key) => setTab(key as Tab)} className="mt-5">
+          <Tabs.ListContainer>
+            <Tabs.List aria-label={t("reservations.tabs")}>
+              {TABS.map((id) => (
+                <Tabs.Tab key={id} id={id}>
+                  {t(id === "cancelled" ? "reservations.cancelledTab" : `reservations.${id}`)}
+                  <Tabs.Indicator />
+                </Tabs.Tab>
+              ))}
+            </Tabs.List>
+          </Tabs.ListContainer>
+          <Tabs.Panel id={tab} className="pt-5">
         {notice && (
           <p
             ref={noticeRef}
             tabIndex={-1}
             role="status"
-            className={`motion-pop mt-5 rounded-2xl border px-4 py-3 text-sm font-medium outline-offset-4 ${
+            className={`motion-pop mb-5 rounded-2xl border px-4 py-3 text-sm font-medium outline-offset-4 ${
               notice.kind === "done"
                 ? "border-emerald-200 bg-emerald-50 text-emerald-900"
                 : "border-amber-200 bg-amber-50 text-amber-900"
@@ -220,7 +220,7 @@ function DiningExperiences() {
           </p>
         )}
 
-        <div className="mt-5">
+        <div>
           {data?.error ? (
             <div role="alert" className="rounded-3xl border border-red-200 bg-red-50 p-6 text-red-900">
               <p className="font-medium">{t(data.error)}</p>
@@ -275,6 +275,8 @@ function DiningExperiences() {
             </>
           )}
         </div>
+          </Tabs.Panel>
+        </Tabs>
       </section>
     </div>
   );

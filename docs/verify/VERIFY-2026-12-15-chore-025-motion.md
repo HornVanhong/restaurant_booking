@@ -255,3 +255,22 @@ CHORE-033 added a shared glass style (commit `7972544`) to the home hero search 
 | `npm run test:e2e`, empty database | 132 passed (4.7 m), none failed; the same count as after CHORE-032, so only the 12 glass tests left |
 | `grep -c glass` on the five edited source files | 0 in each |
 
+## 15. HeroUI pilot: Tabs on the Account page (CHORE-035, same day)
+
+Owner request: use HeroUI (heroui.com) in small parts. Decision recorded: small parts only, not whole pages.
+- **Added:** `@heroui/react` and `@heroui/styles` 3.2.9 (peers satisfied: React 19.3.1, Tailwind 4.3.3). CSP needs no change: HeroUI ships its CSS in the build (`style-src 'self' 'unsafe-inline'` already allows inline styles), and it loads no fonts or images.
+- **Used in one place:** the Upcoming / Past / Cancelled switch in "Your Dining Experiences" (`AccountViews.tsx`). It was a group of toggle buttons; it is now HeroUI `Tabs` with `role="tab"`, `aria-selected`, arrow-key navigation and one tab panel. The My reservations page keeps its link nav, because those tabs change the URL.
+- **Theme:** accent is orange-700 (#C2410C, white 5.2:1) and muted text is stone-700 (#44403C). The default was blue, and its pale grey failed axe on the unselected tabs (`color-contrast`, found by TC-116 on `/account`). The hover fade (opacity 0.7) is replaced by a tint so the text stays above 4.5:1.
+- **Tests:** TC-113 (account overview) now finds the tablist by role, checks `aria-selected`, and moves from Past to Cancelled with the ArrowRight key. TC-116 covers `/account` in `en` and `km`.
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit`, `npx eslint src e2e`, `npm test` | clean; 157 passed |
+| `npm run build` | passed |
+| `reservations.spec.ts`, `keyboard.spec.ts`, `accessibility.spec.ts` | 20 passed after the contrast fix; before it, 2 failed (TC-116, `/account`, en) |
+| `npm run test:e2e`, empty database | 132 passed (4.5 m), none failed |
+| screenshots: account en 1440, km 390 | tabs render, no sideways scroll at 1440/1280/768/390/360 |
+| `trace_check.py`, hook tests | see the commit run below |
+
+Not measured: the effect on JavaScript bundle size. Not run: HeroUI in a screen reader (TC-120 stays a manual task).
+

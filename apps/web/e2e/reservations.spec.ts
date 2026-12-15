@@ -132,10 +132,16 @@ test("TC-113: the account overview shows the profile, the account menu, real cou
     `View reservation ${first.reference}`,
     `View reservation ${second.reference}`,
   ]);
-  await page.getByRole("button", { name: "Cancelled", exact: true }).click();
+  // HeroUI Tabs: real tab semantics and arrow-key navigation.
+  const tabs = page.getByRole("tablist", { name: "Reservation lists" });
+  await expect(tabs.getByRole("tab", { name: "Upcoming" })).toHaveAttribute("aria-selected", "true");
+  await tabs.getByRole("tab", { name: "Past" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.getByRole("tab", { name: "Cancelled" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("link", { name: `View reservation ${gone.reference}` })).toBeVisible();
   await expect(page.getByRole("link", { name: /^View reservation/ })).toHaveCount(1);
-  await page.getByRole("button", { name: "Upcoming", exact: true }).click();
+  await tabs.getByRole("tab", { name: "Upcoming" }).click();
+  await expect(tabs.getByRole("tab", { name: "Upcoming" })).toHaveAttribute("aria-selected", "true");
 
   // Cancelling here works as on the reservations page, and the counts follow.
   await page.getByRole("button", { name: `Cancel reservation ${first.reference}` }).click();

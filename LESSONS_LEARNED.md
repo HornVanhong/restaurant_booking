@@ -113,3 +113,8 @@
 - The owner tried a glass style on the home hero, owner section and About card and asked for it to be removed: dark translucent panels over photos were not wanted. Do not reintroduce glass without an explicit request.
 - Axe cannot measure text over a photo (it reports "incomplete", not a violation). A translucent panel over a photo passes the scan whatever its contrast, so work the sums from the tint's alpha against the worst backdrop.
 
+## 2026-12-15 - HeroUI (CHORE-035)
+- HeroUI v3 (`@heroui/react` 3.2.9) works with React 19 and Tailwind 4. Import only the parts used: `@heroui/styles/themes/default`, `utilities`, `variants` and `components/<name>.css`. The component CSS uses HeroUI's own `@apply status-focused`, so it fails to build without `utilities` and `variants`.
+- Its defaults are blue accent and a pale muted text (3.9:1 on its tab bar). Override `--accent` and `--muted` after the imports, and cancel the hover opacity fade on tabs, or axe fails colour-contrast.
+- Tabs that switch client state are `Tabs`; links that change the URL (the My reservations page) stay a `<nav>` of links.
+

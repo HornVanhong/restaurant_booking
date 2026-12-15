@@ -1,4 +1,22 @@
 @import "tailwindcss";
+/* HeroUI (CHORE-035): only the theme and the components in use, so the page does not carry the whole library. */
+@import "@heroui/styles/themes/default";
+@import "@heroui/styles/utilities";
+@import "@heroui/styles/variants";
+@import "@heroui/styles/components/tabs.css";
+/* HeroUI takes the brand colour: orange-700 is the shade with 4.5:1 against white (NFR-006). */
+:root {
+  --accent: #c2410c;
+  --accent-foreground: #fff;
+  /* Its muted grey is 3.9:1 on the tab bar; stone-700 is 8.6:1 (NFR-006). */
+  --muted: #44403c;
+}
+/* Fading a tab on hover would drop its text below 4.5:1; tint it instead. */
+.tabs__tab:not([data-selected="true"]):not([data-disabled="true"]):hover,
+.tabs__tab[data-hovered="true"]:not([data-selected="true"]):not([data-disabled="true"]) {
+  opacity: 1;
+  background-color: rgb(255 255 255 / 0.6);
+}
 
 @theme inline {
   --font-sans: var(--font-jakarta);
