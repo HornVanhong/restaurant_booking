@@ -16,6 +16,7 @@
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |---|---|---|---|---|---|
+| CHORE-041 | Implement SPEC-011 (Telegram booking alerts); waits for the owner's approval of SPEC-011 and its §9.1 choices | FR-016, FR-035, NFR-016 | - | blocked | - |
 | CHORE-013 | Pre-launch gate: native-speaker review of the Khmer catalog `apps/web/src/lib/i18n/messages/km.ts` (D-012; owner approved 2026-12-14 as a launch gate), including the `owner` section added in Phase 6 and the `admin` and `reset` sections added in Phase 7; needs a reviewer named by the owner | NFR-009 | - | blocked | - |
 | CHORE-014 | TC-120: manual VoiceOver review, `en` and `km` (TEST-PLAN §4.1); done by the owner or a tester they name. NFR-006 stays Approved until it is recorded | NFR-006 | - | blocked | - |
 | CHORE-017 | Before launch, on the real server with the owner's approval to deploy: TC-210, TC-211, journal retention (NFR-015), the runbook's first-deployment checks, and the owner's legal review | NFR-013, NFR-014, NFR-015 | - | blocked | - |

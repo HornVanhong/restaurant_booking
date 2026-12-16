@@ -19,7 +19,7 @@
 | FR-013 | PRD-005 | BR-002 | SPEC-003, SPEC-004 | TC-087, TC-088, TC-106, TC-113 | Verified |
 | FR-014 | PRD-007 | BR-003 | SPEC-003, SPEC-005 | TC-089, TC-090, TC-091, TC-092, TC-099, TC-132, TC-141, TC-145, TC-146 | Verified |
 | FR-015 | PRD-008 | BR-004, BR-005 | SPEC-006 | TC-150, TC-151, TC-152, TC-153, TC-154, TC-155, TC-156, TC-157, TC-165, TC-166, TC-170, TC-171, TC-172, TC-176, TC-177, TC-179, TC-180 | Verified |
-| FR-016 | PRD-009 | BR-002 | - | - | Approved-Unspecified |
+| FR-016 | PRD-009 | BR-002 | SPEC-011 | TC-236, TC-237, TC-238, TC-239, TC-252, TC-257 | Approved |
 | FR-017 | PRD-010 | BR-001 | - | - | Draft |
 | FR-018 | PRD-011 | BR-003, BR-001 | SPEC-002, SPEC-004, SPEC-005 | TC-059, TC-060, TC-061, TC-109, TC-130, TC-139, TC-145, TC-146 | Verified |
 | FR-019 | PRD-012, PRD-001 | BR-003, BR-004 | SPEC-001 | TC-011, TC-012, TC-013, TC-035 | Verified |
@@ -49,13 +49,13 @@
 | FR-032 | PRD-008 | BR-004, BR-005 | SPEC-008 | TC-205, TC-206 | Verified |
 | FR-033 | PRD-003 | BR-001 | SPEC-009 | TC-216, TC-217, TC-218, TC-219, TC-220 | Verified |
 | FR-034 | PRD-016, PRD-007 | BR-003, BR-002 | SPEC-010 | TC-221, TC-222, TC-223, TC-224, TC-225, TC-226, TC-227, TC-228, TC-229, TC-230, TC-231, TC-232, TC-233, TC-234, TC-235 | Verified |
-| FR-035 | PRD-009 | BR-002, BR-003 | - | - | Approved-Unspecified |
+| FR-035 | PRD-009 | BR-002, BR-003 | SPEC-011 | TC-245, TC-246, TC-247, TC-248, TC-249, TC-251, TC-254, TC-255, TC-257, TC-258 | Approved |
 | FR-036 | PRD-009 | BR-002 | - | - | Draft |
 | NFR-012 | PRD-003, PRD-006 | BR-001, BR-003 | SPEC-008 | TC-195, TC-196, TC-197 | Verified |
 | NFR-013 | PRD-002, PRD-004, PRD-005 | BR-001, BR-002 | SPEC-008 | TC-211 | Approved |
 | NFR-014 | PRD-005, PRD-006 | BR-002, BR-003 | SPEC-008 | TC-208, TC-209, TC-210 | Approved |
 | NFR-015 | PRD-001, PRD-008 | BR-004, BR-005 | SPEC-008 | TC-207 | Approved |
-| NFR-016 | PRD-009 | BR-002 | - | - | Approved-Unspecified |
+| NFR-016 | PRD-009 | BR-002 | SPEC-011 | TC-239, TC-240, TC-241, TC-242, TC-243, TC-244, TC-250, TC-253, TC-256, TC-258 | Approved |
 
 ## Notes on partly specified rows
 
@@ -81,3 +81,4 @@
 - 2026-12-16: TC-216 to TC-220 pass (`docs/verify/VERIFY-2026-12-16-spec-009-directions-link.md`); FR-033 Verified in the matrix, the FRD status awaits the owner.
 - 2026-12-16: SPEC-010 (Draft, choices in §9.1 await the owner) and TC-221 to TC-235 written for FR-034.
 - 2026-12-16: SPEC-010 approved by the owner; TC-221 to TC-235 pass (`docs/verify/VERIFY-2026-12-16-spec-010-owner-bookings.md`); FR-034 Verified in the matrix, the FRD status awaits the owner.
+- 2026-12-16: SPEC-011 (Draft, choices in §9.1 await the owner) and TC-236 to TC-258 written for FR-016, FR-035 and NFR-016.
