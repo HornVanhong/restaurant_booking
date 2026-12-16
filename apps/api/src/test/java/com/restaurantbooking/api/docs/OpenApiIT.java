@@ -25,7 +25,9 @@ import tools.jackson.databind.json.JsonMapper;
 /** The published API description (SPEC-007 §2.6). */
 @IntegrationTest
 @TestPropertySource(properties = { "APP_API_DOCS_ENABLED=true",
-		"springdoc.packages-to-exclude=com.restaurantbooking.api.support" })
+		"springdoc.packages-to-exclude=com.restaurantbooking.api.support",
+		// A second context must not poll the shared Telegram stub (SPEC-011); the endpoints exist either way.
+		"app.telegram.bot-token=" })
 class OpenApiIT {
 
 	/** Committed copy. Rewrite it with `./mvnw verify -Dopenapi.update=true` after an intended API change. */
@@ -69,7 +71,7 @@ class OpenApiIT {
 				}
 			}
 		}
-		softly.assertThat(operations).isEqualTo(77); // 76 + owner-entered bookings (FR-034, SPEC-010)
+		softly.assertThat(operations).isEqualTo(80); // + owner-entered bookings (SPEC-010) and Telegram chats (SPEC-011)
 		softly.assertThat(statusesOf(paths, "/api/v1/owner/restaurants/{id}/reservations", "post"))
 				.contains("201", "200", "409", "422");
 		softly.assertThat(statusesOf(paths, "/api/v1/auth/register", "post")).contains("201").doesNotContain("200");

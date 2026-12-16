@@ -228,6 +228,33 @@ export interface OwnerReservation {
 
 export type ReservationSource = "ONLINE" | "PHONE" | "WALK_IN";
 
+/** A Telegram chat that receives a restaurant's booking alerts (FR-035, SPEC-011 §3). */
+export interface TelegramChat {
+  id: string;
+  type: "private" | "group" | "supergroup";
+  title: string | null;
+  linkedAt: string;
+  lastResult: "SENT" | "FAILED" | null;
+  lastResultAt: string | null;
+  lastError: string | null;
+}
+
+export interface TelegramSettings {
+  /** Telegram is set up on this platform. */
+  enabled: boolean;
+  /** The bot answered; false while Telegram cannot be reached. */
+  available: boolean;
+  botUsername: string | null;
+  chats: TelegramChat[];
+  maxChats: number;
+}
+
+export interface TelegramLinkCode {
+  privateChatUrl: string;
+  groupChatUrl: string;
+  expiresAt: string;
+}
+
 export interface StatusTotals {
   reservations: number;
   covers: number;

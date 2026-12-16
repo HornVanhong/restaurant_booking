@@ -55,7 +55,7 @@
 | NFR-013 | PRD-002, PRD-004, PRD-005 | BR-001, BR-002 | SPEC-008 | TC-211 | Approved |
 | NFR-014 | PRD-005, PRD-006 | BR-002, BR-003 | SPEC-008 | TC-208, TC-209, TC-210 | Approved |
 | NFR-015 | PRD-001, PRD-008 | BR-004, BR-005 | SPEC-008 | TC-207 | Approved |
-| NFR-016 | PRD-009 | BR-002 | SPEC-011 | TC-239, TC-240, TC-241, TC-242, TC-243, TC-244, TC-250, TC-253, TC-256, TC-258 | Approved |
+| NFR-016 | PRD-009 | BR-002 | SPEC-011 | TC-239, TC-240, TC-241, TC-242, TC-243, TC-244, TC-250, TC-253, TC-256, TC-258 | Verified |
 
 ## Notes on partly specified rows
 
@@ -83,3 +83,4 @@
 - 2026-12-16: SPEC-010 approved by the owner; TC-221 to TC-235 pass (`docs/verify/VERIFY-2026-12-16-spec-010-owner-bookings.md`); FR-034 Verified in the matrix, the FRD status awaits the owner.
 - 2026-12-16: SPEC-011 (Draft, choices in §9.1 await the owner) and TC-236 to TC-258 written for FR-016, FR-035 and NFR-016.
 - 2026-12-16: the owner set FR-034 to Verified and approved SPEC-011 with its §9.1 choices.
+- 2026-12-16: CHORE-041 implemented SPEC-011. NFR-016 Verified (all its TCs pass). FR-016 and FR-035 stay Approved: every automated TC passes, and the manual real-bot test TC-257 is tracked as CHORE-042.

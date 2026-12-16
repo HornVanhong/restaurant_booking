@@ -14,3 +14,6 @@ for file in seed check; do
     stack exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -q -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <"perf/$file.sql"
 done
 stack --profile load run --rm k6
+# TC-256: the alerts queued by the bookings, a few seconds after the run (all should be SENT to the stub).
+sleep 10
+stack exec -T db sh -c 'psql -q -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT status, count(*) FROM notifications GROUP BY status"'

@@ -14,6 +14,7 @@ import { ProfileEditor } from "./ProfileEditor";
 import { Reservations } from "./Reservations";
 import { useRestaurant } from "./RestaurantShell";
 import { TablesEditor } from "./TablesEditor";
+import { TelegramAlerts } from "./TelegramAlerts";
 import { PageTitle } from "./ui";
 
 function Titled({ title, children }: { title: MessageKey; children: React.ReactNode }) {
@@ -103,6 +104,15 @@ export function AnalyticsPage() {
   return (
     <Titled title="owner.nav.analytics">
       <Analytics restaurantId={restaurant.id} timeZone={restaurant.timeZone} />
+    </Titled>
+  );
+}
+
+export function AlertsPage() {
+  const { restaurant } = useRestaurant();
+  return (
+    <Titled title="owner.nav.alerts">
+      <TelegramAlerts restaurantId={restaurant.id} timeZone={restaurant.timeZone} />
     </Titled>
   );
 }

@@ -42,6 +42,8 @@ import com.restaurantbooking.api.common.error.ErrorCode;
 import com.restaurantbooking.api.common.web.Actor;
 import com.restaurantbooking.api.common.web.PageResponse;
 import com.restaurantbooking.api.identity.application.ActiveAccount;
+import com.restaurantbooking.api.notification.AlertEvent;
+import com.restaurantbooking.api.notification.NotificationPort;
 import com.restaurantbooking.api.restaurant.application.PublicRestaurantQuery;
 import com.restaurantbooking.api.restaurant.domain.BookingSettings;
 import com.restaurantbooking.api.restaurant.domain.Restaurant;
@@ -66,10 +68,12 @@ public class ReservationService {
 	private final Clock clock;
 	private final ActiveAccount account;
 	private final BookingAttempts attempts;
+	private final NotificationPort notifications;
 
 	ReservationService(PublicRestaurantQuery restaurants, AvailabilityService availability,
 			ReservationRepository reservations, NamedParameterJdbcTemplate jdbc, PlatformTransactionManager txManager,
-			Clock clock, ActiveAccount account, BookingAttempts attempts) {
+			Clock clock, ActiveAccount account, BookingAttempts attempts, NotificationPort notifications) {
+		this.notifications = notifications;
 		this.account = account;
 		this.attempts = attempts;
 		this.restaurants = restaurants;
@@ -157,6 +161,8 @@ public class ReservationService {
 				actor.userId(), request.partySize(), start, end, blockedUntil, restaurant.getTimeZone(),
 				(String) guest.get("display_name"), (String) guest.get("phone"), request.notes(), key, hash, now,
 				ReservationSource.ONLINE, null));
+		// In this attempt's transaction: an attempt that rolls back queues nothing (NFR-016).
+		notifications.reservationChanged(id, AlertEvent.CREATED);
 		return new Created(
 				CustomerReservationView.of(reservations.findForCustomer(actor.userId(), id, false).orElseThrow(), now),
 				false);
@@ -274,6 +280,7 @@ public class ReservationService {
 					"This reservation can no longer be cancelled online. Please contact the restaurant.");
 		}
 		reservations.changeStatus(id, ReservationStatus.CANCELLED, CancelledBy.CUSTOMER, reason, now, actor.userId());
+		notifications.reservationChanged(id, AlertEvent.CANCELLED_BY_CUSTOMER);
 		return CustomerReservationView.of(reservations.findForCustomer(actor.userId(), id, false).orElseThrow(), now);
 	}
 }

@@ -35,6 +35,8 @@ public enum ErrorCode {
 	TABLE_LIMIT_REACHED(HttpStatus.CONFLICT, "Table limit reached"),
 	TIME_ZONE_LOCKED(HttpStatus.CONFLICT, "Time zone locked"),
 	RESTAURANT_NOT_PUBLISHED(HttpStatus.CONFLICT, "Restaurant not published"),
+	TELEGRAM_DISABLED(HttpStatus.CONFLICT, "Telegram alerts not available"),
+	TELEGRAM_CHAT_LIMIT(HttpStatus.CONFLICT, "Telegram chat limit reached"),
 	PROFILE_INCOMPLETE(HttpStatus.UNPROCESSABLE_CONTENT, "Profile incomplete"),
 	SLOT_NOT_OFFERED(HttpStatus.UNPROCESSABLE_CONTENT, "Slot not offered"),
 	IDEMPOTENCY_KEY_REUSED(HttpStatus.UNPROCESSABLE_CONTENT, "Idempotency key reused"),

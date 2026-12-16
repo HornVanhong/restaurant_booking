@@ -3,6 +3,11 @@
 spring:
   application:
     name: restaurant-booking-api
+  task:
+    scheduling:
+      # The alert sender (SPEC-011 §2.6) must not wait behind the retention job, nor the other way round.
+      pool:
+        size: 2
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:restaurant_booking}
     username: ${DB_USERNAME:restaurant_booking}
@@ -85,6 +90,20 @@ app:
     bootstrap-admin:
       email: ${APP_BOOTSTRAP_ADMIN_EMAIL:}
       password: ${APP_BOOTSTRAP_ADMIN_PASSWORD:}
+  # The site's public address, for links in Telegram alerts (SPEC-011 §2.1). Required when the bot token is set.
+  public-web-url: ${APP_PUBLIC_WEB_URL:}
+  telegram:
+    # Empty: Telegram alerts are off (NFR-016). Never put a token in this file.
+    bot-token: ${APP_TELEGRAM_BOT_TOKEN:}
+    api-base-url: https://api.telegram.org
+    # Waits before tries 2 to 5: tries at 0, 1, 6, 16 and 31 minutes (SPEC-011 §9.1 #2).
+    retry-delays: 1m, 5m, 10m, 15m
+    send-interval: 2s
+    lease: 2m
+    connect-timeout: 5s
+    read-timeout: 10s
+    poll-timeout: 25s
+    poll-error-pause: 5s
   media:
     # `local` for development and tests; `s3` in production (D-008, NFR-012).
     storage: ${APP_MEDIA_STORAGE:local}

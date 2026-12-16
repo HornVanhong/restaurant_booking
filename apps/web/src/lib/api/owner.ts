@@ -1,22 +1,6 @@
 /** Owner calls (SPEC-005 §3). The API checks on every one that the restaurant belongs to the signed-in owner. */
 import { apiFetch } from "./client";
-import type {
-  Analytics,
-  BookingSettings,
-  Cuisine,
-  DiningTable,
-  HoursException,
-  Interval,
-  OwnerImage,
-  OwnerMenuItem,
-  OwnerMenuSection,
-  OwnerReservation,
-  OwnerRestaurant,
-  OwnerRestaurantSummary,
-  Page,
-  ReservationStatus,
-  RestaurantInput,
-} from "./types";
+import type { Analytics, BookingSettings, Cuisine, DiningTable, HoursException, Interval, OwnerImage, OwnerMenuItem, OwnerMenuSection, OwnerReservation, OwnerRestaurant, OwnerRestaurantSummary, Page, ReservationStatus, RestaurantInput, TelegramLinkCode, TelegramSettings } from "./types";
 
 const ROOT = "/api/v1/owner/restaurants";
 const base = (id: string) => `${ROOT}/${encodeURIComponent(id)}`;
@@ -151,6 +135,13 @@ export const completeReservation = (id: string, reservationId: string): Promise<
   apiFetch(`${reservation(id, reservationId)}/complete`, { method: "POST" });
 export const markNoShow = (id: string, reservationId: string): Promise<OwnerReservation> =>
   apiFetch(`${reservation(id, reservationId)}/no-show`, { method: "POST" });
+
+// Telegram booking alerts (FR-035, SPEC-011 §3).
+export const getTelegram = (id: string): Promise<TelegramSettings> => apiFetch(`${base(id)}/telegram`);
+export const createTelegramLinkCode = (id: string): Promise<TelegramLinkCode> =>
+  apiFetch(`${base(id)}/telegram/link-codes`, { method: "POST" });
+export const removeTelegramChat = (id: string, chatId: string): Promise<void> =>
+  apiFetch(`${base(id)}/telegram/chats/${part(chatId)}`, { method: "DELETE" });
 
 export const getAnalytics = (id: string, from: string, to: string): Promise<Analytics> =>
   apiFetch(`${base(id)}/analytics?${new URLSearchParams({ from, to })}`);

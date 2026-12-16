@@ -35,6 +35,9 @@ services:
       APP_BOOTSTRAP_ADMIN_EMAIL: ${APP_BOOTSTRAP_ADMIN_EMAIL:-}
       APP_BOOTSTRAP_ADMIN_PASSWORD: ${APP_BOOTSTRAP_ADMIN_PASSWORD:-}
       APP_MEDIA_DIR: /var/lib/restaurant-booking/media
+      # Telegram booking alerts (SPEC-011): off while the token is empty.
+      APP_TELEGRAM_BOT_TOKEN: ${APP_TELEGRAM_BOT_TOKEN:-}
+      APP_PUBLIC_WEB_URL: ${APP_PUBLIC_WEB_URL:-}
     volumes:
       # Uploaded restaurant images (SPEC-002 §2.6). The image creates this directory owned by the non-root user.
       - media-data:/var/lib/restaurant-booking/media

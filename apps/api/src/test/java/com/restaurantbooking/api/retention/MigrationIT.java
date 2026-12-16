@@ -13,7 +13,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** TC-214: a database with data at V5 upgrades to V6 and keeps it. TC-232: V6 to V7 (FR-034) likewise. */
+/** TC-214: a database with data at V5 upgrades to V6 and keeps it. TC-232: V6 to V7 (FR-034) and TC-258: V7 to V8 (SPEC-011) likewise. */
 @Testcontainers
 class MigrationIT {
 
@@ -105,5 +105,15 @@ class MigrationIT {
 					.hasMessageContaining("reservations_source_");
 			c.createStatement().execute(insert.formatted("NULL", "WALK_IN", "'00000000-0000-0000-0000-000000000012'"));
 		}
+
+		// TC-258: V8 adds the Telegram tables and changes no existing row.
+		String everything = "SELECT (" + users + ") || (" + reservations + ")";
+		String beforeV8 = dump(everything);
+
+		assertThat(flyway("8").migrate().migrationsExecuted).isEqualTo(1);
+
+		assertThat(dump(everything)).isEqualTo(beforeV8);
+		assertThat(dump("SELECT update_offset::text FROM telegram_poll_state")).isEqualTo("0");
+		assertThat(dump("SELECT count(*)::text FROM telegram_chats")).isEqualTo("0");
 	}
 }

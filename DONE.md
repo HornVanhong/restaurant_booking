@@ -263,3 +263,9 @@
 - **Verification:** `docs/verify/VERIFY-2026-12-16-spec-010-owner-bookings.md`: TC-221 to TC-235 pass; API 101 unit and 156 integration tests; web 235 unit tests; e2e 178 passed, 2 skipped; NFR-007 load test p95 23 ms and 24.99 ms, 0 failed; lint, typecheck, trace check and hook tests OK. FR-034 Verified in traceability (FRD status awaits the owner).
 - **Verified by:** Claude (Opus 5.5)
 
+## 2026-12-16 - CHORE-041 Telegram booking alerts
+- **Req IDs:** FR-016, FR-035, NFR-016 (PRD-009; SPEC-011; CR-005 on D-009)
+- **Work:** Migration `V8__telegram_alerts.sql`. An outbox (`notifications`) written in the booking's transaction for online bookings, customer cancellations and administrator cancellations; a scheduled sender with 5 tries over 31 minutes. A single long-poll reader of Telegram (advisory lock) links chats with one-time codes (15 minutes, at most 3 chats). Owner endpoints `GET …/telegram`, `POST …/telegram/link-codes`, `DELETE …/telegram/chats/{chatId}` with audit `TELEGRAM_CHAT_LINKED`/`TELEGRAM_CHAT_REMOVED`. Retention of 30 days for alerts. Owner page "Telegram alerts" in `en` and `km`; the reservations page reads `?date=`. Off when `APP_TELEGRAM_BOT_TOKEN` is empty. A stub Telegram for the e2e and load stacks; RUNBOOK §8.1.
+- **Verification:** `docs/verify/VERIFY-2026-12-16-spec-011-telegram-alerts.md`: TC-236 to TC-256 and TC-258 pass. API 106 unit and 172 integration tests; web 245 unit tests; e2e 183 passed, 1 failed (TC-144 mobile, the BUG-005 step), 2 skipped; load test with alerts on p95 20.14 ms and 23.15 ms, 0 failed, 588 alerts sent; scans clean. NFR-016 Verified. TC-257 (manual, real bot) is CHORE-042.
+- **Verified by:** Claude (Opus 5.5)
+

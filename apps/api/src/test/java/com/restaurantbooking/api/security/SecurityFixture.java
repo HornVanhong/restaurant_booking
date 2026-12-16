@@ -10,6 +10,7 @@ import org.springframework.http.MediaType;
 import com.restaurantbooking.api.support.Bookings;
 import com.restaurantbooking.api.support.Images;
 import com.restaurantbooking.api.support.Restaurants;
+import com.restaurantbooking.api.support.TelegramStub;
 import com.restaurantbooking.api.support.TestApi;
 
 /** One real restaurant with something behind every path variable, and one account per kind of caller. */
@@ -51,12 +52,18 @@ final class SecurityFixture {
 				.orElseThrow().toString();
 		String cuisine = fx.cuisine(admin, "Unused " + Restaurants.token()).toString();
 		String mediaUrl = (String) images.get("url");
+		// A linked Telegram chat (SPEC-011), added directly: linking goes through Telegram, not this API.
+		UUID chat = UUID.randomUUID();
+		bookings.jdbc().update("""
+				INSERT INTO telegram_chats (id, restaurant_id, chat_id, chat_type, locale, linked_by_user_id, linked_at)
+				VALUES (?, ?, ?, 'private', 'en', ?, now())
+				""", chat, venue.id(), TelegramStub.newChatId(false), owner.userId());
 		values = Map.ofEntries(Map.entry("restaurant", venue.id().toString()), Map.entry("slug", venue.slug()),
 				Map.entry("image", image), Map.entry("media", mediaUrl.substring(mediaUrl.lastIndexOf('/') + 1)),
 				Map.entry("section", section), Map.entry("item", item), Map.entry("table", table),
 				Map.entry("reservation", reservation.toString()), Map.entry("cuisine", cuisine),
 				Map.entry("user", fx.customer().userId().toString()),
-				Map.entry("date", Bookings.date(venue, 9).toString()));
+				Map.entry("date", Bookings.date(venue, 9).toString()), Map.entry("chat", chat.toString()));
 	}
 
 	private static String id(Map<?, ?> body) {
@@ -69,7 +76,7 @@ final class SecurityFixture {
 				.replace("{imageId}", values.get("image")).replace("{key}", values.get("media"))
 				.replace("{sectionId}", values.get("section")).replace("{itemId}", values.get("item"))
 				.replace("{tableId}", values.get("table")).replace("{reservationId}", values.get("reservation"))
-				.replace("{date}", values.get("date"));
+				.replace("{date}", values.get("date")).replace("{chatId}", values.get("chat"));
 		if (path.contains("{id}")) {
 			String kind = pattern.startsWith("/api/v1/owner/restaurants/") ? "restaurant"
 					: pattern.startsWith("/api/v1/admin/restaurants/") ? "restaurant"

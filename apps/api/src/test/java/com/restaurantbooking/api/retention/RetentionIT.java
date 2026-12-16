@@ -18,7 +18,7 @@ import com.restaurantbooking.api.support.Bookings;
 import com.restaurantbooking.api.support.IntegrationTest;
 import com.restaurantbooking.api.support.TestApi;
 
-/** FR-031, FR-032 (TC-204..TC-206). */
+/** FR-031, FR-032, NFR-016 (TC-204..TC-206, TC-250). */
 @IntegrationTest
 class RetentionIT {
 
@@ -61,7 +61,7 @@ class RetentionIT {
 		assertThat(jdbc.queryForList(
 				"SELECT status || ':' || party_size || ':' || starts_at FROM reservations WHERE restaurant_id = ? ORDER BY 1",
 				Object.class, venue.id())).isEqualTo(statistics);
-		assertThat(job.run()).isEqualTo(new RetentionJob.Result(0, 0));
+		assertThat(job.run()).isEqualTo(new RetentionJob.Result(0, 0, 0, 0));
 	}
 
 	private UUID event(ZonedDateTime at, UUID actor) {
@@ -93,5 +93,51 @@ class RetentionIT {
 
 		assertThat(exists(old)).isFalse();
 		assertThat(exists(recent)).isTrue();
+	}
+
+	@Test // TC-250
+	void alertRecordsGoAfterThirtyDaysAndLinkCodesADayAfterExpiry() {
+		var bookings = new Bookings(client, jdbc);
+		var venue = bookings.venue(4);
+		TestApi.Session customer = bookings.fx().customer();
+		UUID table = jdbc.queryForObject("SELECT id FROM dining_tables WHERE restaurant_id = ? LIMIT 1", UUID.class,
+				venue.id());
+		UUID reservation = bookings.seed(venue, table, customer, now().plusDays(3).toInstant(), 90, "CONFIRMED");
+		UUID chat = UUID.randomUUID();
+		jdbc.update("INSERT INTO telegram_chats (id, restaurant_id, chat_id, chat_type, locale, linked_by_user_id, "
+				+ "linked_at) VALUES (?, ?, ?, 'private', 'en', ?, now())", chat, venue.id(),
+				com.restaurantbooking.api.support.TelegramStub.newChatId(false), venue.owner().userId());
+		UUID old = alert(venue.id(), chat, reservation, 31);
+		UUID recent = alert(venue.id(), chat, reservation, 29);
+		byte[] expired = code(venue, 2 * 24 + 1);
+		byte[] fresh = code(venue, 12);
+
+		RetentionJob.Result result = job.run();
+
+		assertThat(result.notifications()).isGreaterThanOrEqualTo(1);
+		assertThat(jdbc.queryForList("SELECT id FROM notifications WHERE restaurant_id = ?", UUID.class, venue.id()))
+				.containsExactly(recent).doesNotContain(old);
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM telegram_link_codes WHERE code_hash = ?", Integer.class,
+				expired)).isZero();
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM telegram_link_codes WHERE code_hash = ?", Integer.class,
+				fresh)).isOne();
+	}
+
+	private UUID alert(UUID restaurant, UUID chat, UUID reservation, int daysOld) {
+		UUID id = UUID.randomUUID();
+		jdbc.update("INSERT INTO notifications (id, restaurant_id, telegram_chat_id, reservation_id, event, text, status, "
+				+ "attempts, next_attempt_at, created_at) VALUES (?, ?, ?, ?, 'CREATED', 'x', 'SENT', 1, now(), "
+				+ "now() - make_interval(days => ?))", id, restaurant, chat, reservation, daysOld);
+		return id;
+	}
+
+	/** A link code that expired {@code hoursAgo} hours ago. */
+	private byte[] code(Bookings.Venue venue, int hoursAgo) {
+		byte[] hash = new byte[32];
+		new java.security.SecureRandom().nextBytes(hash);
+		jdbc.update("INSERT INTO telegram_link_codes (code_hash, restaurant_id, created_by_user_id, created_at, "
+				+ "expires_at) VALUES (?, ?, ?, now() - make_interval(mins => ? * 60 + 15), "
+				+ "now() - make_interval(hours => ?))", hash, venue.id(), venue.owner().userId(), hoursAgo, hoursAgo);
+		return hash;
 	}
 }

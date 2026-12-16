@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
@@ -30,9 +31,11 @@ interface Props {
 
 export function Reservations({ restaurantId, timeZone, bookable }: Props) {
   const { t } = useI18n();
+  // `?date=` opens one day, as the link in a Telegram alert does (SPEC-011 §2.5).
+  const asked = useSearchParams().get("date");
   const [filter, setFilter] = useState(() => {
-    const today = todayIn(timeZone);
-    return { from: today, to: today, status: "" as ReservationStatus | "", page: 0 };
+    const day = asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) && !Number.isNaN(Date.parse(asked)) ? asked : todayIn(timeZone);
+    return { from: day, to: day, status: "" as ReservationStatus | "", page: 0 };
   });
   const set = (change: Partial<typeof filter>) => setFilter((f) => ({ ...f, page: 0, ...change }));
   const valid = validRange(filter.from, filter.to, MAX_DAYS);

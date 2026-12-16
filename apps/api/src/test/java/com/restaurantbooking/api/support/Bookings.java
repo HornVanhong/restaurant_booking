@@ -47,6 +47,10 @@ public final class Bookings {
 		return fx;
 	}
 
+	public JdbcTemplate jdbc() {
+		return jdbc;
+	}
+
 	public record Venue(UUID id, String slug, String zone, TestApi.Session owner) {
 
 		public String ownerBase() {

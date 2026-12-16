@@ -17,6 +17,7 @@ const SECTION_NAMES = [
   "menu",
   "tables",
   "booking",
+  "alerts",
 ] as const;
 
 test("TC-144: every owner page is Khmer under /km and keeps restaurant content", async ({ page, request }) => {

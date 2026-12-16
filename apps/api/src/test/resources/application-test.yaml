@@ -10,3 +10,15 @@ app:
       password: bootstrap-admin-password
   media:
     dir: ${java.io.tmpdir}/restaurant-booking-media-test
+  # SPEC-011: a stub Telegram inside the test JVM (support/TelegramStub; its address is set by
+  # TestcontainersConfiguration). Throwaway token, not a real credential. Delays are seconds instead of minutes.
+  public-web-url: https://web.test
+  telegram:
+    bot-token: test-only-telegram-token
+    retry-delays: 1s, 1s, 1s, 1s
+    send-interval: 200ms
+    lease: 5s
+    connect-timeout: 1s
+    read-timeout: 1s
+    poll-timeout: 1s
+    poll-error-pause: 200ms

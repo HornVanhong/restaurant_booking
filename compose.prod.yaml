@@ -59,6 +59,9 @@ services:
       # For the first start only; remove them afterwards (docs/ops/RUNBOOK.md).
       APP_BOOTSTRAP_ADMIN_EMAIL: ${APP_BOOTSTRAP_ADMIN_EMAIL:-}
       APP_BOOTSTRAP_ADMIN_PASSWORD: ${APP_BOOTSTRAP_ADMIN_PASSWORD:-}
+      # Telegram booking alerts (SPEC-011, RUNBOOK): off while the token is empty; the URL is then required.
+      APP_TELEGRAM_BOT_TOKEN: ${APP_TELEGRAM_BOT_TOKEN:-}
+      APP_PUBLIC_WEB_URL: ${APP_PUBLIC_WEB_URL:-}
       APP_MEDIA_STORAGE: s3
       APP_MEDIA_S3_ENDPOINT: ${APP_MEDIA_S3_ENDPOINT:?set APP_MEDIA_S3_ENDPOINT}
       APP_MEDIA_S3_REGION: ${APP_MEDIA_S3_REGION:?set APP_MEDIA_S3_REGION}

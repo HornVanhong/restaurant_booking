@@ -74,7 +74,8 @@ class AuthorizationMatrixIT {
 				"POST " + m + "/menu/sections", "PATCH " + m + "/menu/sections/{sectionId}",
 				"DELETE " + m + "/menu/sections/{sectionId}", "PUT " + m + "/menu/sections/order",
 				"POST " + m + "/menu/sections/{sectionId}/items", "PUT " + m + "/menu/sections/{sectionId}/items/order",
-				"PATCH " + m + "/menu/items/{itemId}", "DELETE " + m + "/menu/items/{itemId}");
+				"PATCH " + m + "/menu/items/{itemId}", "DELETE " + m + "/menu/items/{itemId}", "GET " + r + "/telegram",
+				"POST " + r + "/telegram/link-codes", "DELETE " + r + "/telegram/chats/{chatId}");
 		String a = "/api/v1/admin";
 		add(t, Access.ADMIN, "GET " + a + "/restaurants", "GET " + a + "/restaurants/{id}",
 				"GET " + a + "/restaurants/{id}/content", "POST " + a + "/restaurants/{id}/approve",
@@ -218,13 +219,25 @@ class AuthorizationMatrixIT {
 		return code.find() ? status + " " + code.group(1) : String.valueOf(status);
 	}
 
+	/**
+	 * Written by the alert sender and the Telegram poller on their own threads (SPEC-011 §2.6), so they may change
+	 * during this test for reasons unrelated to it. The chats themselves are compared without their delivery result.
+	 */
+	private static final java.util.Set<String> BACKGROUND = java.util.Set.of("notifications", "telegram_poll_state");
+
 	private String databaseState() {
 		StringBuilder state = new StringBuilder();
 		for (String table : jdbc.queryForList(
 				"SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY 1",
 				String.class)) {
+			if (BACKGROUND.contains(table)) {
+				continue;
+			}
 			state.append(table).append('=').append(jdbc.queryForObject(
-					"SELECT md5(coalesce(string_agg(t::text, ',' ORDER BY t::text), '')) FROM " + table + " t",
+					"SELECT md5(coalesce(string_agg(t::text, ',' ORDER BY t::text), '')) FROM "
+							+ (table.equals("telegram_chats")
+									? "(SELECT id, restaurant_id, chat_id, chat_type, title, locale FROM telegram_chats)"
+									: table) + " t",
 					String.class)).append('\n');
 		}
 		return state.toString();

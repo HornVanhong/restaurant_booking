@@ -132,6 +132,18 @@ Deleted data stays in backups for up to 30 days. When you write a reason (suspen
 | `APP_JWT_SECRET` | Edit, `rb up -d` | Access tokens stop working; browsers renew them by themselves |
 | Bucket keys | Create the new key, edit, `rb up -d`, run a backup, delete the old key | None |
 | Backup key pair | New pair, new `AGE_RECIPIENT`, `rb up -d` | Keep the old private key for 30 days |
+| `APP_TELEGRAM_BOT_TOKEN` | In Telegram, @BotFather → `/revoke` for the bot, put the new token in `.env.prod`, `rb up -d` | Alerts queued during the restart are sent after it; linked chats stay linked |
+
+### 8.1 Telegram booking alerts (SPEC-011)
+
+Alerts are off while `APP_TELEGRAM_BOT_TOKEN` is empty. To turn them on:
+
+1. In Telegram, open @BotFather and send `/newbot`. Choose a display name and a username ending in `bot`. BotFather answers with the token. Keep it like a password; never put it in Git, a ticket or a chat.
+2. Optional, in BotFather: `/setdescription` and `/setuserpic`. Leave `/setprivacy` enabled: in groups the bot then sees only commands addressed to it.
+3. Put `APP_TELEGRAM_BOT_TOKEN=<token>` and `APP_PUBLIC_WEB_URL=https://<your domain>` in `.env.prod`, then `rb up -d`. The API refuses to start if the token is set without a valid URL.
+4. Check `rb logs --since 5m api | grep -i telegram`: it shows `Telegram alerts on for bot @<username>`. Owners now see **Telegram alerts** in their restaurant menu.
+
+A failed alert never affects a booking. Each alert is tried 5 times over about 31 minutes, then marked failed; the owner sees the last result on the alerts page, and the log has a `Telegram alert failed` line without guest details. Only one API instance polls Telegram at a time (a database lock). To turn alerts off, empty the token and `rb up -d`: queued alerts stay unsent and are deleted after 30 days.
 
 ## 9. When something is wrong
 

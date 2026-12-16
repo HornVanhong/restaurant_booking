@@ -16,6 +16,7 @@ export const OWNER_SECTIONS = [
   "/menu",
   "/tables",
   "/booking",
+  "/alerts",
 ];
 
 const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

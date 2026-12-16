@@ -146,3 +146,11 @@
 - To turn a restaurant's local date and time into an instant in the browser, try the zone's offset from 12 hours before and 12 hours after, and keep the candidates that show the requested wall time. Test a daylight-saving overlap and a gap (Europe/Berlin); Phnom Penh has neither.
 - The new Khmer strings (`owner.booking.*`, `reservations.sourceName`, `errors.RESTAURANT_NOT_PUBLISHED`, `admin.audit.actions.RESERVATION_CREATED`) belong in the native-speaker review (CHORE-013).
 
+## 2026-12-16 - Telegram alerts (CHORE-041)
+- A PostgreSQL session advisory lock taken on a pooled (Hikari) connection survives `close()`, because the pool keeps the session open. Unlock explicitly before closing, or a restarted poller waits for a lock its own pool still holds.
+- Several Spring test contexts each start their own `SmartLifecycle` threads. With a shared stub server, keep the background poller on in one context only: `OpenApiIT` and `TelegramOffIT` set `app.telegram.bot-token=` empty.
+- JDBC returns a PostgreSQL `smallint` as `Integer`, not `Short`; `containsEntry("attempts", (short) 5)` fails with a message that shows `5` on both sides.
+- jsdom computes `Open in Telegram(opens in a new tab)` for `text<svg/><span class="sr-only"> (opens…)</span>`, without the space a browser keeps. Match such link names with `\s*`.
+- Turbopack does not build with a symlinked `node_modules` ("Could not find the Next.js package"); a scratch worktree needs its own `npm ci`.
+- The load-test seed must link Telegram chats, or "alerts on" queues nothing and TC-256 measures nothing extra (`perf/seed.sql`).
+

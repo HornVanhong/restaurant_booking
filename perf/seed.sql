@@ -59,6 +59,11 @@ FROM (SELECT row_number() OVER () AS row, n, t,
       FROM generate_series(1, 200) n, generate_series(1, 10) t, generate_series(1, 14) d,
            unnest(ARRAY[time '11:00', time '13:00', time '18:30']) sitting) seats;
 
+-- TC-256: one Telegram chat per restaurant, so every booking also queues an alert (sent to the stub Telegram).
+INSERT INTO telegram_chats (id, restaurant_id, chat_id, chat_type, locale, linked_by_user_id, linked_at)
+SELECT perf_id('chat', n), perf_id('restaurant', n), 1000000 + n, 'private', 'en', perf_id('owner', n), now()
+FROM generate_series(1, 200) n;
+
 DROP FUNCTION perf_id(text, bigint);
 COMMIT;
 

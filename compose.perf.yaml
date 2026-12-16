@@ -5,6 +5,21 @@ services:
     environment:
       # The load generator signs up its customers from one address.
       APP_AUTH_RATELIMIT_REGISTRATIONS: "1000"
+      # TC-256: alerts on, against the stub below, so every booking also queues an alert.
+      APP_TELEGRAM_BOT_TOKEN: perf-stub-token
+      APP_TELEGRAM_APIBASEURL: http://telegram-stub:8081
+      APP_PUBLIC_WEB_URL: http://localhost:3000
+    depends_on:
+      telegram-stub:
+        condition: service_started
+  # A stand-in Telegram (SPEC-011 §7): the alerts page shows its "on" state and alerts go nowhere.
+  telegram-stub:
+    image: python:3.14-alpine
+    volumes:
+      - ./ops/telegram-stub/stub.py:/stub.py:ro
+    command: python -I /stub.py
+    read_only: true
+    user: "65534:65534"
   k6:
     image: grafana/k6:2.4.0
     profiles: [load]

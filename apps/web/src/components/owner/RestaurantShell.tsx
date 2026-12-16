@@ -38,6 +38,7 @@ const SECTIONS = [
   ["menu", "/menu"],
   ["tables", "/tables"],
   ["booking", "/booking"],
+  ["alerts", "/alerts"],
 ] as const;
 
 /** Frame of every page of one restaurant: name, status and section links (SPEC-005 §2.1). */

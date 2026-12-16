@@ -27,6 +27,8 @@ import com.restaurantbooking.api.common.error.ErrorCode;
 import com.restaurantbooking.api.common.web.Actor;
 import com.restaurantbooking.api.common.web.PageResponse;
 import com.restaurantbooking.api.common.web.PlatformTime;
+import com.restaurantbooking.api.notification.AlertEvent;
+import com.restaurantbooking.api.notification.NotificationPort;
 import com.restaurantbooking.api.restaurant.domain.LocalTimes;
 
 /** Platform-wide reservation monitoring and cancellation (FR-026, FR-027; SPEC-006 §2.6). */
@@ -38,8 +40,11 @@ class AdminReservationService {
 	private final ReservationRepository reservations;
 	private final AuditLog audit;
 	private final Clock clock;
+	private final NotificationPort notifications;
 
-	AdminReservationService(ReservationRepository reservations, AuditLog audit, Clock clock) {
+	AdminReservationService(ReservationRepository reservations, AuditLog audit, Clock clock,
+			NotificationPort notifications) {
+		this.notifications = notifications;
 		this.reservations = reservations;
 		this.audit = audit;
 		this.clock = clock;
@@ -97,6 +102,7 @@ class AdminReservationService {
 					"Only a confirmed reservation that has not started can be cancelled.");
 		}
 		reservations.changeStatus(id, ReservationStatus.CANCELLED, CancelledBy.ADMIN, reason, now, actor.userId());
+		notifications.reservationChanged(id, AlertEvent.CANCELLED_BY_ADMIN);
 		audit.record(actor, AuditAction.RESERVATION_CANCELLED, "RESERVATION", id, row.restaurantId(),
 				Map.of("from", row.status().name(), "to", ReservationStatus.CANCELLED.name(), "reason", reason));
 		return AdminReservationView.of(reservations.findForAdmin(id, false).orElseThrow());

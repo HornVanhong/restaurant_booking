@@ -8,3 +8,18 @@ services:
       APP_AUTH_RATELIMIT_PASSWORDRESETS: "1000"
       APP_AUTH_RATELIMIT_LOGINATTEMPTS: "1000"
       APP_AUTH_RATELIMIT_ACCOUNTLOGINATTEMPTS: "1000"
+      # Telegram alerts on, against the stub below: a made-up token that is not a secret.
+      APP_TELEGRAM_BOT_TOKEN: e2e-stub-token
+      APP_TELEGRAM_APIBASEURL: http://telegram-stub:8081
+      APP_PUBLIC_WEB_URL: http://localhost:3000
+    depends_on:
+      telegram-stub:
+        condition: service_started
+  # A stand-in Telegram (SPEC-011 §7): the alerts page shows its "on" state and alerts go nowhere.
+  telegram-stub:
+    image: python:3.14-alpine
+    volumes:
+      - ./ops/telegram-stub/stub.py:/stub.py:ro
+    command: python -I /stub.py
+    read_only: true
+    user: "65534:65534"
