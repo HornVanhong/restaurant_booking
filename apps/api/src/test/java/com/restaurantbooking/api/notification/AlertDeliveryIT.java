@@ -61,7 +61,7 @@ class AlertDeliveryIT {
 		Telegram.settle();
 
 		String reference = jdbc.queryForObject("SELECT reference FROM reservations WHERE id = ?", String.class, id);
-		assertThat(tg.alerts(chat)).singleElement().isEqualTo("New booking · " + name(v) + "\n"
+		assertThat(tg.alerts(chat)).singleElement().isEqualTo("🔔 New booking · " + name(v) + "\n"
 				+ AlertMessages.date(d.atTime(19, 0).atZone(v.zoneId()), false) + ", 19:00\n"
 				+ "3 people · Sokha\n"
 				+ "Reference " + reference + "\n"
@@ -113,8 +113,8 @@ class AlertDeliveryIT {
 		assertThat(alerts).hasSize(5);
 		// Sent in the same batch, so in either order.
 		assertThat(alerts.subList(3, 5)).satisfiesExactlyInAnyOrder(
-				a -> assertThat(a).startsWith("Cancelled by the guest · ").contains("12:00", "Dara"),
-				a -> assertThat(a).startsWith("Cancelled by the platform · ").contains("13:00", "Vanna")
+				a -> assertThat(a).startsWith("❌ Cancelled by the guest · ").contains("12:00", "Dara"),
+				a -> assertThat(a).startsWith("❌ Cancelled by the platform · ").contains("13:00", "Vanna")
 						.doesNotContain("Closed"));
 		assertThat(jdbc.queryForList("SELECT event FROM notifications WHERE restaurant_id = ? ORDER BY created_at",
 				String.class, v.id())).containsExactlyInAnyOrder("CREATED", "CREATED", "CREATED", "CANCELLED_BY_CUSTOMER",
@@ -137,8 +137,8 @@ class AlertDeliveryIT {
 		bk.bookOk(customer(bk.fx(), "Sokha", null), v, Bookings.at(v, d, "19:00"), 1);
 		TelegramStub.await(() -> tg.alerts(english).size() == 1 && tg.alerts(khmer).size() == 1);
 
-		assertThat(tg.alerts(english).getFirst()).startsWith("New booking · ").contains("1 person · Sokha", "/en/owner/");
-		assertThat(tg.alerts(khmer).getFirst()).startsWith("ការកក់ថ្មី · ")
+		assertThat(tg.alerts(english).getFirst()).startsWith("🔔 New booking · ").contains("1 person · Sokha", "/en/owner/");
+		assertThat(tg.alerts(khmer).getFirst()).startsWith("🔔 ការកក់ថ្មី · ")
 				.contains(AlertMessages.date(d.atTime(19, 0).atZone(v.zoneId()), true) + ", 19:00", "1 នាក់ · Sokha",
 						"លេខកូដយោង ", "/km/owner/");
 	}

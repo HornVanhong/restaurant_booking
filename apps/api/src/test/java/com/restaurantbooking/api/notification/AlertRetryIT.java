@@ -152,7 +152,7 @@ class AlertRetryIT {
 		assertThat(notification(c)).containsEntry("status", "SENT").containsEntry("attempts", 1);
 		assertThat(jdbc.queryForObject("SELECT chat_id FROM telegram_chats WHERE id = ?", Long.class, moved.chatRow()))
 				.isEqualTo(newId);
-		assertThat(moved.tg().stub().sentTo(newId)).singleElement().asString().startsWith("New booking · ");
+		assertThat(moved.tg().stub().sentTo(newId)).singleElement().asString().startsWith("🔔 New booking · ");
 	}
 
 	@Test // TC-253

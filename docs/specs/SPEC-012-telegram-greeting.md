@@ -3,7 +3,7 @@
 > **Implements:** FR-037 (PRD-017; CR-006 on D-009 and SPEC-011 §2.3), with NFR-009, NFR-011, NFR-016 and BR-005 checks
 > **Author / role:** Claude (Opus 5.5) / architect
 > **Status:** Implemented (2026-12-16, CHORE-044; approved 2026-12-16 with the §9.1 choices as written)
-> **Last Updated:** 2026-12-16
+> **Last Updated:** 2026-12-16 (photo card and icons, CHORE-045)
 
 ---
 
@@ -32,31 +32,40 @@ A code-shaped text is `[A-Za-z0-9_-]{22}`, as in SPEC-011. The check for "code-s
 
 ### 2.2 The message
 
-Plain text, no parse mode, link previews off (as SPEC-011 §2.5):
+Changed 2026-12-16 at the owner's request (CHORE-045): a photo card with icons, instead of plain text. Was: plain text, no parse mode, no icons.
 
-```text
-Welcome to Restaurant Booking! Find a restaurant and book a table in a few taps.
-សូមស្វាគមន៍មកកាន់ កក់តុអាហារ! ស្វែងរកភោជនីយដ្ឋាន ហើយកក់តុបានក្នុងពេលប៉ុន្មានវិនាទី។
+With an `https` address the greeting is one `sendPhoto`: the picture `B/images/hero-palace.jpg` (the site's own Royal Palace photo, Unsplash licence, `apps/web/public/images/CREDITS.md`), which Telegram fetches from the site, with this caption in Telegram's HTML parse mode:
 
-Restaurant owners: connect a chat for booking alerts from your dashboard.
-ម្ចាស់ភោជនីយដ្ឋាន៖ ភ្ជាប់ការជជែកសម្រាប់ការជូនដំណឹងអំពីការកក់ពីផ្ទាំងគ្រប់គ្រងរបស់អ្នក។
+```html
+👋 <b>Welcome to Restaurant Booking!</b>
+Find a restaurant and book a table in a few taps.
+
+👋 <b>សូមស្វាគមន៍មកកាន់ កក់តុអាហារ!</b>
+ស្វែងរកភោជនីយដ្ឋាន ហើយកក់តុបានក្នុងពេលប៉ុន្មានវិនាទី។
+
+🍽️ Browse restaurants · មើលភោជនីយដ្ឋាន
+📅 Book a table, confirmed at once · កក់តុ ហើយបានបញ្ជាក់ភ្លាមៗ
+🔔 See your reservations · មើលការកក់របស់អ្នក
+
+👨‍🍳 <i>Restaurant owners: connect a chat for booking alerts from your dashboard.</i>
+<i>ម្ចាស់ភោជនីយដ្ឋាន៖ ភ្ជាប់ការជជែកសម្រាប់ការជូនដំណឹងអំពីការកក់ពីផ្ទាំងគ្រប់គ្រងរបស់អ្នក។</i>
 ```
 
-The brand names are the site's own (`Restaurant Booking`, `កក់តុអាហារ`). The Khmer text joins the native-speaker review (CHORE-013).
+The caption has no user input, uses only `<b>` and `<i>`, and stays under Telegram's 1024-character caption limit (counted without tags). "Confirmed at once" is true because bookings are confirmed instantly (D-005). The brand names are the site's own (`Restaurant Booking`, `កក់តុអាហារ`). The Khmer text joins the native-speaker review (CHORE-013).
 
 Buttons (an inline keyboard), with `B` = `APP_PUBLIC_WEB_URL` without a trailing `/` and `L` = the person's language (§2.3):
 
 | Row | Button | Kind | Opens |
 |---|---|---|---|
-| 1 | Book a table | Mini App (`web_app`) | `B/en` |
-| 1 | ស្វែងរក និងកក់តុ | Mini App (`web_app`) | `B/km` |
-| 2 | Restaurants / ភោជនីយដ្ឋាន (in `L`) | Mini App (`web_app`) | `B/L/restaurants` |
-| 2 | My reservations / ការកក់របស់ខ្ញុំ (in `L`) | Mini App (`web_app`) | `B/L/account/reservations` |
-| 3 | Open in browser · បើកក្នុងកម្មវិធីរុករក | link (`url`) | `B/L` |
+| 1 | 🍽️ Book a table | Mini App (`web_app`) | `B/en` |
+| 1 | 🇰🇭 ស្វែងរក និងកក់តុ | Mini App (`web_app`) | `B/km` |
+| 2 | 🔍 Restaurants / 🔍 ភោជនីយដ្ឋាន (in `L`) | Mini App (`web_app`) | `B/L/restaurants` |
+| 2 | 📅 My reservations / 📅 ការកក់របស់ខ្ញុំ (in `L`) | Mini App (`web_app`) | `B/L/account/reservations` |
+| 3 | 🌐 Open in browser · បើកក្នុងកម្មវិធីរុករក | link (`url`) | `B/L` |
 
 "My reservations" needs an account. A signed-out person is taken to the sign-in page and back, as on the site today. Inside Telegram's browser view the person signs in separately from their normal browser.
 
-Telegram accepts Mini App buttons only with an `https://` address. When `APP_PUBLIC_WEB_URL` is not `https://` (local development: `http://localhost:3000`), the greeting has no buttons, and the five addresses are written in the text instead (§9.1 #4).
+Telegram accepts Mini App buttons only with an `https://` address. When `APP_PUBLIC_WEB_URL` is not `https://` (local development: `http://localhost:3000`), the greeting is a `sendMessage` in HTML mode with no picture and no buttons, and the four button addresses are written after the caption text, HTML-escaped (§9.1 #4).
 
 ### 2.3 Language of the shortcut buttons (FR-Q-020)
 
@@ -64,7 +73,7 @@ From `message.from.language_code`, which Telegram sends with each message: `km` 
 
 ### 2.4 Sending
 
-The reply goes out through the existing reply path of the poller (SPEC-011 §2.3): after the update's offset is committed, one `sendMessage` with `reply_markup`. There is one try and no queue. A failure is logged at `WARN` without the token (SPEC-011 `mask()`) and nothing else happens: greetings are not alerts, and NFR-016's retry schedule does not apply to them. Several `/start` messages in a row get one greeting each. The single poller thread sends them one at a time, and a `429` from Telegram drops the reply.
+The reply goes out through the existing reply path of the poller (SPEC-011 §2.3): after the update's offset is committed, one `sendPhoto` with the caption and `reply_markup` (or one `sendMessage` for a non-`https` address). If Telegram refuses the picture for any reason other than `403` or `429` (for example the site is down or the image cannot be fetched), the same caption and buttons go out once as a `sendMessage` in HTML mode, with link previews off. There is one try per form and no queue. A failure is logged at `WARN` without the token (SPEC-011 `mask()`) and nothing else happens: greetings are not alerts, and NFR-016's retry schedule does not apply to them. Several `/start` messages in a row get one greeting each. The single poller thread sends them one at a time, and a `429` from Telegram drops the reply.
 
 ### 2.5 Framing and the site's security headers (FR-Q-019, NFR-011)
 
@@ -80,7 +89,8 @@ No new settings: `APP_TELEGRAM_BOT_TOKEN` and `APP_PUBLIC_WEB_URL` (SPEC-011 §2
 
 No HTTP endpoint changes (`docs/api/openapi.json` unchanged). Telegram calls:
 
-- `sendMessage` gains `reply_markup: {"inline_keyboard": [[…], […], […]]}` for the greeting only. Buttons are `{"text", "web_app": {"url"}}` or `{"text", "url"}`.
+- `sendPhoto` (new; greeting only): `chat_id`, `photo` (the picture's `https` address), `caption`, `parse_mode: "HTML"`, `reply_markup`.
+- `sendMessage` gains `reply_markup: {"inline_keyboard": [[…], […], […]]}` and `parse_mode: "HTML"` for the greeting only; linking replies and alerts stay plain text. Buttons are `{"text", "web_app": {"url"}}` or `{"text", "url"}`.
 - `getUpdates` is unchanged (`allowed_updates: ["message"]`). `message.from.language_code` is read in memory only.
 
 ## 4. Data Changes
@@ -99,6 +109,7 @@ None. No migration, no new column, no stored greeting.
 | `language_code` missing, `km`, `km-KH`, `en-US`, `fr` | `en`, `km`, `km`, `en`, `en` |
 | `APP_PUBLIC_WEB_URL` is `http://…` | Text-only greeting with the addresses written out |
 | Telegram answers `403` (the person blocked the bot right away) or `429` | Reply dropped, one `WARN` line, the next update is handled |
+| Telegram cannot fetch the picture (`400`, site down, timeout) | The same greeting as an HTML `sendMessage` with the buttons; one `INFO` line |
 | Channel off (no token) | Poller not running, nothing sent (SPEC-011, TC-244) |
 
 ## 6. Acceptance Criteria → Test Cases
@@ -110,7 +121,8 @@ None. No migration, no new column, no stored greeting.
 | FR-037 (FR-Q-018): `/start` and `/start@<bot>` without a code in a group get no reply; TC-251 still passes | TC-261 | integration |
 | FR-037 (FR-Q-020): `language_code` `km` gives Khmer shortcut buttons to `/km/…`; `en-US`, `fr` and none give English ones | TC-262 | integration |
 | FR-037, BR-005: after greetings, no chat, code, audit or other row is written apart from the poll offset | TC-263 | integration |
-| FR-037: the greeting builder with an `https` address gives Mini App buttons plus one link button; with an `http` address no buttons and the addresses in the text | TC-264 | unit |
+| FR-037: the greeting builder with an `https` address gives the picture, Mini App buttons plus one link button and a well-formed HTML caption within 1024 characters; with an `http` address no picture or buttons and the addresses escaped in the text | TC-264 | unit |
+| FR-037: a picture Telegram refuses falls back to the same greeting as text with the same buttons; a `403` does not | TC-266 | integration |
 | FR-037: channel off: nothing sent | TC-244 (unchanged, SPEC-011) | integration |
 | FR-037, NFR-011: with a real bot and an `https` address, the buttons open the site inside Telegram on a phone and a computer; Telegram Web shows the empty panel and "Open in browser" works; the site's headers are unchanged | TC-265 | manual |
 
@@ -162,3 +174,4 @@ Signing in with Telegram (Mini App `initData`), loading `telegram-web-app.js`, T
 - `TelegramClient.Update` carries `message.from.language_code`; `sendMessage` takes an optional keyboard and sends it as `reply_markup.inline_keyboard`. The language is not logged or stored.
 - `TelegramPoller` passes the keyboard; failures are logged as before ("Telegram reply not delivered"), without retry.
 - No change to the web app, the e2e stub (`ops/telegram-stub/stub.py` accepts any `sendMessage` body), the database or `docs/api/openapi.json`.
+- 2026-12-16, CHORE-045 (owner request): `Greeting` gained `photoUrl` and HTML text (`WELCOME`, `escape`, `visible`); `TelegramClient.sendPhoto`; `sendMessage` takes `html`; `TelegramLinkService.Reply` carries the picture and the HTML flag; `TelegramPoller.deliver` sends the photo and falls back to text (§2.4). Alerts got an icon on their first line (SPEC-011 §2.5).

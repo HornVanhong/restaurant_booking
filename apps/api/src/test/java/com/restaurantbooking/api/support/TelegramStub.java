@@ -143,15 +143,16 @@ public final class TelegramStub {
 		return List.copyOf(calls);
 	}
 
-	/** Texts sent to a chat, oldest first. */
+	/** Texts (or photo captions) sent to a chat, oldest first. */
 	public List<String> sentTo(long chatId) {
-		return calls.stream().filter(c -> c.method().equals("sendMessage"))
-				.filter(c -> c.body().path("chat_id").asLong() == chatId).map(c -> c.body().path("text").asString())
+		return sendCallsTo(chatId).stream()
+				.map(c -> c.body().has("caption") ? c.body().path("caption").asString() : c.body().path("text").asString())
 				.toList();
 	}
 
+	/** {@code sendMessage} and {@code sendPhoto} calls to a chat, oldest first. */
 	public List<Call> sendCallsTo(long chatId) {
-		return calls.stream().filter(c -> c.method().equals("sendMessage"))
+		return calls.stream().filter(c -> c.method().equals("sendMessage") || c.method().equals("sendPhoto"))
 				.filter(c -> c.body().path("chat_id").asLong() == chatId).toList();
 	}
 
@@ -183,7 +184,7 @@ public final class TelegramStub {
 			case "getMe" -> new Answer(200,
 					"{\"ok\":true,\"result\":{\"id\":1,\"is_bot\":true,\"username\":\"" + BOT + "\"}}", Duration.ZERO);
 			case "getUpdates" -> getUpdates(body.path("offset").asLong(), body.path("timeout").asLong());
-			case "sendMessage" -> {
+			case "sendMessage", "sendPhoto" -> {
 				Deque<Answer> script = scripts.get(body.path("chat_id").asLong());
 				Answer next = script == null ? null : script.poll();
 				yield next == null ? Answer.ok() : next;

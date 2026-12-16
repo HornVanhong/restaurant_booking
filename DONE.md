@@ -2,6 +2,12 @@
 
 > **Last Updated:** 2026-12-16
 
+## 2026-12-16 - CHORE-045 Telegram greeting photo card and alert icons
+- **Req IDs:** FR-037 (SPEC-012 §2.2, §2.4 amended at the owner's request), FR-016 (SPEC-011 §2.5 first line); TC-259 to TC-264 and TC-266 Pass
+- **Work:** the greeting is a `sendPhoto` with the site's palace picture, an HTML caption with icons and bullets, and buttons with icons; if Telegram cannot fetch the picture, the same greeting goes out as text. Alerts start with 🔔 or ❌ and stay plain text. New Khmer lines join the CHORE-013 review.
+- **Verification:** `docs/verify/VERIFY-2026-12-16-chore-045-telegram-look.md`
+- **Verified by:** Claude (Opus 5.5)
+
 ## 2026-12-16 - CHORE-044 Telegram greeting with links into the platform
 - **Req IDs:** FR-037 (PRD-017, CR-006), SPEC-012; TC-259 to TC-264 Pass, TC-265 (manual) pending in CHORE-042
 - **Work:** `/start` or `/help` without a code in a private chat gets one English and Khmer welcome with Mini App buttons (`/en`, `/km`, restaurants and reservations in the person's Telegram language) and an "Open in browser" link; text-only for a non-`https` address. Code linking, groups and alerts unchanged; nothing stored. No web, database or API change.

@@ -15,11 +15,12 @@ import com.restaurantbooking.api.support.Bookings.Venue;
 import com.restaurantbooking.api.support.IntegrationTest;
 import com.restaurantbooking.api.support.Telegram;
 import com.restaurantbooking.api.support.TelegramStub;
+import com.restaurantbooking.api.support.TelegramStub.Answer;
 import com.restaurantbooking.api.support.TelegramStub.Call;
 
 import tools.jackson.databind.JsonNode;
 
-/** The greeting for {@code /start} without a code: FR-037; SPEC-012 §2.1 to §2.4 (TC-259 to TC-263). */
+/** The greeting for {@code /start} without a code: FR-037; SPEC-012 §2.1 to §2.4 (TC-259 to TC-263, TC-266). */
 @IntegrationTest
 class TelegramGreetingIT {
 
@@ -47,6 +48,11 @@ class TelegramGreetingIT {
 		return calls.getFirst();
 	}
 
+	/** The text of a message or the caption of a photo. */
+	private static String text(Call call) {
+		return call.body().has("caption") ? call.body().path("caption").asString() : call.body().path("text").asString();
+	}
+
 	/** Each button as {@code text -> kind:url}. */
 	private static List<String> buttons(Call call) {
 		List<String> out = new ArrayList<>();
@@ -67,15 +73,16 @@ class TelegramGreetingIT {
 		say(chat, "private", "/start", null);
 
 		Call call = only(chat);
-		assertThat(call.body().path("text").asString()).isEqualTo(Greeting.WELCOME)
-				.contains("Welcome to Restaurant Booking!").contains("សូមស្វាគមន៍មកកាន់ កក់តុអាហារ!");
-		assertThat(call.body().path("link_preview_options").path("is_disabled").asBoolean()).isTrue();
-		assertThat(call.body().has("parse_mode")).isFalse();
+		assertThat(call.method()).isEqualTo("sendPhoto");
+		assertThat(call.body().path("photo").asString()).isEqualTo("https://web.test/images/hero-palace.jpg");
+		assertThat(call.body().path("parse_mode").asString()).isEqualTo("HTML");
+		assertThat(text(call)).isEqualTo(Greeting.WELCOME)
+				.contains("<b>Welcome to Restaurant Booking!</b>").contains("<b>សូមស្វាគមន៍មកកាន់ កក់តុអាហារ!</b>");
 		assertThat(buttons(call)).containsExactly(
-				"Book a table -> web_app:https://web.test/en | ស្វែងរក និងកក់តុ -> web_app:https://web.test/km",
-				"Restaurants -> web_app:https://web.test/en/restaurants"
-						+ " | My reservations -> web_app:https://web.test/en/account/reservations",
-				"Open in browser · បើកក្នុងកម្មវិធីរុករក -> url:https://web.test/en");
+				"🍽️ Book a table -> web_app:https://web.test/en | 🇰🇭 ស្វែងរក និងកក់តុ -> web_app:https://web.test/km",
+				"🔍 Restaurants -> web_app:https://web.test/en/restaurants"
+						+ " | 📅 My reservations -> web_app:https://web.test/en/account/reservations",
+				"🌐 Open in browser · បើកក្នុងកម្មវិធីរុករក -> url:https://web.test/en");
 	}
 
 	@Test // TC-260
@@ -88,20 +95,22 @@ class TelegramGreetingIT {
 		tg.send(owner, false, null, Telegram.code(tg.newCode(v)));
 		TelegramStub.await(() -> !stub.sentTo(owner).isEmpty());
 		Telegram.settle();
-		assertThat(only(owner).body().path("text").asString()).startsWith("Connected to ");
+		assertThat(only(owner).method()).isEqualTo("sendMessage");
+		assertThat(text(only(owner))).startsWith("Connected to ");
 		assertThat(only(owner).body().has("reply_markup")).isFalse();
+		assertThat(only(owner).body().has("parse_mode")).isFalse();
 		assertThat(jdbc.queryForObject("SELECT count(*) FROM telegram_chats WHERE chat_id = ?", Integer.class, owner))
 				.isOne();
 
 		long typo = TelegramStub.newChatId(false);
 		say(typo, "private", "/start AAAAAAAAAAAAAAAAAAAAAA", null);
-		assertThat(only(typo).body().path("text").asString()).isEqualTo(INVALID);
+		assertThat(text(only(typo))).isEqualTo(INVALID);
 		assertThat(only(typo).body().has("reply_markup")).isFalse();
 
 		for (String text : List.of("/start hello", "/help", "/start@" + TelegramStub.BOT, "  /start  ")) {
 			long chat = TelegramStub.newChatId(false);
 			say(chat, "private", text, null);
-			assertThat(only(chat).body().path("text").asString()).as(text).isEqualTo(Greeting.WELCOME);
+			assertThat(text(only(chat))).as(text).isEqualTo(Greeting.WELCOME);
 		}
 
 		for (String text : List.of("/start@other_bot", "/help@other_bot", "/settings", "hello", "/started")) {
@@ -127,17 +136,17 @@ class TelegramGreetingIT {
 			long chat = TelegramStub.newChatId(false);
 			say(chat, "private", "/start", language);
 			assertThat(buttons(only(chat))).as(language).containsExactly(
-					"Book a table -> web_app:https://web.test/en | ស្វែងរក និងកក់តុ -> web_app:https://web.test/km",
-					"ភោជនីយដ្ឋាន -> web_app:https://web.test/km/restaurants"
-							+ " | ការកក់របស់ខ្ញុំ -> web_app:https://web.test/km/account/reservations",
-					"Open in browser · បើកក្នុងកម្មវិធីរុករក -> url:https://web.test/km");
+					"🍽️ Book a table -> web_app:https://web.test/en | 🇰🇭 ស្វែងរក និងកក់តុ -> web_app:https://web.test/km",
+					"🔍 ភោជនីយដ្ឋាន -> web_app:https://web.test/km/restaurants"
+							+ " | 📅 ការកក់របស់ខ្ញុំ -> web_app:https://web.test/km/account/reservations",
+					"🌐 Open in browser · បើកក្នុងកម្មវិធីរុករក -> url:https://web.test/km");
 		}
 		for (String language : new String[] { "en-US", "fr", null }) {
 			long chat = TelegramStub.newChatId(false);
 			say(chat, "private", "/start", language);
 			assertThat(buttons(only(chat)).get(1)).as(String.valueOf(language))
-					.isEqualTo("Restaurants -> web_app:https://web.test/en/restaurants"
-							+ " | My reservations -> web_app:https://web.test/en/account/reservations");
+					.isEqualTo("🔍 Restaurants -> web_app:https://web.test/en/restaurants"
+							+ " | 📅 My reservations -> web_app:https://web.test/en/account/reservations");
 		}
 	}
 
@@ -163,5 +172,24 @@ class TelegramGreetingIT {
 				.isGreaterThan(offset);
 		assertThat(jdbc.queryForObject("SELECT count(*) FROM telegram_chats WHERE chat_id IN (?, ?)", Integer.class, a, b))
 				.isZero();
+	}
+
+	@Test // TC-266
+	void aPictureTelegramCannotFetchFallsBackToTheSameGreetingAsText() {
+		long chat = TelegramStub.newChatId(false);
+		stub.script(chat, Answer.error(400, "Bad Request: wrong file identifier/HTTP URL specified"));
+		say(chat, "private", "/start", "km");
+
+		List<Call> calls = stub.sendCallsTo(chat);
+		assertThat(calls).extracting(Call::method).containsExactly("sendPhoto", "sendMessage");
+		Call fallback = calls.get(1);
+		assertThat(fallback.body().path("text").asString()).isEqualTo(Greeting.WELCOME);
+		assertThat(fallback.body().path("parse_mode").asString()).isEqualTo("HTML");
+		assertThat(buttons(fallback)).isEqualTo(buttons(calls.get(0)));
+
+		long blocked = TelegramStub.newChatId(false);
+		stub.script(blocked, Answer.error(403, "Forbidden: bot was blocked by the user"));
+		say(blocked, "private", "/start", null);
+		assertThat(stub.sendCallsTo(blocked)).extracting(Call::method).containsExactly("sendPhoto");
 	}
 }

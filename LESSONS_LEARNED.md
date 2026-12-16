@@ -165,3 +165,5 @@
 - Telegram Web opens a Mini App in a frame, which the site's `frame-ancestors 'none'` and `X-Frame-Options: DENY` block; the phone and desktop apps open it as a full page and are not affected. A plain `url` button is the way in from Telegram Web.
 - Match the 22-character code pattern before the greeting, so a mistyped code still gets the "not valid" reply instead of a welcome.
 - Repeat e2e or load runs belong on a throwaway Compose project, never on the demo stack: one repeat run against the demo API left 458 test restaurants and 916 test accounts there. The audit log is append-only, so such accounts can only be anonymised, not removed.
+- Telegram's HTML parse mode needs `&`, `<` and `>` escaped in any inserted text; keep alerts, which carry restaurant and guest names, in plain text. A photo caption is limited to 1024 characters without tags; test it.
+- `sendPhoto` with a URL makes Telegram download the picture; a down site or a bad address gives a `400`, which the client classes as permanent. Fall back to `sendMessage` on any refusal except `403` (blocked) and `429`.

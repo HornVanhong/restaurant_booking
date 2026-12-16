@@ -10,7 +10,7 @@ import java.util.UUID;
 
 /**
  * Text of alerts and bot replies, in {@code en} and {@code km} (FR-016, FR-Q-016; SPEC-011 §2.5). Plain text, no
- * formatting. Khmer dates are built from the same CLDR names as the web (apps/web/src/lib/i18n/format.ts), with Latin
+ * formatting (restaurant and guest names are user input); an icon starts the alert's first line. Khmer dates are built from the same CLDR names as the web (apps/web/src/lib/i18n/format.ts), with Latin
  * digits. Never the guest's phone, notes or a cancellation reason.
  */
 public final class AlertMessages {
@@ -34,9 +34,9 @@ public final class AlertMessages {
 		boolean km = "km".equals(locale);
 		ZonedDateTime start = b.startsAt().atZone(ZoneId.of(b.timeZone()));
 		String heading = switch (event) {
-			case CREATED -> km ? "ការកក់ថ្មី" : "New booking";
-			case CANCELLED_BY_CUSTOMER -> km ? "ភ្ញៀវបានបោះបង់ការកក់" : "Cancelled by the guest";
-			case CANCELLED_BY_ADMIN -> km ? "វេទិកាបានបោះបង់ការកក់" : "Cancelled by the platform";
+			case CREATED -> km ? "🔔 ការកក់ថ្មី" : "🔔 New booking";
+			case CANCELLED_BY_CUSTOMER -> km ? "❌ ភ្ញៀវបានបោះបង់ការកក់" : "❌ Cancelled by the guest";
+			case CANCELLED_BY_ADMIN -> km ? "❌ វេទិកាបានបោះបង់ការកក់" : "❌ Cancelled by the platform";
 		};
 		String people = km ? b.partySize() + " នាក់" : b.partySize() + (b.partySize() == 1 ? " person" : " people");
 		String link = publicWebUrl.replaceAll("/+$", "") + "/" + (km ? "km" : "en") + "/owner/restaurants/"

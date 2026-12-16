@@ -67,19 +67,38 @@ public class TelegramClient {
 	}
 
 	public Result sendMessage(long chatId, String text) {
-		return sendMessage(chatId, text, null);
+		return sendMessage(chatId, text, null, false);
 	}
 
-	/** {@code keyboard}: inline keyboard rows (SPEC-012 §3), or null for a plain message. */
-	public Result sendMessage(long chatId, String text, List<List<Map<String, Object>>> keyboard) {
+	/**
+	 * {@code keyboard}: inline keyboard rows (SPEC-012 §3), or null; {@code html}: the text uses Telegram's HTML parse
+	 * mode (greeting only; alerts stay plain, SPEC-011 §2.5).
+	 */
+	public Result sendMessage(long chatId, String text, List<List<Map<String, Object>>> keyboard, boolean html) {
 		Map<String, Object> body = new LinkedHashMap<>();
 		body.put("chat_id", chatId);
 		body.put("text", text);
 		body.put("link_preview_options", Map.of("is_disabled", true));
+		if (html) {
+			body.put("parse_mode", "HTML");
+		}
 		if (keyboard != null) {
 			body.put("reply_markup", Map.of("inline_keyboard", keyboard));
 		}
 		return call("sendMessage", body, readTimeout);
+	}
+
+	/** A picture Telegram fetches from {@code photoUrl}, with an HTML caption (SPEC-012 §2.2). */
+	public Result sendPhoto(long chatId, String photoUrl, String htmlCaption, List<List<Map<String, Object>>> keyboard) {
+		Map<String, Object> body = new LinkedHashMap<>();
+		body.put("chat_id", chatId);
+		body.put("photo", photoUrl);
+		body.put("caption", htmlCaption);
+		body.put("parse_mode", "HTML");
+		if (keyboard != null) {
+			body.put("reply_markup", Map.of("inline_keyboard", keyboard));
+		}
+		return call("sendPhoto", body, readTimeout);
 	}
 
 	public Result getUpdates(long offset, Duration pollTimeout) {

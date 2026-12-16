@@ -137,9 +137,27 @@ public class TelegramPoller implements SmartLifecycle {
 				links.skip(update.updateId());
 				continue;
 			}
-			if (reply != null && client.sendMessage(reply.chatId(), reply.text(), reply.keyboard()) instanceof Failure f) {
-				log.warn("Telegram reply not delivered: {}", f.reason());
+			if (reply != null) {
+				deliver(reply);
 			}
+		}
+	}
+
+	/** One try; a greeting whose picture Telegram cannot fetch goes out as text (SPEC-012 §2.4). */
+	private void deliver(Reply reply) {
+		if (reply.photoUrl() != null) {
+			Result photo = client.sendPhoto(reply.chatId(), reply.photoUrl(), reply.text(), reply.keyboard());
+			if (!(photo instanceof Failure f)) {
+				return;
+			}
+			if (f.status() == 403 || f.status() == 429) {
+				log.warn("Telegram reply not delivered: {}", f.reason());
+				return;
+			}
+			log.info("Telegram greeting picture not sent ({}); sending text", f.reason());
+		}
+		if (client.sendMessage(reply.chatId(), reply.text(), reply.keyboard(), reply.html()) instanceof Failure f) {
+			log.warn("Telegram reply not delivered: {}", f.reason());
 		}
 	}
 

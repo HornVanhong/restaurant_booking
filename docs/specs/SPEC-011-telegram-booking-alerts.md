@@ -82,17 +82,17 @@ Removing: `DELETE /api/v1/owner/restaurants/{id}/telegram/chats/{chatId}` delete
 
 ### 2.5 The message (FR-016, FR-Q-016)
 
-Plain text with no formatting and no link preview, written at queue time in the chat's `locale`.
+Plain text with no formatting and no link preview, written at queue time in the chat's `locale`. Restaurant and guest names are user input, so alerts never use Telegram's HTML or Markdown modes.
 
 ```text
-New booking · Lotus Courtyard
+🔔 New booking · Lotus Courtyard
 Friday 18 December 2026, 19:00
 3 people · Sokha
 Reference AB12CD34
 https://example.com/en/owner/restaurants/<id>/reservations?date=2026-12-18
 ```
 
-- The first line is one of "New booking", "Cancelled by the guest" or "Cancelled by the platform", in `en` or `km`.
+- The first line is one of "🔔 New booking", "❌ Cancelled by the guest" or "❌ Cancelled by the platform", in `en` or `km` (the icons were added 2026-12-16 at the owner's request, CHORE-045; alerts queued before that keep their text).
 - Date and time come from the reservation's start in the restaurant's IANA zone (NFR-003). Khmer uses the same Khmer month and weekday names as the web.
 - "Guest first name": the first word of the guest name as stored, at most 30 characters (§9.1 #5).
 - Never the guest's phone, notes, email or the cancellation reason.

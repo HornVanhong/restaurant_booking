@@ -52,11 +52,15 @@ public class TelegramLinkService {
 		this.publicWebUrl = publicWebUrl.value();
 	}
 
-	/** What the bot says back, after the transaction commits; {@code keyboard} is null for a plain message. */
-	public record Reply(long chatId, String text, List<List<Map<String, Object>>> keyboard) {
+	/**
+	 * What the bot says back, after the transaction commits. Linking replies are plain text; the greeting is HTML, with
+	 * a keyboard and, for an {@code https} site, a picture ({@code photoUrl}; null for none).
+	 */
+	public record Reply(long chatId, String text, List<List<Map<String, Object>>> keyboard, String photoUrl,
+			boolean html) {
 
 		Reply(long chatId, String text) {
-			this(chatId, text, null);
+			this(chatId, text, null, null, false);
 		}
 	}
 
@@ -146,7 +150,7 @@ public class TelegramLinkService {
 			return null;
 		}
 		Greeting greeting = Greeting.of(publicWebUrl, update.languageCode());
-		return new Reply(update.chatId(), greeting.text(), greeting.keyboard());
+		return new Reply(update.chatId(), greeting.html(), greeting.keyboard(), greeting.photoUrl(), true);
 	}
 
 	private void saveOffset(long updateId) {

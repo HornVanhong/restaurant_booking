@@ -23,7 +23,7 @@ class AlertMessagesTest {
 		assertThat(AlertMessages.alert("en", AlertEvent.CREATED,
 				booking("Sok Dara", "2027-01-15T12:00:00Z", "Asia/Phnom_Penh", 3), "https://example.com/"))
 				.isEqualTo("""
-						New booking · Lotus Courtyard
+						🔔 New booking · Lotus Courtyard
 						Friday 15 January 2027, 19:00
 						3 people · Sok
 						Reference AB12CD34
@@ -35,14 +35,14 @@ class AlertMessagesTest {
 		assertThat(AlertMessages.alert("km", AlertEvent.CANCELLED_BY_CUSTOMER,
 				booking("Dara", "2027-01-15T17:30:00Z", "Asia/Phnom_Penh", 1), "https://example.com"))
 				.isEqualTo("""
-						ភ្ញៀវបានបោះបង់ការកក់ · Lotus Courtyard
+						❌ ភ្ញៀវបានបោះបង់ការកក់ · Lotus Courtyard
 						សៅរ៍ 16 មករា 2027, 00:30
 						1 នាក់ · Dara
 						លេខកូដយោង AB12CD34
 						https://example.com/km/owner/restaurants/00000000-0000-0000-0000-0000000000aa/reservations?date=2027-01-16""");
 		assertThat(AlertMessages.alert("en", AlertEvent.CANCELLED_BY_ADMIN,
 				booking("Anna", "2027-07-01T17:00:00Z", "Europe/Berlin", 1), "https://example.com"))
-				.startsWith("Cancelled by the platform · Lotus Courtyard\nThursday 1 July 2027, 19:00\n1 person · Anna\n");
+				.startsWith("❌ Cancelled by the platform · Lotus Courtyard\nThursday 1 July 2027, 19:00\n1 person · Anna\n");
 	}
 
 	@Test
