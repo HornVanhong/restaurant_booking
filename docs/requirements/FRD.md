@@ -2,7 +2,7 @@
 
 > **Project:** Restaurant Booking Platform
 > **Owner:** Project owner
-> **Status:** Approved (2026-12-14); FR-001..FR-015, FR-018..FR-032, NFR-001..NFR-005, NFR-007..NFR-012 Verified; NFR-006, NFR-013..NFR-015 Approved; post-MVP FR-033 Verified (2026-12-16); FR-016, FR-034, FR-035 and NFR-016 Approved (2026-12-16), FR-017 and FR-036 Draft
+> **Status:** Approved (2026-12-14); FR-001..FR-015, FR-018..FR-032, NFR-001..NFR-005, NFR-007..NFR-012 Verified; NFR-006, NFR-013..NFR-015 Approved; post-MVP FR-033, FR-034 and NFR-016 Verified (2026-12-16); FR-016 and FR-035 Approved (2026-12-16; manual TC-257 pending, CHORE-042), FR-017 and FR-036 Draft
 > **Last Updated:** 2026-12-16
 
 MVP requirements below were approved by the project owner on 2026-12-14. Post-MVP FR-016, FR-033, FR-034, FR-035 and NFR-016 were approved on 2026-12-16; FR-017 and FR-036 remain Draft. An approved requirement is ready for coding only after its SPEC and TC exist (`REQUIREMENT_RULES.md` §6).
@@ -481,7 +481,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. Post-MV
 - **Category:** Reliability
 - **Requirement:** A notification shall be sent only after the reservation change it reports is committed. A failed or slow delivery shall not fail, undo or delay the reservation response beyond the NFR-007 targets. Each notification shall be tried up to 5 times over at least 30 minutes; one that still fails shall be recorded with its reason in the server log and in the notification's record. Notification records shall be deleted after 30 days. Credentials for delivery services shall come from the server's environment and never from the repository; with no credentials configured, the channel is off and bookings work as before.
 - **How verified:** Integration tests with a delivery service that fails, rejects and times out; the NFR-007 load test with notifications on; secret scan.
-- **Status:** Approved (2026-12-16)
+- **Status:** Verified (2026-12-16)
 
 ## 3. Data Requirements
 
@@ -554,3 +554,4 @@ Post-MVP round, raised 2026-12-16 from the owner's brief (directions link, phone
 | 2026-12-16 | FR-016, FR-033, FR-034, FR-035, NFR-016 | Approved with CR-003..CR-005 and FR-Q-010..FR-Q-017 as proposed; answers written into the requirements. FR-036 stays Draft (FR-Q-013) | Project owner |
 | 2026-12-16 | FR-033 | Verified (`docs/verify/VERIFY-2026-12-16-spec-009-directions-link.md`) | Project owner |
 | 2026-12-16 | FR-034 | Verified (`docs/verify/VERIFY-2026-12-16-spec-010-owner-bookings.md`) | Project owner |
+| 2026-12-16 | NFR-016 | Verified (`docs/verify/VERIFY-2026-12-16-spec-011-telegram-alerts.md`). FR-016 and FR-035 stay Approved until the manual TC-257 with a real bot (CHORE-042); the header status line also now lists FR-034 as Verified | Project owner |
