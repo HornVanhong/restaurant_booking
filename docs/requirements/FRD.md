@@ -2,7 +2,7 @@
 
 > **Project:** Restaurant Booking Platform
 > **Owner:** Project owner
-> **Status:** Approved (2026-12-14); FR-001..FR-015, FR-018..FR-032, NFR-001..NFR-005, NFR-007..NFR-012 Verified; NFR-006, NFR-013..NFR-015 Approved; post-MVP FR-033, FR-034 and NFR-016 Verified (2026-12-16); FR-016 and FR-035 Approved (2026-12-16; manual TC-257 pending, CHORE-042), FR-037 Approved (2026-12-16), FR-017 and FR-036 Draft
+> **Status:** Approved (2026-12-14); FR-001..FR-015, FR-018..FR-032, NFR-001..NFR-005, NFR-007..NFR-012 Verified; NFR-006, NFR-013..NFR-015 Approved; post-MVP FR-033, FR-034 and NFR-016 Verified (2026-12-16); FR-016 and FR-035 Approved (2026-12-16; manual TC-257 pending, CHORE-042), FR-037 Approved (2026-12-16), FR-017, FR-036 and FR-038 Draft
 > **Last Updated:** 2026-12-16
 
 MVP requirements below were approved by the project owner on 2026-12-14. Post-MVP FR-016, FR-033, FR-034, FR-035 and NFR-016 were approved on 2026-12-16; FR-017 and FR-036 remain Draft. An approved requirement is ready for coding only after its SPEC and TC exist (`REQUIREMENT_RULES.md` §6).
@@ -379,6 +379,16 @@ MVP requirements below were approved by the project owner on 2026-12-14. Post-MV
 - **Priority:** Could
 - **Status:** Approved (2026-12-16)
 
+### FR-038: Telegram bot menu in private chats
+- **Links:** PRD-017
+- **Description:** The system shall keep a menu of shortcuts under the message field of a private chat with the platform's Telegram bot, and answer each shortcut.
+- **Inputs / Outputs:** A shortcut chosen from the menu in a private chat; one reply in that chat. Shortcuts: book a table, restaurants, my reservations, cuisines, for owners, language, help and guide.
+- **Business rules / validation:** Only when the Telegram channel is on. The menu is in English or Khmer; the language shortcut swaps it, and nothing about the person is stored (BR-005). "Cuisines" lists only cuisines that at least one public restaurant has, each opening the restaurant list filtered by it. Groups, channels and the restaurant link code flow (FR-035) behave as before. Which reply carries the menu, how the language is chosen, and what happens to other text: FR-Q-021 to FR-Q-025.
+- **Errors:** Telegram unreachable or the reply refused: no reply, nothing else affected.
+- **Acceptance criteria:** Given the channel is on, when a person starts the bot in a private chat, then the reply carries the menu in the person's language. Given the menu is in Khmer, when the person chooses the language shortcut, then the bot answers with the menu in English and stores nothing. Given two cuisines of which only one belongs to a public restaurant, when the person chooses "Cuisines", then only that cuisine is listed, with a link to the restaurant list filtered by it. Given a group chat, when anyone sends a menu label, then nothing is sent.
+- **Priority:** Could
+- **Status:** Draft
+
 ## 2. Non-Functional Requirements
 
 ### NFR-001: Tenant data isolation
@@ -540,6 +550,15 @@ Telegram greeting round, raised 2026-12-16 from the owner's brief (Telegram Mini
 - [x] FR-Q-019 (FR-037, NFR-011): Telegram on phones and computers opens a Mini App as a full page in its own browser view, which our framing rules allow. Telegram Web (web.telegram.org) opens it inside a frame, which NFR-011 forbids (`frame-ancestors 'none'`, `X-Frame-Options: DENY`), and there the sign-in cookie (`SameSite=Strict`) would not be sent either. (a) Keep NFR-011 as it is; in Telegram Web the Mini App panel stays empty, so the greeting also carries one plain "Open in browser" link button that works in every Telegram app. (b) Change Verified NFR-011 to let `https://web.telegram.org` frame the site and drop `X-Frame-Options`; browsing would work in Telegram Web, signing in still would not. Proposal: (a). **Answer (owner, 2026-12-16):** as proposed.
 - [x] FR-Q-020 (FR-037): Which language do the "Restaurants" and "My reservations" buttons use? Proposal: the language Telegram reports for the person (`km` for Khmer, otherwise English), with the label in that language; the two "home page" buttons are always one English and one Khmer, as in the brief. **Answer (owner, 2026-12-16):** as proposed.
 
+Telegram menu round, raised 2026-12-16 from the owner's brief (persistent 2-column menu). Draft; nothing below is approved yet.
+
+- [ ] CR-007 (adds FR-038; changes Approved FR-037 and Implemented SPEC-012 §2.1 to §2.2): FR-037's acceptance says the `/start` reply has four buttons, to `/en`, `/km`, the restaurant list and the reservations page. A Telegram message carries either buttons under the message or a menu under the message field, not both. Proposed FR-037 acceptance: "then the bot sends exactly one reply containing the English and Khmer welcome and the menu of FR-038 in the person's language; its shortcuts open the home page, the restaurant list and the reservations page in that language". SPEC-012 §2.1 ignores plain text in private chats; under this change a menu label is answered (FR-038) and other text gets a hint (FR-Q-024). Groups, channels and `/start <code>` unchanged.
+- [ ] FR-Q-021 (FR-038, FR-037): What does `/start` send? (a) One photo card (SPEC-012) with the menu attached and no buttons under it; "Book a table" opens the home page in the menu's language, and "Language" switches. (b) The photo card keeps its buttons (both languages' home pages), and a second short message installs the menu. Proposal: (a), one message.
+- [ ] FR-Q-022 (FR-038): How is the language chosen without storing it? Proposal: at `/start` from the language Telegram reports (`km` gives Khmer, otherwise English); after that every shortcut is answered in the language of the label tapped, because each label exists in both languages; "Language" answers with the other language's menu. Free text is answered in the Telegram language.
+- [ ] FR-Q-023 (FR-038): Which cuisines? Proposal: cuisines that at least one public (approved) restaurant has, in alphabetical order in the menu's language, as buttons 2 per row (at most 20, then "All restaurants"), each opening `/<lang>/restaurants?cuisine=<slug>`. Alternative: every cuisine, including ones no public restaurant has yet.
+- [ ] FR-Q-024 (FR-038): Other text in a private chat (not a menu label, not a command)? (a) A short bilingual hint, "Choose from the menu below", with the menu sent again; this also gives an old or hidden menu back. (b) Ignore it, as today. Proposal: (a).
+- [ ] FR-Q-025 (FR-038, FR-037): What do `/help`, "Help & guide" and "For owners" answer? Proposal: `/help` and "Help & guide" give the same bilingual 4-step guide with an "Open in browser" link; "For owners" explains how to register a restaurant and connect alerts, with buttons to the owner dashboard (`/<lang>/owner`) and registration (`/<lang>/register`). `/start` keeps the photo card.
+
 ## 6. Change Log
 
 | Date | ID | Change | Approved by |
@@ -573,4 +592,5 @@ Telegram greeting round, raised 2026-12-16 from the owner's brief (Telegram Mini
 | 2026-12-16 | FR-034 | Verified (`docs/verify/VERIFY-2026-12-16-spec-010-owner-bookings.md`) | Project owner |
 | 2026-12-16 | FR-037 | Added as Draft (Telegram greeting); CR-006 and FR-Q-018..FR-Q-020 open | Not yet approved |
 | 2026-12-16 | FR-037 | Approved with CR-006 and FR-Q-018..FR-Q-020 as proposed (SPEC-012 §9.1 choices 1 to 6) | Project owner |
+| 2026-12-16 | FR-038 | Added as Draft (Telegram bot menu); CR-007 (on FR-037) and FR-Q-021..FR-Q-025 open | Not yet approved |
 | 2026-12-16 | NFR-016 | Verified (`docs/verify/VERIFY-2026-12-16-spec-011-telegram-alerts.md`). FR-016 and FR-035 stay Approved until the manual TC-257 with a real bot (CHORE-042); the header status line also now lists FR-034 as Verified | Project owner |

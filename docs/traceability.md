@@ -52,6 +52,7 @@
 | FR-035 | PRD-009 | BR-002, BR-003 | SPEC-011 | TC-245, TC-246, TC-247, TC-248, TC-249, TC-251, TC-254, TC-255, TC-257, TC-258 | Approved |
 | FR-036 | PRD-009 | BR-002 | - | - | Draft |
 | FR-037 | PRD-017 | BR-001, BR-002 | SPEC-012 | TC-259, TC-260, TC-261, TC-262, TC-263, TC-264, TC-265, TC-266, TC-244 | Approved |
+| FR-038 | PRD-017 | BR-001, BR-002 | SPEC-013 | TC-267, TC-268, TC-269, TC-270, TC-271, TC-272, TC-273, TC-274 | Draft |
 | NFR-012 | PRD-003, PRD-006 | BR-001, BR-003 | SPEC-008 | TC-195, TC-196, TC-197 | Verified |
 | NFR-013 | PRD-002, PRD-004, PRD-005 | BR-001, BR-002 | SPEC-008 | TC-211 | Approved |
 | NFR-014 | PRD-005, PRD-006 | BR-002, BR-003 | SPEC-008 | TC-208, TC-209, TC-210 | Approved |
@@ -87,3 +88,4 @@
 - 2026-12-16: CHORE-041 implemented SPEC-011. NFR-016 Verified (all its TCs pass). FR-016 and FR-035 stay Approved: every automated TC passes, and the manual real-bot test TC-257 is tracked as CHORE-042.
 - 2026-12-16: FR-037 (Draft, CR-006) added; SPEC-012 (Draft, choices in §9.1 await the owner) and TC-259 to TC-265 written.
 - 2026-12-16: the owner approved FR-037 (CR-006) and SPEC-012 with its §9.1 choices.
+- 2026-12-16: FR-038 (Draft, CR-007) added; SPEC-013 (Draft) and TC-267 to TC-274 written.
