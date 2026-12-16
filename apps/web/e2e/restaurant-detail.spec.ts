@@ -77,3 +77,62 @@ test("TC-109: ids stay unique while earlier restaurant pages are kept for back n
   await page.getByRole("link", { name: "Book a table" }).click();
   await expect(page.getByRole("region", { name: "Book a table" })).toBeFocused();
 });
+
+const DIRECTIONS = "https://www.google.com/maps/dir/?api=1&destination=11.5564%2C104.9282";
+
+test("TC-217: a restaurant with coordinates links to Google Maps directions, in en and km", async ({
+  page,
+  request,
+}) => {
+  const located = await new Seed(request).bookable({ coordinates: { latitude: 11.5564, longitude: 104.9282 } });
+
+  for (const [locale, name] of [
+    ["en", "Directions in Google Maps (opens in a new tab)"],
+    ["km", "ផ្លូវទៅកាន់ហាងក្នុង Google Maps (បើកក្នុងផ្ទាំងថ្មី)"],
+  ]) {
+    await page.goto(`/${locale}/restaurants/${located.slug}`);
+    const link = page.getByRole("main").getByRole("link", { name });
+    await expect(link).toHaveAttribute("href", DIRECTIONS);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  }
+});
+
+test("TC-218: a restaurant without coordinates has no Google Maps link", async ({ page, request }) => {
+  const plain = await new Seed(request).bookable();
+
+  await page.goto(`/en/restaurants/${plain.slug}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(plain.name);
+  await expect(page.getByText("12 Street 240")).toBeVisible();
+  await expect(page.locator('a[href*="google."]')).toHaveCount(0);
+});
+
+test("TC-219: the directions link loads nothing from another origin and leaves the CSP unchanged", async ({
+  page,
+  request,
+}) => {
+  const seed = new Seed(request);
+  const located = await seed.bookable({ coordinates: { latitude: 11.5564, longitude: 104.9282 } });
+  const plain = await seed.bookable();
+  const own = new URL(test.info().project.use.baseURL!).origin;
+  const foreign: string[] = [];
+  let seen = 0;
+  page.on("request", (r) => {
+    seen += 1;
+    if (!r.url().startsWith("data:") && new URL(r.url()).origin !== own) foreign.push(r.url());
+  });
+
+  const response = await page.goto(`/en/restaurants/${located.slug}`);
+  await expect(page.getByRole("link", { name: /Directions in Google Maps/ })).toBeVisible();
+  await page.waitForLoadState("load");
+  expect(seen, "the listener saw the page's own requests").toBeGreaterThan(1);
+  expect(foreign).toEqual([]);
+
+  // Same policy as a page without the link (nonces differ per response).
+  const policy = (headers: Record<string, string>) =>
+    headers["content-security-policy"].replace(/'nonce-[^']+'/g, "'nonce'");
+  const withLink = policy(response!.headers());
+  const without = policy((await request.get(`/en/restaurants/${plain.slug}`)).headers());
+  expect(withLink).toBe(without);
+  expect(withLink).not.toMatch(/google/i);
+});

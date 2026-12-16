@@ -6,13 +6,14 @@ import { BookingPanel } from "@/components/booking/BookingPanel";
 import { BookingSteps } from "@/components/booking/BookingSteps";
 import { cuisineName, provinceKey } from "@/components/discovery/options";
 import { PriceLevel } from "@/components/discovery/RestaurantCard";
-import { ClockIcon, GlobeIcon, MapPinIcon, PhoneIcon } from "@/components/icons";
+import { ClockIcon, ExternalIcon, GlobeIcon, MapPinIcon, PhoneIcon } from "@/components/icons";
 import { Menu } from "@/components/restaurant/Menu";
 import { OpeningHours } from "@/components/restaurant/OpeningHours";
 import { cardClass, primaryLinkClass, textLinkClass } from "@/components/ui/styles";
 import { publicGet } from "@/lib/api/server";
 import type { PublicMenu, RestaurantDetail } from "@/lib/api/types";
 import { zoneLabel } from "@/lib/i18n/format";
+import { directionsUrl } from "@/lib/maps";
 import { getI18n } from "@/lib/i18n/server";
 
 export const instant = false;
@@ -170,6 +171,19 @@ export default async function RestaurantPage({ params, searchParams }: PageProps
                   {[address?.line, address?.locality, address?.province && t(provinceKey(address.province.code))]
                     .filter(Boolean)
                     .join(", ") || t("common.notProvided")}
+                  {address?.latitude != null && address.longitude != null && (
+                    // FR-033: a plain link; nothing is loaded from Google (NFR-011) and no page address is sent.
+                    <a
+                      href={directionsUrl(address.latitude, address.longitude)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`${textLinkClass} mt-1 flex w-fit items-center gap-1 py-1.5`}
+                    >
+                      {t("restaurant.directions")}
+                      <ExternalIcon className="size-4 shrink-0" />
+                      <span className="sr-only"> {t("common.opensInNewTab")}</span>
+                    </a>
+                  )}
                 </dd>
               </div>
             </dl>

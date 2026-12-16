@@ -47,7 +47,7 @@
 | FR-030 | PRD-008, PRD-001 | BR-004, BR-005 | SPEC-008 | TC-198, TC-199, TC-200, TC-201, TC-202, TC-203, TC-214 | Verified |
 | FR-031 | PRD-005, PRD-001 | BR-002, BR-005 | SPEC-008 | TC-204 | Verified |
 | FR-032 | PRD-008 | BR-004, BR-005 | SPEC-008 | TC-205, TC-206 | Verified |
-| FR-033 | PRD-003 | BR-001 | SPEC-009 | TC-216, TC-217, TC-218, TC-219, TC-220 | Approved |
+| FR-033 | PRD-003 | BR-001 | SPEC-009 | TC-216, TC-217, TC-218, TC-219, TC-220 | Verified |
 | FR-034 | PRD-016, PRD-007 | BR-003, BR-002 | - | - | Approved-Unspecified |
 | FR-035 | PRD-009 | BR-002, BR-003 | - | - | Approved-Unspecified |
 | FR-036 | PRD-009 | BR-002 | - | - | Draft |
@@ -78,3 +78,4 @@
 - 2026-12-16: FR-033 to FR-036 and NFR-016 added as Draft (post-MVP; FRD CR-003 to CR-005). FR-016 reworded, still Draft.
 - 2026-12-16: the owner approved FR-016, FR-033, FR-034, FR-035 and NFR-016 (Approved-Unspecified until each SPEC and its TCs exist); FR-036 stays Draft.
 - 2026-12-16: SPEC-009 (Draft, choices in §9.1 await the owner) and TC-216 to TC-220 written for FR-033.
+- 2026-12-16: TC-216 to TC-220 pass (`docs/verify/VERIFY-2026-12-16-spec-009-directions-link.md`); FR-033 Verified in the matrix, the FRD status awaits the owner.

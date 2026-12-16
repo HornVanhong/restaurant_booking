@@ -251,3 +251,9 @@
 - **Verification:** `docs/verify/VERIFY-2026-12-15-chore-025-motion.md` §18. Backend `./mvnw verify` 96 unit and 145 integration tests passed; web 222 unit tests passed.
 - **Verified by:** Claude (Opus 5.5)
 
+## 2026-12-16 - CHORE-039 Directions link on the restaurant page
+- **Req IDs:** FR-033 (PRD-003; SPEC-009; CR-003 on D-014)
+- **Work:** the public restaurant page shows "Directions in Google Maps" (km: "ផ្លូវទៅកាន់ហាងក្នុង Google Maps") under the address when the restaurant has coordinates: a plain link to `https://www.google.com/maps/dir/?api=1&destination=LAT%2CLNG`, new tab, `rel="noopener noreferrer"`, an arrow icon and a screen-reader "(opens in a new tab)". Nothing is loaded from Google; the CSP is unchanged. New `src/lib/maps.ts`; e2e seed option `coordinates`.
+- **Verification:** `docs/verify/VERIFY-2026-12-16-spec-009-directions-link.md`: TC-216 to TC-220 pass; unit 226 passed; e2e 172 passed, 2 skipped; lint, typecheck, trace check and hook tests OK.
+- **Verified by:** Claude (Opus 5.5)
+

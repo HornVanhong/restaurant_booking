@@ -21,6 +21,8 @@ test.beforeAll(async ({ playwright, baseURL }) => {
   restaurant = await seed.bookable({
     name: `Bistro ${word}`,
     website: "https://example.com",
+    // TC-220: the scans below include the directions link (FR-033).
+    coordinates: { latitude: 11.5564, longitude: 104.9282 },
     image: `Dining room ${word}`,
     exception: { date: phnomPenhDate(10), note: `Holiday ${word}` },
     menu: { section: "Mains", items: [{ name: "Fish amok", price: "8.50" }] },

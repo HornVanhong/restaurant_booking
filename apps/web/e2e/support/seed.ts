@@ -33,6 +33,8 @@ export interface RestaurantOptions {
   priceLevel?: number;
   description?: string;
   website?: string;
+  /** Latitude and longitude of the address (FR-033). */
+  coordinates?: { latitude: number; longitude: number };
   /** Seats of each table; none means the restaurant cannot be booked. */
   tables?: number[];
   cutoffMinutes?: number;
@@ -138,7 +140,12 @@ export class Seed {
           description: options.description ?? `Fresh food at ${options.name}`,
           phone: "+85512345678",
           priceLevel: options.priceLevel ?? 2,
-          address: { line: "12 Street 240", locality: "Daun Penh", province: options.province ?? "KH-12" },
+          address: {
+            line: "12 Street 240",
+            locality: "Daun Penh",
+            province: options.province ?? "KH-12",
+            ...options.coordinates,
+          },
           cuisineIds: [options.cuisineId],
           ...(options.website ? { website: options.website } : {}),
         },

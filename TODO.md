@@ -20,7 +20,6 @@
 | CHORE-014 | TC-120: manual VoiceOver review, `en` and `km` (TEST-PLAN §4.1); done by the owner or a tester they name. NFR-006 stays Approved until it is recorded | NFR-006 | - | blocked | - |
 | CHORE-017 | Before launch, on the real server with the owner's approval to deploy: TC-210, TC-211, journal retention (NFR-015), the runbook's first-deployment checks, and the owner's legal review | NFR-013, NFR-014, NFR-015 | - | blocked | - |
 | BUG-005 | A click on a language link just after an owner page loads is sometimes ignored (TC-144, last step). Seen 1 in 30 and 1 in 80 runs, and 1 in 60 on `944ef60`. Still happens with the switcher fixed in place (CHORE-022), so header movement is not the only cause. Also seen on an admin page (TC-178) twice in about 42 runs during CHORE-025, which did not touch the header. Seen again twice in 9 runs of TC-144 during CHORE-029 (a customer-page change; owner pages untouched). Seen twice more in one full run during CHORE-030 (TC-178 admin and TC-144 owner); both passed on 6 re-runs. Untested idea: the click lands while the Suspense fallback is being replaced | NFR-009 | - | ready | - |
-| CHORE-039 | Implement SPEC-009 (directions link) after the owner approves its §9.1 choices | FR-033 | - | blocked | - |
 | CHORE-011 | CI workflow `.github/workflows/ci.yml` is written (SPEC-007 §2.8) and has never run: there is no Git remote. Close after a run passes on one | - | - | blocked | - |
 
 ## Blocked / open questions

@@ -2,7 +2,7 @@
 
 > **Implements:** FR-033 (PRD-003; CR-003 amends D-014)
 > **Author / role:** Claude (Opus 5.5) / architect
-> **Status:** Draft (choices in §9.1 await the owner)
+> **Status:** Implemented (2026-12-16, CHORE-039; §9.1 choices approved by the owner the same day)
 > **Last Updated:** 2026-12-16
 
 ---
@@ -87,7 +87,7 @@ None. The e2e seed helper (`apps/web/e2e/support/seed.ts`) gains an optional `co
 
 ## 9. Open Questions
 
-### 9.1 Choices for the owner
+### 9.1 Choices made in this SPEC (approved by owner 2026-12-16)
 
 1. **Link text.** en "Directions in Google Maps", km "ផ្លូវទៅកាន់ហាងក្នុង Google Maps". Alternative: "Open in Google Maps" (shorter, but does not say directions).
 2. **New-tab notice.** A screen-reader-only "(opens in a new tab)" plus a small arrow icon. The existing "Visit website" link opens a new tab without this notice; proposal: leave that link as it is in this change and raise it separately if wanted.

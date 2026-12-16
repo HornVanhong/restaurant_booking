@@ -134,3 +134,8 @@
 - The API runs with `fail-on-unknown-properties: true`: a field the web sends that the request schema lacks is a 400, not ignored. Keep the web's request types exact per operation (create and patch differ: `TableCreate` has no `active`).
 - To check web URLs against `openapi.json`, run the API functions with a stubbed `fetch` and a stand-in argument (a Proxy that turns into "p1"), not a regex over the source: most URLs are built from helpers. Arguments that are path segments (such as `moderate`'s action) need their real values.
 
+## 2026-12-16 - Directions link (CHORE-039)
+- `page.waitForLoadState("networkidle")` never settles on the restaurant page (it times out at 30 s); wait for `load` or for a visible element instead.
+- To prove a page fetches nothing from another origin, count every request in the listener and assert the count is above zero, so a listener that never fires cannot pass the test by accident.
+- The new Khmer strings (`restaurant.directions`, `common.opensInNewTab`) belong in the native-speaker review (CHORE-013).
+
