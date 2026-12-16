@@ -5,7 +5,7 @@ import java.util.Map;
 
 /**
  * The bot's answer to a {@code /start} or {@code /help} without a link code (FR-037, SPEC-012 §2.2). With an
- * {@code https} address it is a photo card: the site's palace picture and an HTML caption, carrying the menu of
+ * {@code https} address it is a photo card: the platform's welcome banner and an HTML caption, carrying the menu of
  * {@link BotMenu} (SPEC-013 §2.2). Telegram accepts Mini App buttons only with {@code https}; otherwise it is an HTML
  * message with the addresses written out and a menu of plain buttons (§9.1 #4).
  *
@@ -18,7 +18,7 @@ public record Greeting(String photoUrl, String html, Map<String, Object> markup)
 	/** Telegram allows 1024 characters of caption after HTML tags are removed. */
 	static final int MAX_CAPTION = 1024;
 
-	static final String PHOTO_PATH = "/images/hero-palace.jpg";
+	static final String PHOTO_PATH = "/images/telegram-welcome.jpg";
 
 	static final String WELCOME = """
 			👋 <b>Welcome to Restaurant Booking!</b>

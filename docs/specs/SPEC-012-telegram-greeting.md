@@ -3,7 +3,7 @@
 > **Implements:** FR-037 (PRD-017; CR-006 on D-009 and SPEC-011 §2.3), with NFR-009, NFR-011, NFR-016 and BR-005 checks
 > **Author / role:** Claude (Opus 5.5) / architect
 > **Status:** Implemented (2026-12-16, CHORE-044; approved 2026-12-16 with the §9.1 choices as written)
-> **Last Updated:** 2026-12-16 (photo card and icons, CHORE-045)
+> **Last Updated:** 2026-12-16 (welcome photo updated, CHORE-047)
 
 ---
 
@@ -32,9 +32,9 @@ A code-shaped text is `[A-Za-z0-9_-]{22}`, as in SPEC-011. The check for "code-s
 
 ### 2.2 The message
 
-Changed 2026-12-16 at the owner's request (CHORE-045): a photo card with icons, instead of plain text. Was: plain text, no parse mode, no icons.
+Changed 2026-12-16 at the owner's request (CHORE-045; welcome image updated in CHORE-047): a photo card with icons, instead of plain text. Was: plain text, no parse mode, no icons.
 
-With an `https` address the greeting is one `sendPhoto`: the picture `B/images/hero-palace.jpg` (the site's own Royal Palace photo, Unsplash licence, `apps/web/public/images/CREDITS.md`), which Telegram fetches from the site, with this caption in Telegram's HTML parse mode:
+With an `https` address the greeting is one `sendPhoto`: the picture `B/images/telegram-welcome.jpg` (a screenshot of the platform's home hero banner, `apps/web/public/images/telegram-welcome.jpg`), which Telegram fetches from the site, with this caption in Telegram's HTML parse mode:
 
 ```html
 👋 <b>Welcome to Restaurant Booking!</b>
@@ -177,3 +177,4 @@ Signing in with Telegram (Mini App `initData`), loading `telegram-web-app.js`, T
 - `TelegramPoller` passes the keyboard; failures are logged as before ("Telegram reply not delivered"), without retry.
 - No change to the web app, the e2e stub (`ops/telegram-stub/stub.py` accepts any `sendMessage` body), the database or `docs/api/openapi.json`.
 - 2026-12-16, CHORE-045 (owner request): `Greeting` gained `photoUrl` and HTML text (`WELCOME`, `escape`, `visible`); `TelegramClient.sendPhoto`; `sendMessage` takes `html`; `TelegramLinkService.Reply` carries the picture and the HTML flag; `TelegramPoller.deliver` sends the photo and falls back to text (§2.4). Alerts got an icon on their first line (SPEC-011 §2.5).
+- 2026-12-16, CHORE-047 (owner request): `Greeting.PHOTO_PATH` changed from `/images/hero-palace.jpg` to `/images/telegram-welcome.jpg` (stored in `apps/web/public/images/telegram-welcome.jpg`); `hero-palace.jpg` stays unchanged for the web hero slideshow.

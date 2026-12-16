@@ -2,6 +2,12 @@
 
 > **Last Updated:** 2026-12-16
 
+## 2026-12-16 - CHORE-047 Telegram welcome photo swap
+- **Req IDs:** FR-037, FR-038, SPEC-012; GreetingTest (5), BotMenuTest (5), AlertMessagesTest (3), RetryScheduleTest (2), TelegramGreetingIT (6), TelegramMenuIT (6) Pass
+- **Work:** added the platform hero screenshot as `apps/web/public/images/telegram-welcome.jpg` (1024×580 JPEG) and updated `Greeting.PHOTO_PATH`, tests, `SPEC-012`, and `RUNBOOK.md` so `/start` and `/help` send the new welcome banner while `hero-palace.jpg` stays unchanged on the site.
+- **Verification:** `docs/verify/VERIFY-2026-12-16-chore-047-telegram-photo.md`
+- **Verified by:** Antigravity
+
 ## 2026-12-16 - CHORE-046 Telegram bot menu in private chats
 - **Req IDs:** FR-038, FR-037 (CR-007), SPEC-013; TC-267 to TC-273 Pass (and TC-259 to TC-264, TC-266 rerun), TC-274 manual pending in CHORE-042
 - **Work:** persistent 2-column reply keyboard (7 shortcuts, en/km) on the `/start` card; answers for cuisines (approved restaurants only), owners, language switch and guide; hint with the menu for other text in private chats; groups and code linking unchanged; nothing stored. Text only for a non-`https` address.

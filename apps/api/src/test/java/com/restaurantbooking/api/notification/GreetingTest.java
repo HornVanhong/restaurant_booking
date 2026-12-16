@@ -11,7 +11,7 @@ class GreetingTest {
 	void anHttpsAddressGivesAPhotoCardCarryingTheMenu() {
 		Greeting g = Greeting.of("https://example.com", null);
 
-		assertThat(g.photoUrl()).isEqualTo("https://example.com/images/hero-palace.jpg");
+		assertThat(g.photoUrl()).isEqualTo("https://example.com/images/telegram-welcome.jpg");
 		assertThat(g.html()).isEqualTo(Greeting.WELCOME);
 		assertThat(g.markup()).isEqualTo(BotMenu.menu("https://example.com", "en"));
 		assertThat(Greeting.of("https://example.com", "km-KH").markup()).isEqualTo(BotMenu.menu("https://example.com", "km"));

@@ -56,7 +56,7 @@ class TelegramGreetingIT {
 
 		Call call = bot.only(chat);
 		assertThat(call.method()).isEqualTo("sendPhoto");
-		assertThat(call.body().path("photo").asString()).isEqualTo("https://web.test/images/hero-palace.jpg");
+		assertThat(call.body().path("photo").asString()).isEqualTo("https://web.test/images/telegram-welcome.jpg");
 		assertThat(call.body().path("parse_mode").asString()).isEqualTo("HTML");
 		assertThat(text(call)).isEqualTo(Greeting.WELCOME)
 				.contains("<b>Welcome to Restaurant Booking!</b>").contains("<b>សូមស្វាគមន៍មកកាន់ កក់តុអាហារ!</b>");
