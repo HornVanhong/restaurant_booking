@@ -145,6 +145,7 @@ describe("Telegram alerts page (TC-254)", () => {
     expect(
       await screen.findByText("This restaurant already has the most chats allowed. Remove one first."),
     ).toBeInTheDocument();
-    expect(getTelegram).toHaveBeenCalledTimes(2);
+    // The list is loaded again in an effect after the notice renders.
+    await waitFor(() => expect(getTelegram).toHaveBeenCalledTimes(2));
   });
 });
