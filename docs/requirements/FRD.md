@@ -2,7 +2,7 @@
 
 > **Project:** Restaurant Booking Platform
 > **Owner:** Project owner
-> **Status:** Approved (2026-12-14); FR-001..FR-015, FR-018..FR-032, NFR-001..NFR-005, NFR-007..NFR-012 Verified; NFR-006, NFR-013..NFR-015 Approved; post-MVP FR-016, FR-033..FR-035 and NFR-016 Approved (2026-12-16), FR-017 and FR-036 Draft
+> **Status:** Approved (2026-12-14); FR-001..FR-015, FR-018..FR-032, NFR-001..NFR-005, NFR-007..NFR-012 Verified; NFR-006, NFR-013..NFR-015 Approved; post-MVP FR-033 Verified (2026-12-16); FR-016, FR-034, FR-035 and NFR-016 Approved (2026-12-16), FR-017 and FR-036 Draft
 > **Last Updated:** 2026-12-16
 
 MVP requirements below were approved by the project owner on 2026-12-14. Post-MVP FR-016, FR-033, FR-034, FR-035 and NFR-016 were approved on 2026-12-16; FR-017 and FR-036 remain Draft. An approved requirement is ready for coding only after its SPEC and TC exist (`REQUIREMENT_RULES.md` §6).
@@ -337,7 +337,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. Post-MV
 - **Errors:** None shown to users.
 - **Acceptance criteria:** Given a published restaurant at latitude 11.5564 and longitude 104.9282, when a customer opens its page in `en` or `km`, then a link to Google Maps directions to 11.5564,104.9282 is shown. Given a published restaurant with no coordinates, when a customer opens its page, then no Google Maps link is shown.
 - **Priority:** Should
-- **Status:** Approved (2026-12-16)
+- **Status:** Verified (2026-12-16, SPEC-009)
 
 ### FR-034: Reservation entered by the owner
 - **Links:** PRD-016, PRD-007
@@ -552,3 +552,4 @@ Post-MVP round, raised 2026-12-16 from the owner's brief (directions link, phone
 | 2026-12-15 | FR-024 | CR-002: deleted accounts are not counted in the user statistics | Project owner |
 | 2026-12-16 | FR-016, FR-033..FR-036, NFR-016 | Added or reworded as Draft (post-MVP); CR-003..CR-005 and FR-Q-010..FR-Q-017 open | Not yet approved |
 | 2026-12-16 | FR-016, FR-033, FR-034, FR-035, NFR-016 | Approved with CR-003..CR-005 and FR-Q-010..FR-Q-017 as proposed; answers written into the requirements. FR-036 stays Draft (FR-Q-013) | Project owner |
+| 2026-12-16 | FR-033 | Verified (`docs/verify/VERIFY-2026-12-16-spec-009-directions-link.md`) | Project owner |

@@ -2,7 +2,7 @@
 
 > **Implements:** FR-034 (PRD-016, PRD-007; CR-004; D-001 as amended 2026-12-16), with NFR-001, NFR-002, NFR-003, NFR-005, NFR-008
 > **Author / role:** Claude (Opus 5.5) / architect
-> **Status:** Draft (choices in §9.1 await the owner)
+> **Status:** Approved (2026-12-16, with the §9.1 choices as written)
 > **Last Updated:** 2026-12-16
 
 ---
@@ -39,7 +39,7 @@ A new migration `V7__owner_bookings.sql` (V4 is never edited) changes `reservati
    - with `tableId` (D-001 as amended): the table must belong to the restaurant, be active and fit the party (else `400`, field `tableId`), and be free (else `409 SLOT_UNAVAILABLE`, no retry on another table).
 5. Insert with `source`, `created_by_user_id = caller`, `customer_user_id = null`, guest name, phone and notes from the body, end and blocked-until from the restaurant's duration and buffer, and the restaurant's time zone.
 6. Audit `RESERVATION_CREATED` (actor, restaurant, reservation id; no guest data in the details, NFR-008).
-7. Optional `Idempotency-Key` header: as for customers (SPEC-003 §2.6), scoped to the caller; same key and same body returns the first result (`200`), a different body is `409 IDEMPOTENCY_KEY_REUSED`.
+7. Optional `Idempotency-Key` header: as for customers (SPEC-003 §2.6), scoped to the caller; same key and same body returns the first result (`200`), a different body is `422 IDEMPOTENCY_KEY_REUSED`, as in SPEC-003.
 
 The customer-only rules (at most 5 upcoming, no overlapping booking of the same customer) do not apply: there is no customer.
 
@@ -89,7 +89,7 @@ Content-Type: application/json
 }
 ```
 
-`201 Created` with `OwnerReservationView` (existing fields plus `"source": "PHONE"`). Errors (RFC 9457, D-010): `400 VALIDATION_FAILED` (fields `source`, `guestName`, `guestPhone`, `startsAt`, `partySize`, `notes`, `tableId`, `Idempotency-Key`), `401`, `403` (not an owner), `404` (not this owner's restaurant), `409 SLOT_UNAVAILABLE`, `409 IDEMPOTENCY_KEY_REUSED`, `409 RESTAURANT_NOT_PUBLISHED` (new code, §9.1 #1). Unknown body fields are rejected (`fail-on-unknown-properties`).
+`201 Created` with `OwnerReservationView` (existing fields plus `"source": "PHONE"`). Errors (RFC 9457, D-010): `400 VALIDATION_FAILED` (fields `source`, `guestName`, `guestPhone`, `startsAt`, `partySize`, `notes`, `tableId`, `Idempotency-Key`), `401`, `403` (not an owner), `404` (not this owner's restaurant), `409 SLOT_UNAVAILABLE`, `422 IDEMPOTENCY_KEY_REUSED` (as SPEC-003), `409 RESTAURANT_NOT_PUBLISHED` (new code, §9.1 #1). Unknown body fields are rejected (`fail-on-unknown-properties`).
 
 `OwnerReservationView` and `AdminReservationView` gain `source: "ONLINE" | "PHONE" | "WALK_IN"`. `docs/api/openapi.json` is regenerated; the endpoint gets `@ApiDoc` and a row in `AuthorizationMatrixIT`.
 
@@ -132,7 +132,7 @@ Web: `createOwnerReservation(id, body, idempotencyKey)` in `apps/web/src/lib/api
 | Given a chosen table, when it is free and fits / busy / inactive, too small, too large or foreign, then it is used / `409` / `400 tableId` | TC-225 | integration |
 | Given the timing rules, when the start is now, off the slot grid, 29 or 31 minutes ago, outside hours, on a closed exception date, after midnight in an overnight interval, beyond the horizon, or the party is outside the limits, then each is accepted or rejected as in §5 | TC-226 | unit + integration |
 | Given invalid fields (missing or long name, bad phone, long notes, unknown source, seconds in the time, string party size, unknown property), when submitted, then `400` with every field error | TC-227 | integration |
-| Given an Idempotency-Key, when the same body is sent twice, then one reservation exists; when a different body reuses the key, then `409 IDEMPOTENCY_KEY_REUSED` | TC-228 | integration |
+| Given an Idempotency-Key, when the same body is sent twice, then one reservation exists; when a different body reuses the key, then `422 IDEMPOTENCY_KEY_REUSED` | TC-228 | integration |
 | Given an unpublished restaurant, when its owner submits a booking, then `409 RESTAURANT_NOT_PUBLISHED` | TC-229 | integration |
 | Given a created booking, when the audit log is read, then a `RESERVATION_CREATED` event names the owner and reservation and holds no guest name, phone or notes (NFR-008) | TC-230 | integration |
 | Given an owner-entered booking, when the owner cancels it before start, completes it after start, and the retention job runs 12 months after it ended, then each works as for online bookings and guest details are removed | TC-231 | integration |
@@ -158,7 +158,7 @@ Web: `createOwnerReservation(id, body, idempotencyKey)` in `apps/web/src/lib/api
 
 ## 9. Open Questions
 
-### 9.1 Choices for the owner
+### 9.1 Choices made in this SPEC (approved by owner 2026-12-16)
 
 1. **Unpublished restaurants.** Proposal: owner bookings only for published restaurants (new `409 RESTAURANT_NOT_PUBLISHED`), matching online booking. Alternative: also allow them while suspended, so a restaurant can keep its book during a suspension.
 2. **Closing time.** Proposal: the start must fall inside opening hours, and the visit may run past closing (a walk-in 20 minutes before closing is accepted). Alternative: the online rule, last start = closing − duration (D-011), which would refuse that walk-in.
