@@ -82,3 +82,4 @@
 - 2026-12-16: SPEC-010 (Draft, choices in §9.1 await the owner) and TC-221 to TC-235 written for FR-034.
 - 2026-12-16: SPEC-010 approved by the owner; TC-221 to TC-235 pass (`docs/verify/VERIFY-2026-12-16-spec-010-owner-bookings.md`); FR-034 Verified in the matrix, the FRD status awaits the owner.
 - 2026-12-16: SPEC-011 (Draft, choices in §9.1 await the owner) and TC-236 to TC-258 written for FR-016, FR-035 and NFR-016.
+- 2026-12-16: the owner set FR-034 to Verified and approved SPEC-011 with its §9.1 choices.

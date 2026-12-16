@@ -347,7 +347,7 @@ MVP requirements below were approved by the project owner on 2026-12-14. Post-MV
 - **Errors:** Forbidden, invalid fields, no free table fits the party, chosen table not free or too small or too large, outside opening hours or the horizon, start more than 30 minutes in the past.
 - **Acceptance criteria:** Given a restaurant whose only table for 4 is free at 19:00, when the owner records a phone booking for 4 at 19:00 and a customer then asks for 4 at 19:00 online, then 19:00 is not offered and a booking attempt is refused as unavailable. Given an online booking and an owner booking submitted at the same moment for the last fitting table, when both are processed, then at most one succeeds. Given owner A, when A submits a reservation for restaurant B, then it is refused and nothing is created.
 - **Priority:** Should
-- **Status:** Approved (2026-12-16)
+- **Status:** Verified (2026-12-16)
 
 ### FR-035: Telegram chats for booking alerts
 - **Links:** PRD-009
@@ -553,3 +553,4 @@ Post-MVP round, raised 2026-12-16 from the owner's brief (directions link, phone
 | 2026-12-16 | FR-016, FR-033..FR-036, NFR-016 | Added or reworded as Draft (post-MVP); CR-003..CR-005 and FR-Q-010..FR-Q-017 open | Not yet approved |
 | 2026-12-16 | FR-016, FR-033, FR-034, FR-035, NFR-016 | Approved with CR-003..CR-005 and FR-Q-010..FR-Q-017 as proposed; answers written into the requirements. FR-036 stays Draft (FR-Q-013) | Project owner |
 | 2026-12-16 | FR-033 | Verified (`docs/verify/VERIFY-2026-12-16-spec-009-directions-link.md`) | Project owner |
+| 2026-12-16 | FR-034 | Verified (`docs/verify/VERIFY-2026-12-16-spec-010-owner-bookings.md`) | Project owner |

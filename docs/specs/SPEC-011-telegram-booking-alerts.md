@@ -2,7 +2,7 @@
 
 > **Implements:** FR-016, FR-035, NFR-016 (PRD-009; CR-005; D-009 as amended 2026-12-16), with NFR-001, NFR-003, NFR-005, NFR-006, NFR-007, NFR-008, NFR-009
 > **Author / role:** Claude (Opus 5.5) / architect
-> **Status:** Draft (the §9.1 choices await the owner)
+> **Status:** Approved (2026-12-16, with the §9.1 choices as written)
 > **Last Updated:** 2026-12-16
 
 ---
@@ -226,7 +226,7 @@ The integration tests use a stub Telegram server inside the test JVM (the JDK's 
 
 ## 9. Open Questions
 
-### 9.1 Choices for the owner
+### 9.1 Choices made in this SPEC (approved by owner 2026-12-16)
 
 1. **Queue in the database (outbox).** Proposal: alerts are rows written in the booking's own transaction and sent by a background sender, so only committed changes are reported and nothing is lost on a restart. Alternative: send from an after-commit hook in memory. That is simpler, but alerts pending at a restart are lost and retries over 30 minutes would live only in memory.
 2. **Retry schedule.** Proposal: 5 tries at 0, 1, 6, 16 and 31 minutes. Stop at once on a permanent refusal (`403` bot blocked or removed, `400` chat not found). NFR-016 says "up to 5 times"; retrying a chat that removed the bot only produces more failures. Alternative: always 5 tries.
