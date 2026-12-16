@@ -1,6 +1,6 @@
 # Test Plan
 
-> **Last Updated:** 2026-12-14
+> **Last Updated:** 2026-12-16
 > Test cases will be added after requirements are approved and SPEC documents are written.
 
 ## 1. Strategy
@@ -238,6 +238,11 @@ Add a TC row only when its linked SPEC is created; keep `docs/traceability.md` i
 | TC-213 | NFR-004 | SPEC-008 | integration | Probe the production stack | Only 80 and 443 open; HTTP redirects; HSTS set; actuator and API docs not reachable | `ops/test/edge_test.sh` | Pass |
 | TC-214 | FR-030 | SPEC-008 | integration | Migrate a `V5` database with data to `V6` | Migration succeeds; rows unchanged | `apps/api/src/test/java/com/restaurantbooking/api/retention/MigrationIT` | Pass |
 | TC-215 | FR-024 | SPEC-006 | integration | Delete an account, then read the statistics, with and without a date range | It is in neither the role count nor the total | `apps/api/src/test/java/com/restaurantbooking/api/admin/AdminStatisticsIT` | Pass |
+| TC-216 | FR-033 | SPEC-009 | unit | Build the directions URL for 11.5564,104.9282; 0,0; -33.8688,151.2093; 11.556412,104.928201 | Google's `maps/dir/?api=1&destination=` URL with each value unchanged | `apps/web/src/lib/maps.test.ts` | Not run |
+| TC-217 | FR-033 | SPEC-009 | e2e | Open the page of a restaurant at 11.5564, 104.9282 in `en` and in `km` | A link named in the page language points to Google Maps directions to 11.5564,104.9282, with `target="_blank"` and `rel="noopener noreferrer"` | `apps/web/e2e/restaurant-detail.spec.ts` | Not run |
+| TC-218 | FR-033 | SPEC-009 | e2e | Open the page of a restaurant without coordinates | No Google Maps link | `apps/web/e2e/restaurant-detail.spec.ts` | Not run |
+| TC-219 | FR-033, NFR-011 | SPEC-009 | e2e | Load the page with the link and record every request | No request to another origin; the CSP header has no new source | `apps/web/e2e/restaurant-detail.spec.ts` | Not run |
+| TC-220 | FR-033, NFR-006 | SPEC-009 | e2e | axe and 320 px reflow on the page with the link, `en` and `km` | No violations; no sideways scrolling | `apps/web/e2e/accessibility.spec.ts` | Not run |
 
 ## 3. Test Data & Environments
 
