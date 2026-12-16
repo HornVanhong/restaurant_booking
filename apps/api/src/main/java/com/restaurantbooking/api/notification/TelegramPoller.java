@@ -137,7 +137,7 @@ public class TelegramPoller implements SmartLifecycle {
 				links.skip(update.updateId());
 				continue;
 			}
-			if (reply != null && client.sendMessage(reply.chatId(), reply.text()) instanceof Failure f) {
+			if (reply != null && client.sendMessage(reply.chatId(), reply.text(), reply.keyboard()) instanceof Failure f) {
 				log.warn("Telegram reply not delivered: {}", f.reason());
 			}
 		}

@@ -32,22 +32,32 @@ public class TelegramLinkService {
 
 	static final int MAX_CHATS = 3;
 	private static final Pattern START = Pattern.compile("^/start(?:@([A-Za-z0-9_]{1,64}))?\\s+([A-Za-z0-9_-]{22})\\s*$");
+	/** {@code /start} or {@code /help} without a code (SPEC-012 §2.1); a code-shaped text matches {@link #START} first. */
+	private static final Pattern GREET = Pattern.compile("^/(?:start|help)(?:@([A-Za-z0-9_]{1,64}))?(?:\\s.*)?$",
+			Pattern.DOTALL);
 	private static final Set<String> CHAT_TYPES = Set.of("private", "group", "supergroup");
 
 	private final NamedParameterJdbcTemplate jdbc;
 	private final AuditLog audit;
 	private final Clock clock;
 	private final TelegramBot bot;
+	private final String publicWebUrl;
 
-	TelegramLinkService(NamedParameterJdbcTemplate jdbc, AuditLog audit, Clock clock, TelegramBot bot) {
+	TelegramLinkService(NamedParameterJdbcTemplate jdbc, AuditLog audit, Clock clock, TelegramBot bot,
+			TelegramConfig.PublicWebUrl publicWebUrl) {
 		this.jdbc = jdbc;
 		this.audit = audit;
 		this.clock = clock;
 		this.bot = bot;
+		this.publicWebUrl = publicWebUrl.value();
 	}
 
-	/** What the bot says back, after the transaction commits. */
-	public record Reply(long chatId, String text) {
+	/** What the bot says back, after the transaction commits; {@code keyboard} is null for a plain message. */
+	public record Reply(long chatId, String text, List<List<Map<String, Object>>> keyboard) {
+
+		Reply(long chatId, String text) {
+			this(chatId, text, null);
+		}
 	}
 
 	@Transactional(readOnly = true)
@@ -68,8 +78,12 @@ public class TelegramLinkService {
 		if (update.text() == null || !CHAT_TYPES.contains(update.chatType())) {
 			return null;
 		}
-		Matcher m = START.matcher(update.text().strip());
-		if (!m.matches() || (m.group(1) != null && !m.group(1).equalsIgnoreCase(bot.username()))) {
+		String text = update.text().strip();
+		Matcher m = START.matcher(text);
+		if (!m.matches()) {
+			return greeting(update, text);
+		}
+		if (m.group(1) != null && !m.group(1).equalsIgnoreCase(bot.username())) {
 			return null;
 		}
 		Instant now = clock.instant();
@@ -122,6 +136,17 @@ public class TelegramLinkService {
 		audit.record(new Actor(userId, (String) code.get("role")), AuditAction.TELEGRAM_CHAT_LINKED, "TELEGRAM_CHAT",
 				id, restaurantId, Map.of("chatType", update.chatType()));
 		return new Reply(update.chatId(), AlertMessages.linked(locale, restaurant));
+	}
+
+	/** FR-037: a greeting in a private chat only (SPEC-012 §9.1 #1); nothing about the person is stored. */
+	private Reply greeting(Update update, String text) {
+		Matcher g = GREET.matcher(text);
+		if (!"private".equals(update.chatType()) || !g.matches()
+				|| (g.group(1) != null && !g.group(1).equalsIgnoreCase(bot.username()))) {
+			return null;
+		}
+		Greeting greeting = Greeting.of(publicWebUrl, update.languageCode());
+		return new Reply(update.chatId(), greeting.text(), greeting.keyboard());
 	}
 
 	private void saveOffset(long updateId) {

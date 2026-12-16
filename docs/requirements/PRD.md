@@ -128,7 +128,7 @@
 - **Priority:** Could
 - **Acceptance (high level):** Starting the bot without a restaurant code shows a greeting in English and Khmer with buttons that open the site's home page in each language, the restaurant list and the person's own reservations. Restaurant owners still connect chats with a code as before (FR-035).
 - **Out of scope:** Signing in with Telegram, booking inside the chat without the site, messages the person did not ask for, payments.
-- **Status:** Draft
+- **Status:** Approved (2026-12-16)
 
 ### PRD-015: English and Khmer interface
 - **Links:** BR-001, BR-002
@@ -197,3 +197,4 @@
 | 2026-12-16 | PRD-009, PRD-016 | PRD-009 reworded (Telegram alerts, optional customer email); PRD-016 added; both Draft. See FRD CR-003..CR-005 | Not yet approved |
 | 2026-12-16 | PRD-009, PRD-016 | Approved with FRD CR-004 and CR-005 | Project owner |
 | 2026-12-16 | PRD-017 | Added as Draft (Telegram greeting and links into the site). See FRD CR-006 | Not yet approved |
+| 2026-12-16 | PRD-017 | Approved with FRD CR-006 | Project owner |

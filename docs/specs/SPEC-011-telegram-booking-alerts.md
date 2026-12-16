@@ -58,7 +58,7 @@ A new migration `V8__telegram_alerts.sql`:
    - `groupChatUrl`: `https://t.me/<bot>?startgroup=<code>`, which asks which group to add the bot to and then sends `/start@<bot> <code>` there;
    - `expiresAt`.
    Each press makes a new code. Older unused codes stay valid until they expire.
-3. A single background poller calls `getUpdates` with a 25-second long poll (FR-Q-014 (a)) and handles only `message` updates whose text is `/start <code>` or `/start@<bot> <code>`. Everything else is ignored and never stored. When several API instances run, a PostgreSQL advisory lock lets only one of them poll (§9.1 #8).
+3. A single background poller calls `getUpdates` with a 25-second long poll (FR-Q-014 (a)) and handles only `message` updates whose text is `/start <code>` or `/start@<bot> <code>`. Everything else is ignored and never stored. (Changed 2026-12-16 by CR-006 and SPEC-012: in a private chat, `/start` or `/help` without a code gets a greeting; nothing more is stored.) When several API instances run, a PostgreSQL advisory lock lets only one of them poll (§9.1 #8).
 4. For a code, in one transaction:
    - unknown, expired (older than 15 minutes) or used: nothing is linked, and the bot replies "This code is not valid. Create a new one in the dashboard." in English and Khmer;
    - the restaurant already has 3 chats: nothing is linked; the bot replies with the limit, in the code owner's language;

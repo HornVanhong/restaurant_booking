@@ -2,7 +2,7 @@
 
 > **Implements:** FR-037 (PRD-017; CR-006 on D-009 and SPEC-011 §2.3), with NFR-009, NFR-011, NFR-016 and BR-005 checks
 > **Author / role:** Claude (Opus 5.5) / architect
-> **Status:** Draft (FR-037, CR-006 and the choices in §9.1 await the owner)
+> **Status:** Implemented (2026-12-16, CHORE-044; approved 2026-12-16 with the §9.1 choices as written)
 > **Last Updated:** 2026-12-16
 
 ---
@@ -142,7 +142,7 @@ TC-265 is manual: it needs real Telegram apps, a bot made by the owner, and an `
 
 ## 9. Open Questions
 
-### 9.1 Choices made in this SPEC (await the owner)
+### 9.1 Choices made in this SPEC (approved by owner 2026-12-16)
 
 1. **Where (FR-Q-018).** Proposal: private chats only; groups keep ignoring a `/start` without a code. Alternative: in groups, reply with plain link buttons.
 2. **Telegram Web and NFR-011 (FR-Q-019).** Proposal: (a) keep NFR-011 unchanged and add the "Open in browser" link button. Alternative: (b) allow `https://web.telegram.org` to frame the site through a change request on Verified NFR-011; signing in would still not work there.
@@ -154,3 +154,11 @@ TC-265 is manual: it needs real Telegram apps, a bot made by the owner, and an `
 ### 9.2 Not in scope
 
 Signing in with Telegram (Mini App `initData`), loading `telegram-web-app.js`, Telegram theme colours, booking inside the chat, messages the person did not ask for, storing Telegram users, a Mini App registered with BotFather (`t.me/<bot>/<app>` links).
+
+## 10. As Built (2026-12-16, CHORE-044)
+
+- `Greeting.of(base, languageCode)` builds the text and keyboard (§2.2, §2.3). With an `https` base: two Mini App rows and one link row; otherwise no keyboard and the four site addresses after the welcome.
+- `TelegramLinkService.handle` tries the code pattern first, unchanged from SPEC-011. Only when it does not match does a private chat's `/start` or `/help` (optionally `@<this bot>`, with any text after a space) get the greeting. `/started`, `/settings`, plain text and other bots' commands stay ignored.
+- `TelegramClient.Update` carries `message.from.language_code`; `sendMessage` takes an optional keyboard and sends it as `reply_markup.inline_keyboard`. The language is not logged or stored.
+- `TelegramPoller` passes the keyboard; failures are logged as before ("Telegram reply not delivered"), without retry.
+- No change to the web app, the e2e stub (`ops/telegram-stub/stub.py` accepts any `sendMessage` body), the database or `docs/api/openapi.json`.

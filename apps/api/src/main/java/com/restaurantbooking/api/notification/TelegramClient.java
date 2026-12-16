@@ -9,6 +9,7 @@ import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -33,7 +34,8 @@ public class TelegramClient {
 			implements Result {
 	}
 
-	public record Update(long updateId, long chatId, String chatType, String chatTitle, String text) {
+	/** {@code languageCode}: what Telegram reports for the sender, used only to word a reply (SPEC-012 §2.3). */
+	public record Update(long updateId, long chatId, String chatType, String chatTitle, String text, String languageCode) {
 	}
 
 	private final HttpClient http;
@@ -65,9 +67,19 @@ public class TelegramClient {
 	}
 
 	public Result sendMessage(long chatId, String text) {
-		return call("sendMessage",
-				Map.of("chat_id", chatId, "text", text, "link_preview_options", Map.of("is_disabled", true)),
-				readTimeout);
+		return sendMessage(chatId, text, null);
+	}
+
+	/** {@code keyboard}: inline keyboard rows (SPEC-012 §3), or null for a plain message. */
+	public Result sendMessage(long chatId, String text, List<List<Map<String, Object>>> keyboard) {
+		Map<String, Object> body = new LinkedHashMap<>();
+		body.put("chat_id", chatId);
+		body.put("text", text);
+		body.put("link_preview_options", Map.of("is_disabled", true));
+		if (keyboard != null) {
+			body.put("reply_markup", Map.of("inline_keyboard", keyboard));
+		}
+		return call("sendMessage", body, readTimeout);
 	}
 
 	public Result getUpdates(long offset, Duration pollTimeout) {
@@ -83,11 +95,13 @@ public class TelegramClient {
 			JsonNode message = node.path("message");
 			JsonNode chat = message.path("chat");
 			if (message.isMissingNode() || !chat.path("id").isNumber() || !message.path("text").isString()) {
-				updates.add(new Update(id, 0, null, null, null));
+				updates.add(new Update(id, 0, null, null, null, null));
 				continue;
 			}
 			updates.add(new Update(id, chat.path("id").asLong(), chat.path("type").asString(""),
-					chat.path("title").isString() ? chat.path("title").asString() : null, message.path("text").asString()));
+					chat.path("title").isString() ? chat.path("title").asString() : null, message.path("text").asString(),
+					message.path("from").path("language_code").isString()
+							? message.path("from").path("language_code").asString() : null));
 		}
 		return updates;
 	}

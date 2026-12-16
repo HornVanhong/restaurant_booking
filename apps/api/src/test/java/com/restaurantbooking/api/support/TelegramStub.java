@@ -112,11 +112,18 @@ public final class TelegramStub {
 
 	/** A text message as Telegram delivers it; returns its update id. */
 	public long message(long chatId, String chatType, String title, String text) {
+		return message(chatId, chatType, title, text, null);
+	}
+
+	/** As {@link #message(long, String, String, String)}, from a sender whose Telegram language is {@code language}. */
+	public long message(long chatId, String chatType, String title, String text, String language) {
 		long id = nextUpdateId.getAndIncrement();
 		Map<String, Object> chat = title == null ? Map.of("id", chatId, "type", chatType)
 				: Map.of("id", chatId, "type", chatType, "title", title);
+		Map<String, Object> from = language == null ? Map.of("id", 42, "is_bot", false, "first_name", "Dara")
+				: Map.of("id", 42, "is_bot", false, "first_name", "Dara", "language_code", language);
 		push(json.writeValueAsString(Map.of("update_id", id,
-				"message", Map.of("message_id", 1, "date", 0, "chat", chat, "text", text))));
+				"message", Map.of("message_id", 1, "date", 0, "chat", chat, "from", from, "text", text))));
 		return id;
 	}
 

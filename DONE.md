@@ -2,6 +2,12 @@
 
 > **Last Updated:** 2026-12-16
 
+## 2026-12-16 - CHORE-044 Telegram greeting with links into the platform
+- **Req IDs:** FR-037 (PRD-017, CR-006), SPEC-012; TC-259 to TC-264 Pass, TC-265 (manual) pending in CHORE-042
+- **Work:** `/start` or `/help` without a code in a private chat gets one English and Khmer welcome with Mini App buttons (`/en`, `/km`, restaurants and reservations in the person's Telegram language) and an "Open in browser" link; text-only for a non-`https` address. Code linking, groups and alerts unchanged; nothing stored. No web, database or API change.
+- **Verification:** `docs/verify/VERIFY-2026-12-16-spec-012-telegram-greeting.md` (`./mvnw verify` 110 unit and 177 integration tests pass; security scan clean; trace check and guard tests pass)
+- **Verified by:** Claude (Opus 5.5)
+
 ## 2026-12-16 - CHORE-043 remove cache mount from API Dockerfile
 - **Req IDs:** CHORE-043
 - **Work:** removed `--mount=type=cache,target=/root/.m2` from `apps/api/Dockerfile` (`dependency:go-offline` and `package` layers) so multi-tenant builders such as Railway pass Dockerfile validation without a service-specific cache `id`.

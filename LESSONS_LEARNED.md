@@ -160,3 +160,8 @@
 - To see it, log `pointerdown`, `pointerup` and `click` in the capture phase with `target.isConnected` from `page.addInitScript`; repeat the test 40 times or more (`--repeat-each`).
 - A Mac on battery or with the lid closed sleeps during long Playwright runs even under `caffeinate -i`; tests then "take" 30 minutes and fail for no code reason. Check `pmset -g log | grep Sleep` before trusting a long run.
 
+## 2026-12-16 - Telegram greeting (CHORE-044)
+- Telegram accepts Mini App (`web_app`) buttons only in private chats and only with an `https` address; a local `http://localhost` address needs a fallback (SPEC-012 text-only greeting).
+- Telegram Web opens a Mini App in a frame, which the site's `frame-ancestors 'none'` and `X-Frame-Options: DENY` block; the phone and desktop apps open it as a full page and are not affected. A plain `url` button is the way in from Telegram Web.
+- Match the 22-character code pattern before the greeting, so a mistyped code still gets the "not valid" reply instead of a welcome.
+- Repeat e2e or load runs belong on a throwaway Compose project, never on the demo stack: one repeat run against the demo API left 458 test restaurants and 916 test accounts there. The audit log is append-only, so such accounts can only be anonymised, not removed.
