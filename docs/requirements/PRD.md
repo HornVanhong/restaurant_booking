@@ -122,6 +122,14 @@
 - **Out of scope:** Accounts for these guests, messages to them, table combining, changing the time or party size of a booking.
 - **Status:** Approved (2026-12-16)
 
+### PRD-017: Open the platform from Telegram
+- **Links:** BR-001, BR-002
+- **Story:** As a person who finds the platform's Telegram bot, I want it to greet me and offer a way into the site in my language so that I can look for a restaurant and book a table without searching for the web address.
+- **Priority:** Could
+- **Acceptance (high level):** Starting the bot without a restaurant code shows a greeting in English and Khmer with buttons that open the site's home page in each language, the restaurant list and the person's own reservations. Restaurant owners still connect chats with a code as before (FR-035).
+- **Out of scope:** Signing in with Telegram, booking inside the chat without the site, messages the person did not ask for, payments.
+- **Status:** Draft
+
 ### PRD-015: English and Khmer interface
 - **Links:** BR-001, BR-002
 - **Story:** As a customer in Cambodia, I want to use the site in English or Khmer so that I can book in the language I read best.
@@ -188,3 +196,4 @@
 | 2026-12-14 | PRD-001..PRD-008, PRD-011..PRD-015 | Approved; PRD-009, PRD-010 stay Draft (post-MVP) | Project owner |
 | 2026-12-16 | PRD-009, PRD-016 | PRD-009 reworded (Telegram alerts, optional customer email); PRD-016 added; both Draft. See FRD CR-003..CR-005 | Not yet approved |
 | 2026-12-16 | PRD-009, PRD-016 | Approved with FRD CR-004 and CR-005 | Project owner |
+| 2026-12-16 | PRD-017 | Added as Draft (Telegram greeting and links into the site). See FRD CR-006 | Not yet approved |

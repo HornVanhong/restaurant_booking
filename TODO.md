@@ -16,6 +16,7 @@
 
 | ID | Task | Req IDs | Owner | Status | Claimed |
 |---|---|---|---|---|---|
+| CHORE-044 | Implement SPEC-012 (Telegram greeting with links into the platform) | FR-037 | - | blocked | - |
 | CHORE-042 | TC-257: manual test of Telegram alerts with a real bot (TEST-PLAN TC-257; RUNBOOK §8.1): link a private chat and a group, book in `en` and `km`, remove a chat. Needs the owner's BotFather token in the local `.env`. FR-016 and FR-035 stay Approved until it is recorded | FR-016, FR-035 | - | blocked | - |
 | CHORE-013 | Pre-launch gate: native-speaker review of the Khmer catalog `apps/web/src/lib/i18n/messages/km.ts` (D-012; owner approved 2026-12-14 as a launch gate), including the `owner` section added in Phase 6 and the `admin` and `reset` sections added in Phase 7; needs a reviewer named by the owner | NFR-009 | - | blocked | - |
 | CHORE-014 | TC-120: manual VoiceOver review, `en` and `km` (TEST-PLAN §4.1); done by the owner or a tester they name. NFR-006 stays Approved until it is recorded | NFR-006 | - | blocked | - |

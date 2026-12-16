@@ -2,7 +2,7 @@
 
 > **Project:** Restaurant Booking Platform
 > **Owner:** Project owner
-> **Status:** Approved (2026-12-14); FR-001..FR-015, FR-018..FR-032, NFR-001..NFR-005, NFR-007..NFR-012 Verified; NFR-006, NFR-013..NFR-015 Approved; post-MVP FR-033, FR-034 and NFR-016 Verified (2026-12-16); FR-016 and FR-035 Approved (2026-12-16; manual TC-257 pending, CHORE-042), FR-017 and FR-036 Draft
+> **Status:** Approved (2026-12-14); FR-001..FR-015, FR-018..FR-032, NFR-001..NFR-005, NFR-007..NFR-012 Verified; NFR-006, NFR-013..NFR-015 Approved; post-MVP FR-033, FR-034 and NFR-016 Verified (2026-12-16); FR-016 and FR-035 Approved (2026-12-16; manual TC-257 pending, CHORE-042), FR-017, FR-036 and FR-037 Draft
 > **Last Updated:** 2026-12-16
 
 MVP requirements below were approved by the project owner on 2026-12-14. Post-MVP FR-016, FR-033, FR-034, FR-035 and NFR-016 were approved on 2026-12-16; FR-017 and FR-036 remain Draft. An approved requirement is ready for coding only after its SPEC and TC exist (`REQUIREMENT_RULES.md` §6).
@@ -369,6 +369,16 @@ MVP requirements below were approved by the project owner on 2026-12-14. Post-MV
 - **Priority:** Could
 - **Status:** Draft
 
+### FR-037: Telegram greeting with links into the platform
+- **Links:** PRD-017
+- **Description:** The system shall answer a person who starts a private conversation with the platform's Telegram bot without a restaurant link code with one welcome message that offers ways into the platform.
+- **Inputs / Outputs:** A start command in a private chat with no valid-looking link code; one reply in that chat: a short welcome in English and Khmer, with buttons that open the platform's home page in English, the home page in Khmer, the restaurant list and the person's reservations.
+- **Business rules / validation:** Only when the Telegram channel is switched on (D-009 as amended by CR-005). The buttons point at the platform's public web address. A start command with a link code keeps the behaviour of FR-035, and no welcome is sent for it. Nothing about the person is stored: no chat id, name or language (BR-005). Where the greeting appears outside private chats, and the language of the two shortcut buttons: FR-Q-018 and FR-Q-020. Telegram's in-app browser behaviour and the framing rules of NFR-011: FR-Q-019.
+- **Errors:** Telegram unreachable or the reply refused: no reply, nothing else affected.
+- **Acceptance criteria:** Given the channel is on, when a person sends `/start` with no code in a private chat with the bot, then the bot sends exactly one reply containing the English and Khmer welcome and four buttons whose targets are `<public address>/en`, `<public address>/km`, the restaurant list and the reservations page. Given an owner sends `/start <code>` with a valid code, when the bot answers, then the chat is linked as in FR-035 and no welcome is sent. Given the channel is off, when anyone sends `/start`, then nothing is sent.
+- **Priority:** Could
+- **Status:** Draft
+
 ## 2. Non-Functional Requirements
 
 ### NFR-001: Tenant data isolation
@@ -523,6 +533,13 @@ Post-MVP round, raised 2026-12-16 from the owner's brief (directions link, phone
 - [x] FR-Q-016 (FR-016): What does an alert contain, and in which language? Messages stay in Telegram after the platform deletes guest details (FR-031: 12 months), and Telegram is a third party. Proposal: restaurant name, local date and time, party size, booking reference and the guest's first name; no phone number and no notes; a link to the reservation in the owner dashboard; written in the language of the owner who linked the chat. **Answer (owner, 2026-12-16):** as proposed.
 - [x] FR-Q-017: Order of work. Proposal: FR-033 first (web only, small), then FR-034 (database change and a new owner screen), then FR-016, FR-035, NFR-016 (and FR-036 if chosen in FR-Q-013), each with its own SPEC, tests, verify report and commit. **Answer (owner, 2026-12-16):** as proposed.
 
+Telegram greeting round, raised 2026-12-16 from the owner's brief (Telegram Mini App greeting). Draft; nothing below is approved yet.
+
+- [ ] CR-006 (adds PRD-017 and FR-037; changes Approved D-009 and SPEC-011 §2.3; FR-035 and NFR-011 unchanged unless FR-Q-019 (b) is chosen): D-009 as amended by CR-005 uses Telegram only for alerts to restaurant chats. Proposed amendment: "The platform's Telegram bot also greets people who start it without a link code, with buttons into the public site." SPEC-011 §2.3 ignores a `/start` without a code; under this change a `/start` (or `/help`) without a code in a private chat gets the greeting. Linking with `/start <code>`, groups and channels are unchanged, so TC-245 to TC-251 keep their expected results.
+- [ ] FR-Q-018 (FR-037): Where does the greeting appear? Telegram allows Mini App buttons only in private chats. Proposal: private chats only; in a group a `/start` without a code stays ignored, as today, because groups are used for staff alerts. Alternative: in groups, reply with plain link buttons that open a browser.
+- [ ] FR-Q-019 (FR-037, NFR-011): Telegram on phones and computers opens a Mini App as a full page in its own browser view, which our framing rules allow. Telegram Web (web.telegram.org) opens it inside a frame, which NFR-011 forbids (`frame-ancestors 'none'`, `X-Frame-Options: DENY`), and there the sign-in cookie (`SameSite=Strict`) would not be sent either. (a) Keep NFR-011 as it is; in Telegram Web the Mini App panel stays empty, so the greeting also carries one plain "Open in browser" link button that works in every Telegram app. (b) Change Verified NFR-011 to let `https://web.telegram.org` frame the site and drop `X-Frame-Options`; browsing would work in Telegram Web, signing in still would not. Proposal: (a).
+- [ ] FR-Q-020 (FR-037): Which language do the "Restaurants" and "My reservations" buttons use? Proposal: the language Telegram reports for the person (`km` for Khmer, otherwise English), with the label in that language; the two "home page" buttons are always one English and one Khmer, as in the brief.
+
 ## 6. Change Log
 
 | Date | ID | Change | Approved by |
@@ -554,4 +571,5 @@ Post-MVP round, raised 2026-12-16 from the owner's brief (directions link, phone
 | 2026-12-16 | FR-016, FR-033, FR-034, FR-035, NFR-016 | Approved with CR-003..CR-005 and FR-Q-010..FR-Q-017 as proposed; answers written into the requirements. FR-036 stays Draft (FR-Q-013) | Project owner |
 | 2026-12-16 | FR-033 | Verified (`docs/verify/VERIFY-2026-12-16-spec-009-directions-link.md`) | Project owner |
 | 2026-12-16 | FR-034 | Verified (`docs/verify/VERIFY-2026-12-16-spec-010-owner-bookings.md`) | Project owner |
+| 2026-12-16 | FR-037 | Added as Draft (Telegram greeting); CR-006 and FR-Q-018..FR-Q-020 open | Not yet approved |
 | 2026-12-16 | NFR-016 | Verified (`docs/verify/VERIFY-2026-12-16-spec-011-telegram-alerts.md`). FR-016 and FR-035 stay Approved until the manual TC-257 with a real bot (CHORE-042); the header status line also now lists FR-034 as Verified | Project owner |
