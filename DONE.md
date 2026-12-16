@@ -1,6 +1,12 @@
 # Completed Work - Restaurant Booking Platform
 
-> **Last Updated:** 2026-12-14
+> **Last Updated:** 2026-12-16
+
+## 2026-12-16 - CHORE-043 remove cache mount from API Dockerfile
+- **Req IDs:** CHORE-043
+- **Work:** removed `--mount=type=cache,target=/root/.m2` from `apps/api/Dockerfile` (`dependency:go-offline` and `package` layers) so multi-tenant builders such as Railway pass Dockerfile validation without a service-specific cache `id`.
+- **Verification:** `docker build -t restaurant-booking-api-test apps/api` succeeded; `trace_check.py` and hook tests pass.
+- **Verified by:** Antigravity
 
 ## 2026-12-14 - Phase 7 admin dashboard
 - **Req IDs:** CHORE-012 — FR-015, FR-024, FR-026, FR-027, FR-028, FR-029; administrator interface of FR-020 and FR-022 (SPEC-006)

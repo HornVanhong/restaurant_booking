@@ -3,9 +3,9 @@ FROM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /src
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
-RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q dependency:go-offline
+RUN ./mvnw -B -q dependency:go-offline
 COPY src src
-RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q -DskipTests package \
+RUN ./mvnw -B -q -DskipTests package \
  && java -Djarmode=tools -jar target/api-*.jar extract --layers --launcher --destination /extracted
 
 FROM eclipse-temurin:21-jre-alpine
