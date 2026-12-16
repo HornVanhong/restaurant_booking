@@ -1,20 +1,19 @@
 package com.restaurantbooking.api.notification;
 
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 /**
  * The bot's answer to a {@code /start} or {@code /help} without a link code (FR-037, SPEC-012 §2.2). With an
- * {@code https} address it is a photo card: the site's palace picture, an HTML caption and Mini App buttons. Telegram
- * accepts Mini App buttons only with {@code https}; otherwise it is an HTML message with the addresses written out
- * (§9.1 #4).
+ * {@code https} address it is a photo card: the site's palace picture and an HTML caption, carrying the menu of
+ * {@link BotMenu} (SPEC-013 §2.2). Telegram accepts Mini App buttons only with {@code https}; otherwise it is an HTML
+ * message with the addresses written out and a menu of plain buttons (§9.1 #4).
  *
  * @param photoUrl the picture to send with {@code sendPhoto}, or null for a text message
  * @param html the caption or message, in Telegram's HTML parse mode; also the text sent if the picture fails
- * @param keyboard inline keyboard rows for {@code reply_markup}, or null for none
+ * @param markup the {@code reply_markup}: the menu in the person's language
  */
-public record Greeting(String photoUrl, String html, List<List<Map<String, Object>>> keyboard) {
+public record Greeting(String photoUrl, String html, Map<String, Object> markup) {
 
 	/** Telegram allows 1024 characters of caption after HTML tags are removed. */
 	static final int MAX_CAPTION = 1024;
@@ -37,7 +36,6 @@ public record Greeting(String photoUrl, String html, List<List<Map<String, Objec
 
 	static final String BOOK_EN = "🍽️ Book a table";
 	static final String BOOK_KM = "🇰🇭 ស្វែងរក និងកក់តុ";
-	static final String OPEN_IN_BROWSER = "🌐 Open in browser · បើកក្នុងកម្មវិធីរុករក";
 
 	/**
 	 * @param base the site's public address without a trailing slash
@@ -45,19 +43,16 @@ public record Greeting(String photoUrl, String html, List<List<Map<String, Objec
 	 */
 	public static Greeting of(String base, String languageCode) {
 		String lang = language(languageCode);
-		boolean km = "km".equals(lang);
-		String restaurants = km ? "🔍 ភោជនីយដ្ឋាន" : "🔍 Restaurants";
-		String reservations = km ? "📅 ការកក់របស់ខ្ញុំ" : "📅 My reservations";
+		String restaurants = BotMenu.label(BotMenu.Action.RESTAURANTS, lang);
+		String reservations = BotMenu.label(BotMenu.Action.RESERVATIONS, lang);
 		String home = base + "/" + lang;
+		Map<String, Object> menu = BotMenu.menu(base, lang);
 		if (!base.startsWith("https://")) {
 			return new Greeting(null, WELCOME + "\n\n" + line(BOOK_EN, base + "/en") + line(BOOK_KM, base + "/km")
 					+ line(restaurants, home + "/restaurants") + line(reservations, home + "/account/reservations").strip(),
-					null);
+					menu);
 		}
-		return new Greeting(base + PHOTO_PATH, WELCOME, List.of(
-				List.of(miniApp(BOOK_EN, base + "/en"), miniApp(BOOK_KM, base + "/km")),
-				List.of(miniApp(restaurants, home + "/restaurants"), miniApp(reservations, home + "/account/reservations")),
-				List.of(Map.of("text", OPEN_IN_BROWSER, "url", home))));
+		return new Greeting(base + PHOTO_PATH, WELCOME, menu);
 	}
 
 	/** {@code km} for Khmer ({@code km}, {@code km-KH}), otherwise {@code en} (SPEC-012 §2.3). */
@@ -81,9 +76,5 @@ public record Greeting(String photoUrl, String html, List<List<Map<String, Objec
 
 	private static String line(String label, String url) {
 		return escape(label) + ": " + escape(url) + "\n";
-	}
-
-	private static Map<String, Object> miniApp(String text, String url) {
-		return Map.of("text", text, "web_app", Map.of("url", url));
 	}
 }

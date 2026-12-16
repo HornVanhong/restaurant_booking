@@ -32,8 +32,8 @@ public class TelegramLinkService {
 
 	static final int MAX_CHATS = 3;
 	private static final Pattern START = Pattern.compile("^/start(?:@([A-Za-z0-9_]{1,64}))?\\s+([A-Za-z0-9_-]{22})\\s*$");
-	/** {@code /start} or {@code /help} without a code (SPEC-012 §2.1); a code-shaped text matches {@link #START} first. */
-	private static final Pattern GREET = Pattern.compile("^/(?:start|help)(?:@([A-Za-z0-9_]{1,64}))?(?:\\s.*)?$",
+	/** Any command and the bot it names (SPEC-013 §2.6); a code-shaped {@code /start} matches {@link #START} first. */
+	private static final Pattern COMMAND = Pattern.compile("^/([A-Za-z0-9_]+)(?:@([A-Za-z0-9_]{1,64}))?(?:\\s.*)?$",
 			Pattern.DOTALL);
 	private static final Set<String> CHAT_TYPES = Set.of("private", "group", "supergroup");
 
@@ -53,11 +53,11 @@ public class TelegramLinkService {
 	}
 
 	/**
-	 * What the bot says back, after the transaction commits. Linking replies are plain text; the greeting is HTML, with
-	 * a keyboard and, for an {@code https} site, a picture ({@code photoUrl}; null for none).
+	 * What the bot says back, after the transaction commits. Linking replies are plain text without markup; the greeting
+	 * and menu answers may be HTML, carry a {@code reply_markup} and, for the greeting on an {@code https} site, a
+	 * picture ({@code photoUrl}; null for none).
 	 */
-	public record Reply(long chatId, String text, List<List<Map<String, Object>>> keyboard, String photoUrl,
-			boolean html) {
+	public record Reply(long chatId, String text, Map<String, Object> markup, String photoUrl, boolean html) {
 
 		Reply(long chatId, String text) {
 			this(chatId, text, null, null, false);
@@ -85,7 +85,7 @@ public class TelegramLinkService {
 		String text = update.text().strip();
 		Matcher m = START.matcher(text);
 		if (!m.matches()) {
-			return greeting(update, text);
+			return "private".equals(update.chatType()) ? privateChat(update, text) : null;
 		}
 		if (m.group(1) != null && !m.group(1).equalsIgnoreCase(bot.username())) {
 			return null;
@@ -142,15 +142,45 @@ public class TelegramLinkService {
 		return new Reply(update.chatId(), AlertMessages.linked(locale, restaurant));
 	}
 
-	/** FR-037: a greeting in a private chat only (SPEC-012 §9.1 #1); nothing about the person is stored. */
-	private Reply greeting(Update update, String text) {
-		Matcher g = GREET.matcher(text);
-		if (!"private".equals(update.chatType()) || !g.matches()
-				|| (g.group(1) != null && !g.group(1).equalsIgnoreCase(bot.username()))) {
-			return null;
+	/**
+	 * FR-037, FR-038: everything without a code in a private chat (SPEC-013 §2.6). Groups never get here. Nothing about
+	 * the person is stored; the language comes from the label tapped or from Telegram.
+	 */
+	private Reply privateChat(Update update, String text) {
+		long chat = update.chatId();
+		String lang = Greeting.language(update.languageCode());
+		Matcher c = COMMAND.matcher(text);
+		if (c.matches()) {
+			if (c.group(2) != null && !c.group(2).equalsIgnoreCase(bot.username())) {
+				return null;
+			}
+			if (c.group(1).equals("start")) {
+				Greeting greeting = Greeting.of(publicWebUrl, update.languageCode());
+				return new Reply(chat, greeting.html(), greeting.markup(), greeting.photoUrl(), true);
+			}
+			if (c.group(1).equals("help")) {
+				return reply(chat, BotMenu.answer(new BotMenu.Tap(BotMenu.Action.HELP, lang), publicWebUrl, List.of()));
+			}
+			return reply(chat, BotMenu.hint(publicWebUrl, lang));
 		}
-		Greeting greeting = Greeting.of(publicWebUrl, update.languageCode());
-		return new Reply(update.chatId(), greeting.html(), greeting.keyboard(), greeting.photoUrl(), true);
+		return BotMenu.tap(text)
+				.map(tap -> reply(chat, BotMenu.answer(tap, publicWebUrl,
+						tap.action() == BotMenu.Action.CUISINES ? publicCuisines() : List.of())))
+				.orElseGet(() -> reply(chat, BotMenu.hint(publicWebUrl, lang)));
+	}
+
+	private static Reply reply(long chat, BotMenu.Answer answer) {
+		return new Reply(chat, answer.text(), answer.markup(), null, answer.html());
+	}
+
+	/** Cuisines at least one public restaurant has (SPEC-013 §2.4); the same data as the public search. */
+	private List<BotMenu.Cuisine> publicCuisines() {
+		return jdbc.query("""
+				SELECT c.slug, c.name_en, c.name_km FROM cuisines c
+				WHERE EXISTS (SELECT 1 FROM restaurant_cuisines rc JOIN restaurants r ON r.id = rc.restaurant_id
+				              WHERE rc.cuisine_id = c.id AND r.status = 'APPROVED')
+				""", Map.of(), (rs, n) -> new BotMenu.Cuisine(rs.getString("slug"), rs.getString("name_en"),
+				rs.getString("name_km")));
 	}
 
 	private void saveOffset(long updateId) {

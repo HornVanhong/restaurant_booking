@@ -2,7 +2,7 @@
 
 > **Implements:** FR-038 (PRD-017; CR-007 on FR-037 and SPEC-012), with FR-035, FR-037, NFR-011, NFR-016 and BR-005 checks
 > **Author / role:** Claude (Opus 5.5) / architect
-> **Status:** Draft (FR-038, CR-007 and the choices in §9.1 await the owner)
+> **Status:** Implemented (2026-12-16, CHORE-046; approved 2026-12-16 with the §9.1 choices as written)
 > **Last Updated:** 2026-12-16
 
 ---
@@ -108,7 +108,7 @@ None. One read-only query over `cuisines`, `restaurant_cuisines` and `restaurant
 |---|---|---|
 | FR-038: `/start` in a private chat gets the card with the 4-row menu (2, 2, 2, 1), `resize_keyboard`, `is_persistent`, the placeholder, Mini App buttons to `B/L`, `B/L/restaurants`, `B/L/account/reservations`; `km` and `en` by Telegram language | TC-267 | integration |
 | FR-038: "Language" in Khmer gives the English menu and vice versa; every label is answered in its own language; nothing stored | TC-268 | integration |
-| FR-038: "Cuisines" lists only cuisines of approved restaurants, sorted in the language, with buttons to `?cuisine=<slug>` and "All restaurants"; none gives the empty reply | TC-269 | integration |
+| FR-038: "Cuisines" lists only cuisines of approved restaurants, sorted in the language, with buttons to `?cuisine=<slug>` and "All restaurants" (the empty reply is in TC-272: the shared test database always has cuisines) | TC-269 | integration |
 | FR-038: "For owners", "Help & guide" and `/help` replies and their buttons, in both languages | TC-270 | integration |
 | FR-038: other text gets the hint with the menu; in groups labels, text and `/start` get nothing; `/start <code>` links as before without the menu | TC-271 | integration |
 | FR-038: menu and replies with an `http` address have no Mini App buttons; site labels answer with the address; labels match both languages after trimming; more than 20 cuisines | TC-272 | unit |
@@ -137,7 +137,7 @@ TC-259 and TC-262 (SPEC-012) change with CR-007: the card carries the menu inste
 
 ## 9. Open Questions
 
-### 9.1 Choices made in this SPEC (await the owner)
+### 9.1 Choices made in this SPEC (approved by owner 2026-12-16)
 
 1. **`/start` (FR-Q-021):** one photo card carrying the menu; no buttons under it. Alternative: keep the card's buttons and send the menu in a second message.
 2. **Language (FR-Q-022):** Telegram language at `/start`; afterwards the label's own language; nothing stored.
@@ -149,3 +149,11 @@ TC-259 and TC-262 (SPEC-012) change with CR-007: the card carries the menu inste
 ### 9.2 Not in scope
 
 Booking inside the chat, storing a language per chat, Telegram sign-in, the bot's own menu button (`setChatMenuButton`), commands list (`setMyCommands`), a menu in groups.
+
+## 10. As Built (2026-12-16, CHORE-046)
+
+- `BotMenu` holds the 14 labels, the reply keyboard (`menu`), the answers (`answer`, `hint`) and the cuisine, owners and guide replies. Labels are matched exactly after trimming; the label's language is the answer's language.
+- `TelegramLinkService.handle`: the code pattern first (SPEC-011, unchanged); anything else outside private chats is ignored; in a private chat `privateChat` routes `/start` (card), `/help` (guide), another bot's command (ignored), other commands and text that is no label (hint), labels (`BotMenu.answer`). The cuisine query runs only for the cuisines label.
+- `Greeting.markup` is the menu (was inline buttons); with `http` the text keeps the four addresses and the menu has plain buttons.
+- `TelegramClient.sendMessage` and `sendPhoto` take any `reply_markup` map. The poller is unchanged apart from passing it.
+- Owners and guide quote the site's own labels ("I own a restaurant", "Telegram alerts", "Connect a Telegram chat" and their Khmer forms in `km.ts`).

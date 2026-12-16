@@ -167,6 +167,8 @@ TC-265 is manual: it needs real Telegram apps, a bot made by the owner, and an `
 
 Signing in with Telegram (Mini App `initData`), loading `telegram-web-app.js`, Telegram theme colours, booking inside the chat, messages the person did not ask for, storing Telegram users, a Mini App registered with BotFather (`t.me/<bot>/<app>` links).
 
+> 2026-12-16: CR-007 and SPEC-013 replace the greeting's buttons with the bot menu and answer plain text in private chats; see SPEC-013.
+
 ## 10. As Built (2026-12-16, CHORE-044)
 
 - `Greeting.of(base, languageCode)` builds the text and keyboard (§2.2, §2.3). With an `https` base: two Mini App rows and one link row; otherwise no keyboard and the four site addresses after the welcome.

@@ -167,3 +167,5 @@
 - Repeat e2e or load runs belong on a throwaway Compose project, never on the demo stack: one repeat run against the demo API left 458 test restaurants and 916 test accounts there. The audit log is append-only, so such accounts can only be anonymised, not removed.
 - Telegram's HTML parse mode needs `&`, `<` and `>` escaped in any inserted text; keep alerts, which carry restaurant and guest names, in plain text. A photo caption is limited to 1024 characters without tags; test it.
 - `sendPhoto` with a URL makes Telegram download the picture; a down site or a bad address gives a `400`, which the client classes as permanent. Fall back to `sendMessage` on any refusal except `403` (blocked) and `429`.
+- A Telegram message carries either an inline keyboard or a reply keyboard, never both; a reply keyboard's taps arrive as ordinary text, so every label must be unique per language to know the language without storing it (SPEC-013 §2.3).
+- Integration tests share one database: list-type answers (cuisines) can't be tested empty there, and test data must sort first (names starting with digits) to be seen under a cap.

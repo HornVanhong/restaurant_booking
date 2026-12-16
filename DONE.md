@@ -2,6 +2,12 @@
 
 > **Last Updated:** 2026-12-16
 
+## 2026-12-16 - CHORE-046 Telegram bot menu in private chats
+- **Req IDs:** FR-038, FR-037 (CR-007), SPEC-013; TC-267 to TC-273 Pass (and TC-259 to TC-264, TC-266 rerun), TC-274 manual pending in CHORE-042
+- **Work:** persistent 2-column reply keyboard (7 shortcuts, en/km) on the `/start` card; answers for cuisines (approved restaurants only), owners, language switch and guide; hint with the menu for other text in private chats; groups and code linking unchanged; nothing stored. Text only for a non-`https` address.
+- **Verification:** `docs/verify/VERIFY-2026-12-16-spec-013-telegram-menu.md`
+- **Verified by:** Claude (Opus 5.5)
+
 ## 2026-12-16 - CHORE-045 Telegram greeting photo card and alert icons
 - **Req IDs:** FR-037 (SPEC-012 §2.2, §2.4 amended at the owner's request), FR-016 (SPEC-011 §2.5 first line); TC-259 to TC-264 and TC-266 Pass
 - **Work:** the greeting is a `sendPhoto` with the site's palace picture, an HTML caption with icons and bullets, and buttons with icons; if Telegram cannot fetch the picture, the same greeting goes out as text. Alerts start with 🔔 or ❌ and stay plain text. New Khmer lines join the CHORE-013 review.
