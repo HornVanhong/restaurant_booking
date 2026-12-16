@@ -139,3 +139,10 @@
 - To prove a page fetches nothing from another origin, count every request in the listener and assert the count is above zero, so a listener that never fires cannot pass the test by accident.
 - The new Khmer strings (`restaurant.directions`, `common.opensInNewTab`) belong in the native-speaker review (CHORE-013).
 
+## 2026-12-16 - Owner-entered bookings (CHORE-040)
+- Run the tenant check before validating the body. Otherwise another owner's request with a bad body gets `400` and learns the restaurant exists; `AuthorizationMatrixIT` caught this.
+- A form that opens inside a page brings its own `role="status"` region, so `page.getByRole("status")` matches two elements while it is open. Scope the locator (`getByRole("main")`, or the form) and wait for the form to close first.
+- After focus moves to the first invalid field the page scrolls, and axe counts a link under the sticky header as an overlapping target (`target-size`). Scroll to the top before scanning again; `scroll-padding-top` already keeps the focused field clear of the header.
+- To turn a restaurant's local date and time into an instant in the browser, try the zone's offset from 12 hours before and 12 hours after, and keep the candidates that show the requested wall time. Test a daylight-saving overlap and a gap (Europe/Berlin); Phnom Penh has neither.
+- The new Khmer strings (`owner.booking.*`, `reservations.sourceName`, `errors.RESTAURANT_NOT_PUBLISHED`, `admin.audit.actions.RESERVATION_CREATED`) belong in the native-speaker review (CHORE-013).
+

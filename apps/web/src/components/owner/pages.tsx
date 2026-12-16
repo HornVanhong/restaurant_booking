@@ -89,7 +89,11 @@ export function ReservationsPage() {
   const { restaurant } = useRestaurant();
   return (
     <Titled title="owner.nav.reservations">
-      <Reservations restaurantId={restaurant.id} timeZone={restaurant.timeZone} />
+      <Reservations
+        restaurantId={restaurant.id}
+        timeZone={restaurant.timeZone}
+        bookable={restaurant.status === "APPROVED"}
+      />
     </Titled>
   );
 }

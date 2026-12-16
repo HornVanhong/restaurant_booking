@@ -26,8 +26,8 @@ A new migration `V7__owner_bookings.sql` (V4 is never edited) changes `reservati
 ### 2.2 Creating (API)
 
 `POST /api/v1/owner/restaurants/{id}/reservations` (§3). Steps, in `OwnerBookingService`:
-1. Validate the body (§3); collect all field errors.
-2. Tenant check: `RestaurantAccess.requireOwned` (a restaurant the caller does not own is `404`, as everywhere in SPEC-003). The restaurant must be published (§9.1 #1).
+1. Tenant check, before the body is read (so another owner always gets `404`, whatever the body): `RestaurantAccess.requireOwned` (a restaurant the caller does not own is `404`, as everywhere in SPEC-003). The restaurant must be published (§9.1 #1).
+2. Validate the body (§3); collect all field errors.
 3. Timing rules (FR-034, FR-Q-011), in the restaurant's IANA zone (NFR-003):
    - party size within the restaurant's `partySizeMin..partySizeMax`;
    - start not earlier than `now − 30 min`, and its local date not after `today + horizonDays`;
@@ -169,3 +169,14 @@ Web: `createOwnerReservation(id, body, idempotencyKey)` in `apps/web/src/lib/api
 ### 9.2 Not in scope
 
 - Changing the time, party size or table of an existing booking; combining tables; accounts or messages for these guests; owner bookings in the customer's "My reservations".
+
+## 10. As Built (2026-12-16, CHORE-040)
+
+- **Order of checks.** The tenant check and the published check run before the body is validated, so an owner of another restaurant gets `404` whatever the body (found by `AuthorizationMatrixIT`). §2.2 is written in that order.
+- **Shared writer.** The helper is `booking/application/BookingAttempts.java`: one transaction per attempt and up to 5 attempts, retrying an overlap (`23P01`), a deadlock (`40P01`, with back-off) or a reference collision. It runs a caller-supplied step on a unique violation: online bookings replay on `reservations_customer_idempotency_key` and owner bookings on `reservations_owner_idempotency_key`. `ReservationService` now uses it too, with no change in behaviour (SPEC-003 tests pass unchanged).
+- **Opening hours.** `AvailabilityService` exposes the hours that apply on a date (an exception, else the weekly hours) to `OwnerBookingRules`, which checks the start against the date and the day before (for overnight hours).
+- **Web time.** The form sends the restaurant's local date and time as an instant through `instantAt` in `lib/i18n/format.ts`. In a daylight-saving overlap the earlier offset wins, and a time inside a gap moves forward. Walk-in reads the restaurant's local now through `localTimeIn`.
+- **Idempotency in the form.** Each draft has one key. Repeating Save after an error sends the same key; any change, or a success, makes a new one.
+- **After saving.** The form closes, the notice shows the reference, and the list moves to the booking's date so the new row is visible.
+- **Labels.** `components/reservations/SourceBadge.tsx` shows "Phone" or "Walk-in" in the owner rows and the admin table.
+- **Files beyond §8:** `booking/domain/OwnerBookingRules.java`, `booking/domain/ReservationSource.java`, `booking/application/AvailabilityService.java`, `docs/OpenApiIT.java` (operation count 77), `booking/OwnerReservationIT.java` and `admin/AdminReservationsIT.java` (the `source` key); web `components/owner/pages.tsx`, `components/reservations/SourceBadge.tsx`, `lib/api/admin.ts`, `lib/i18n/format.ts` and its test, `components/owner/ReservationRow.test.tsx`. `e2e/support/seed.ts` did not need changing.

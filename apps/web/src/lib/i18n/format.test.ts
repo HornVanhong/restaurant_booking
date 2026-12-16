@@ -7,6 +7,8 @@ import {
   formatMoney,
   formatMonthShort,
   formatTime,
+  instantAt,
+  localTimeIn,
   todayIn,
   weekdayName,
   zoneLabel,
@@ -50,3 +52,22 @@ describe("formatting (TC-101)", () => {
     expect(addDays("2027-01-30", 3)).toBe("2027-02-02");
   });
 });
+
+describe("instantAt and localTimeIn (FR-034, NFR-003)", () => {
+  it("turns a restaurant's local date and time into an instant", () => {
+    expect(instantAt("2027-01-15", "19:00", "Asia/Phnom_Penh")).toBe("2027-01-15T12:00:00.000Z");
+    expect(instantAt("2027-01-01", "00:30", "Asia/Phnom_Penh")).toBe("2026-12-31T17:30:00.000Z");
+    expect(instantAt("2027-07-01", "19:00", "Europe/Berlin")).toBe("2027-07-01T17:00:00.000Z");
+  });
+
+  it("takes the earlier offset in a daylight-saving overlap and moves a time in a gap forward", () => {
+    expect(instantAt("2027-10-31", "02:30", "Europe/Berlin")).toBe("2027-10-31T00:30:00.000Z");
+    expect(instantAt("2027-03-28", "02:30", "Europe/Berlin")).toBe("2027-03-28T01:30:00.000Z");
+  });
+
+  it("reads the local time of an instant", () => {
+    expect(localTimeIn("2027-01-15T12:05:00Z", "Asia/Phnom_Penh")).toBe("19:05");
+    expect(localTimeIn("2027-01-15T17:00:00Z", "Asia/Phnom_Penh")).toBe("00:00");
+  });
+});
+

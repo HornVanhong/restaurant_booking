@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.restaurantbooking.api.audit.AuditAction;
 import com.restaurantbooking.api.audit.AuditLog;
 import com.restaurantbooking.api.booking.domain.CancelledBy;
+import com.restaurantbooking.api.booking.domain.ReservationSource;
 import com.restaurantbooking.api.booking.domain.ReservationStatus;
 import com.restaurantbooking.api.booking.infrastructure.ReservationRepository;
 import com.restaurantbooking.api.booking.infrastructure.ReservationRepository.AdminFilter;
@@ -50,14 +51,14 @@ class AdminReservationService {
 	/** The guest's name only: no phone and no notes (SPEC-006 §9.1 #3). */
 	record AdminReservationView(UUID id, String reference, RestaurantRef restaurant, Instant startsAt, Instant endsAt,
 			LocalDate localDate, String localTime, int partySize, ReservationStatus status, String guestName,
-			CancelledBy cancelledBy) {
+			CancelledBy cancelledBy, ReservationSource source) {
 
 		static AdminReservationView of(ReservationRow r) {
 			ZonedDateTime local = r.startsAt().atZone(ZoneId.of(r.timeZone()));
 			return new AdminReservationView(r.id(), r.reference(),
 					new RestaurantRef(r.restaurantId(), r.restaurantName(), r.timeZone()), r.startsAt(), r.endsAt(),
 					local.toLocalDate(), LocalTimes.format(local.toLocalTime()), r.partySize(), r.status(), r.guestName(),
-					r.cancelledBy());
+					r.cancelledBy(), r.source());
 		}
 	}
 

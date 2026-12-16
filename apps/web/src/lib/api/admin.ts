@@ -2,18 +2,7 @@
 import type { Role } from "@/lib/auth/types";
 
 import { apiFetch } from "./client";
-import type {
-  Cuisine,
-  HoursException,
-  Interval,
-  OwnerImage,
-  OwnerMenuSection,
-  OwnerRestaurant,
-  Page,
-  Province,
-  ReservationStatus,
-  RestaurantStatus,
-} from "./types";
+import type { Cuisine, HoursException, Interval, OwnerImage, OwnerMenuSection, OwnerRestaurant, Page, Province, ReservationSource, ReservationStatus, RestaurantStatus } from "./types";
 
 export type AccountStatus = "ACTIVE" | "SUSPENDED" | "DELETED";
 
@@ -73,6 +62,7 @@ export interface AdminReservation {
   status: ReservationStatus;
   guestName: string;
   cancelledBy: "CUSTOMER" | "RESTAURANT" | "ADMIN" | null;
+  source: ReservationSource;
 }
 
 export interface Statistics {

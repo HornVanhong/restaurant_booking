@@ -4,14 +4,16 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { Field, SelectField } from "@/components/ui/Field";
-import { listRestaurantReservations } from "@/lib/api/owner";
+import { listRestaurantReservations, listTables } from "@/lib/api/owner";
 import type { ReservationStatus } from "@/lib/api/types";
 import { todayIn } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
 import { validRange } from "./analyticsModel";
 import { Loaded } from "./Loaded";
+import { Disclosure } from "./Disclosure";
 import { Notice, useNotice } from "./Notice";
+import { OwnerBookingForm } from "./OwnerBookingForm";
 import { ReservationRow } from "./ReservationRow";
 import { smallButtonClass } from "./ui";
 import { useResource } from "./useResource";
@@ -19,7 +21,14 @@ import { useResource } from "./useResource";
 const STATUSES: ReservationStatus[] = ["CONFIRMED", "COMPLETED", "CANCELLED", "NO_SHOW"];
 const MAX_DAYS = 31;
 
-export function Reservations({ restaurantId, timeZone }: { restaurantId: string; timeZone: string }) {
+interface Props {
+  restaurantId: string;
+  timeZone: string;
+  /** Owner bookings (FR-034) can be entered only for a published restaurant. */
+  bookable: boolean;
+}
+
+export function Reservations({ restaurantId, timeZone, bookable }: Props) {
   const { t } = useI18n();
   const [filter, setFilter] = useState(() => {
     const today = todayIn(timeZone);
@@ -40,6 +49,7 @@ export function Reservations({ restaurantId, timeZone }: { restaurantId: string;
   );
   const { notice, succeed, fail } = useNotice();
   const { reload } = list;
+  const tables = useResource(() => (bookable ? listTables(restaurantId) : Promise.resolve([])), restaurantId);
 
   useEffect(() => {
     const onVisible = () => {
@@ -51,6 +61,25 @@ export function Reservations({ restaurantId, timeZone }: { restaurantId: string;
 
   return (
     <>
+      {bookable && (
+        <Disclosure trigger={t("owner.booking.open")} triggerClassName={smallButtonClass}>
+          {(close) => (
+            <OwnerBookingForm
+              restaurantId={restaurantId}
+              timeZone={timeZone}
+              tables={tables.data ?? []}
+              onClose={close}
+              onCreated={(created) => {
+                close();
+                succeed("owner.booking.saved", { values: { reference: created.reference }, focus: true });
+                // Show the day of the new booking, so it is in the list.
+                setFilter({ from: created.localDate, to: created.localDate, status: "", page: 0 });
+                reload();
+              }}
+            />
+          )}
+        </Disclosure>
+      )}
       <form onSubmit={(e) => e.preventDefault()} noValidate className="flex flex-wrap items-end gap-3">
         <Field
           label={t("owner.reservations.from")}

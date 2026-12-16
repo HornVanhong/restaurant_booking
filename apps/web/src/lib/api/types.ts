@@ -222,7 +222,11 @@ export interface OwnerReservation {
   notes: string | null;
   cancelledBy: "CUSTOMER" | "RESTAURANT" | "ADMIN" | null;
   cancellationReason: string | null;
+  /** How it was made: online by a customer, or entered by the owner (FR-034). */
+  source: ReservationSource;
 }
+
+export type ReservationSource = "ONLINE" | "PHONE" | "WALK_IN";
 
 export interface StatusTotals {
   reservations: number;

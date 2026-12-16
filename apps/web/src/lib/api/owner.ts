@@ -125,6 +125,25 @@ export function listRestaurantReservations(id: string, q: ReservationQuery): Pro
   return apiFetch(`${base(id)}/reservations?${query}`);
 }
 
+/** A phone or walk-in booking entered by the owner (FR-034, SPEC-010 §3). */
+export interface OwnerBookingInput {
+  source: "PHONE" | "WALK_IN";
+  guestName: string;
+  guestPhone?: string;
+  startsAt: string;
+  partySize: number;
+  notes?: string;
+  tableId?: string;
+}
+
+/** The same key for the same draft: a repeated click returns the first booking instead of making a second. */
+export const createOwnerReservation = (
+  id: string,
+  body: OwnerBookingInput,
+  idempotencyKey: string,
+): Promise<OwnerReservation> =>
+  apiFetch(`${base(id)}/reservations`, { method: "POST", json: body, headers: { "Idempotency-Key": idempotencyKey } });
+
 const reservation = (id: string, reservationId: string) => `${base(id)}/reservations/${part(reservationId)}`;
 export const cancelByRestaurant = (id: string, reservationId: string, reason: string): Promise<OwnerReservation> =>
   apiFetch(`${reservation(id, reservationId)}/cancel`, { method: "POST", json: { reason } });

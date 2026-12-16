@@ -10,6 +10,7 @@ import { Loaded } from "@/components/owner/Loaded";
 import { Notice, useNotice } from "@/components/owner/Notice";
 import { dangerButtonClass, Named, PageTitle, smallButtonClass } from "@/components/owner/ui";
 import { useResource } from "@/components/owner/useResource";
+import { SourceBadge } from "@/components/reservations/SourceBadge";
 import { StatusBadge } from "@/components/reservations/StatusBadge";
 import { Button } from "@/components/ui/Button";
 import { Field, SelectField } from "@/components/ui/Field";
@@ -182,6 +183,7 @@ function Row({ reservation: r, now, onOnly, onCancelled, onStale }: RowProps) {
       </p>
       <p className="flex flex-wrap gap-x-4 break-words">
         <span className="font-medium">{r.guestName}</span>
+        {r.source !== "ONLINE" && <SourceBadge source={r.source} />}
         <span>{t("booking.people", { count: r.partySize })}</span>
         <span className="text-stone-600">
           {t("booking.reference")} {r.reference}

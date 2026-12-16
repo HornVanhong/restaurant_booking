@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { named, openAsOwner, ownerPath } from "./support/owner";
+import { named, offeredTimes, openAsOwner, ownerPath } from "./support/owner";
 import { PASSWORD, phnomPenhDate, Seed, token } from "./support/seed";
 import { requireApi, signIn } from "./support/ui";
 
@@ -103,3 +103,41 @@ test("TC-142: figures and the overview match the bookings made", async ({ page, 
   await page.getByRole("button", { name: "Show figures" }).click();
   await expect(main.getByText("No reservations in this period.")).toBeVisible();
 });
+
+test("TC-234: the owner records a walk-in, it is labelled, and customers are no longer offered that time", async ({
+  page,
+  request,
+}) => {
+  const seed = new Seed(request);
+  // One table, so the walk-in takes the only place at that time.
+  const restaurant = await seed.bookable({ tables: [4] });
+  const date = phnomPenhDate(2);
+  expect(await offeredTimes(request, restaurant.slug, date, 3)).toContain("19:00");
+  const guest = `Walk-in guest ${token()}`;
+
+  await openAsOwner(page, restaurant, "/reservations");
+  await page.getByRole("button", { name: "New phone or walk-in booking" }).click();
+  const form = page.getByRole("form", { name: "New phone or walk-in booking" });
+  await form.getByRole("radio", { name: "Walk-in" }).check();
+  // Walk-in fills in the restaurant's date and time now; this test books a later evening instead, which is allowed.
+  await expect(form.getByLabel("Date")).toHaveValue(phnomPenhDate(0));
+  await expect(form.getByLabel("Time")).toHaveValue(/^\d{2}:\d{2}$/);
+  await form.getByLabel("Guest name").fill(guest);
+  await form.getByLabel("Date").fill(date);
+  await form.getByLabel("Time").fill("19:00");
+  await form.getByLabel("Party size").fill("3");
+  await expect(form.getByLabel("Table").getByRole("option")).toHaveText(["Assign automatically", /· 1–4 seats$/]);
+  await form.getByRole("button", { name: "Save booking" }).click();
+
+  // The form closes on success; its own status region goes with it.
+  await expect(form).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("status")).toContainText("Booking saved. Reference");
+  const row = page.getByRole("main").getByRole("listitem").filter({ hasText: guest });
+  await expect(row).toContainText("Walk-in");
+  await expect(row).toContainText("19:00");
+  await expect(row).toContainText("3 people");
+  await expect(row).toContainText("No phone");
+
+  expect(await offeredTimes(request, restaurant.slug, date, 3)).not.toContain("19:00");
+});
+

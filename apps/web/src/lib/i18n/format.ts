@@ -107,6 +107,51 @@ export function todayIn(zone: string, now: Date = new Date()): string {
   return localDateIn(now, zone);
 }
 
+/** The local wall-clock time (`HH:mm`) of an instant in a zone. */
+export function localTimeIn(instant: string | Date, zone: string): string {
+  const parts = new Intl.DateTimeFormat("en-GB-u-nu-latn", {
+    timeZone: zone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(instant));
+  const get = (type: string) => parts.find((p) => p.type === type)!.value;
+  return `${get("hour")}:${get("minute")}`;
+}
+
+/** Offset of `zone` from UTC at an instant, in milliseconds. */
+function offsetAt(epoch: number, zone: string): number {
+  const parts = new Intl.DateTimeFormat("en-CA-u-nu-latn", {
+    timeZone: zone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(epoch));
+  const get = (type: string) => Number(parts.find((p) => p.type === type)!.value);
+  const wall = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
+  return wall - Math.floor(epoch / 1000) * 1000;
+}
+
+/**
+ * The instant (ISO, UTC) of a local date and `HH:mm` time in a zone, such as a restaurant's (NFR-003). In a
+ * daylight-saving overlap the earlier offset wins; a time inside a gap moves forward by the gap.
+ */
+export function instantAt(localDate: string, localTime: string, zone: string): string {
+  const [y, m, d] = localDate.split("-").map(Number);
+  const [h, min] = localTime.split(":").map(Number);
+  const wall = Date.UTC(y, m - 1, d, h, min);
+  const HOURS_12 = 12 * 3_600_000;
+  const before = offsetAt(wall - HOURS_12, zone);
+  const after = offsetAt(wall + HOURS_12, zone);
+  // Each offset in force around that day gives a candidate; keep those that show the asked wall time.
+  const fits = [wall - before, wall - after].filter((t) => t + offsetAt(t, zone) === wall);
+  return new Date(fits.length ? Math.min(...fits) : wall - before).toISOString();
+}
+
 export function addDays(localDate: string, days: number): string {
   const date = asUtcDate(localDate);
   date.setUTCDate(date.getUTCDate() + days);

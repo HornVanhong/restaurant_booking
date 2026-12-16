@@ -65,7 +65,7 @@ class AuthorizationMatrixIT {
 				"DELETE " + r + "/hours/exceptions/{date}", "GET " + r + "/booking-settings",
 				"PUT " + r + "/booking-settings", "GET " + r + "/tables", "POST " + r + "/tables",
 				"PATCH " + r + "/tables/{tableId}", "DELETE " + r + "/tables/{tableId}", "GET " + r + "/analytics",
-				"GET " + r + "/reservations", "GET " + r + "/reservations/{reservationId}",
+				"GET " + r + "/reservations", "POST " + r + "/reservations", "GET " + r + "/reservations/{reservationId}",
 				"POST " + r + "/reservations/{reservationId}/cancel",
 				"POST " + r + "/reservations/{reservationId}/complete",
 				"POST " + r + "/reservations/{reservationId}/no-show", "GET " + m + "/images", "POST " + m + "/images",

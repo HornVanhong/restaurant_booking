@@ -75,4 +75,26 @@ class ConcurrentBookingIT {
 				  AND tstzrange(a.starts_at, a.blocked_until) && tstzrange(b.starts_at, b.blocked_until)
 				""", Integer.class)).isZero();
 	}
+
+	@Test // TC-223: an owner booking (FR-034) and online bookings race for the last table, five rounds
+	void ownerAndOnlineBookingsRacingForTheLastTableHaveExactlyOneWinner() throws Exception {
+		Bookings bk = new Bookings(client, jdbc);
+		for (int round = 0; round < 5; round++) {
+			Venue v = bk.venue(4);
+			String start = Bookings.at(v, Bookings.date(v, 3), "18:00");
+			List<Call> calls = new ArrayList<>();
+			for (int i = 0; i < 3; i++) {
+				calls.add(Bookings.bookCall(bk.fx().customer(), v, start, 2, null));
+				calls.add(new Call("POST", v.ownerBase() + "/reservations", v.owner().bearer(),
+						"{\"source\":\"PHONE\",\"guestName\":\"Caller " + i + "\",\"startsAt\":\"" + start
+								+ "\",\"partySize\":2}", null));
+			}
+			List<Result> results = Bookings.concurrently(port, calls);
+			assertThat(results).filteredOn(r -> r.status() == 201).hasSize(1);
+			assertThat(results).filteredOn(r -> r.status() != 201)
+					.allSatisfy(r -> assertThat(r.status()).isEqualTo(409))
+					.allSatisfy(r -> assertThat(r.body()).contains("SLOT_UNAVAILABLE"));
+			assertThat(bk.liveCount(v.id())).isEqualTo(1);
+		}
+	}
 }

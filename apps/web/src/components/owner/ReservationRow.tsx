@@ -1,5 +1,6 @@
 "use client";
 
+import { SourceBadge } from "@/components/reservations/SourceBadge";
 import { StatusBadge } from "@/components/reservations/StatusBadge";
 import { cardClass } from "@/components/ui/styles";
 import { ApiError } from "@/lib/api/errors";
@@ -52,6 +53,7 @@ export function ReservationRow({ restaurantId, timeZone, reservation: r, now, on
       </p>
       <p className="flex flex-wrap gap-x-4 break-words">
         <span className="font-medium">{r.guest.name}</span>
+        {r.source !== "ONLINE" && <SourceBadge source={r.source} />}
         {r.guest.phone ? (
           <a href={`tel:${r.guest.phone}`} className="underline">
             {r.guest.phone}

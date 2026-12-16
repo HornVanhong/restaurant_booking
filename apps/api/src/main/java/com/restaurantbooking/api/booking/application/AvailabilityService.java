@@ -8,6 +8,7 @@ import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -69,12 +70,22 @@ public class AvailabilityService {
 	/** Every start time offered on the date, before checking tables (SPEC-003 §2.4). */
 	List<Slot> candidates(Restaurant restaurant, LocalDate date, Instant now) {
 		BookingSettings s = restaurant.getBookingSettings();
+		return SlotCalculator.candidates(date, ZoneId.of(restaurant.getTimeZone()), hours(restaurant, date),
+				new SlotCalculator.Rules(s.slotIntervalMinutes(), s.durationMinutes(), s.horizonDays(), s.minLeadMinutes()),
+				now);
+	}
+
+	/**
+	 * The opening intervals of {@code date} and the day before it (for overnight intervals): a date's exception if
+	 * one exists, else its weekly hours (D-011).
+	 */
+	Function<LocalDate, List<Interval>> hours(Restaurant restaurant, LocalDate date) {
 		Map<LocalDate, OpeningException> byDate = new HashMap<>();
 		for (OpeningException e : exceptions.findBetween(restaurant.getId(), date.minusDays(1), date)) {
 			byDate.put(e.getDate(), e);
 		}
 		List<WeeklyInterval> weekly = restaurant.getWeeklyHours();
-		return SlotCalculator.candidates(date, ZoneId.of(restaurant.getTimeZone()), day -> {
+		return day -> {
 			OpeningException exception = byDate.get(day);
 			if (exception != null) {
 				return exception.isClosed() ? List.of()
@@ -82,8 +93,7 @@ public class AvailabilityService {
 			}
 			int dow = day.getDayOfWeek().getValue();
 			return weekly.stream().filter(w -> w.day() == dow).map(w -> new Interval(w.opens(), w.closes())).toList();
-		}, new SlotCalculator.Rules(s.slotIntervalMinutes(), s.durationMinutes(), s.horizonDays(), s.minLeadMinutes()),
-				now);
+		};
 	}
 
 	private List<SlotView> freeSlots(Restaurant restaurant, List<Slot> candidates, int partySize) {

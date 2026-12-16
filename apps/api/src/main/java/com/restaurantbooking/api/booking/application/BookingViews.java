@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.restaurantbooking.api.booking.domain.CancelledBy;
+import com.restaurantbooking.api.booking.domain.ReservationSource;
 import com.restaurantbooking.api.booking.domain.ReservationStatus;
 import com.restaurantbooking.api.booking.infrastructure.DiningTableRepository.TableRow;
 import com.restaurantbooking.api.booking.infrastructure.ReservationRepository.ReservationRow;
@@ -76,14 +77,14 @@ public final class BookingViews {
 	public record OwnerReservationView(UUID id, String reference, ReservationStatus status, Instant startsAt,
 			Instant endsAt, LocalDate localDate, String localTime, int partySize, TableRef table, GuestView guest,
 			String notes, CancelledBy cancelledBy, String cancellationReason, Instant statusChangedAt,
-			Instant createdAt) {
+			Instant createdAt, ReservationSource source) {
 
 		static OwnerReservationView of(ReservationRow r) {
 			ZonedDateTime local = r.startsAt().atZone(ZoneId.of(r.timeZone()));
 			return new OwnerReservationView(r.id(), r.reference(), r.status(), r.startsAt(), r.endsAt(),
 					local.toLocalDate(), LocalTimes.format(local.toLocalTime()), r.partySize(),
 					new TableRef(r.tableId(), r.tableLabel()), new GuestView(r.guestName(), r.guestPhone()), r.notes(),
-					r.cancelledBy(), r.cancellationReason(), r.statusChangedAt(), r.createdAt());
+					r.cancelledBy(), r.cancellationReason(), r.statusChangedAt(), r.createdAt(), r.source());
 		}
 	}
 

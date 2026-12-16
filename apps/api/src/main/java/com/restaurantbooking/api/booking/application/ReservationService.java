@@ -3,7 +3,6 @@ package com.restaurantbooking.api.booking.application;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -17,14 +16,8 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.regex.Pattern;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.core.NestedExceptionUtils;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -35,6 +28,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.restaurantbooking.api.booking.application.BookingViews.CustomerReservationView;
 import com.restaurantbooking.api.booking.domain.CancelledBy;
 import com.restaurantbooking.api.booking.domain.ReservationReference;
+import com.restaurantbooking.api.booking.domain.ReservationSource;
 import com.restaurantbooking.api.booking.domain.ReservationStatus;
 import com.restaurantbooking.api.booking.domain.SlotCalculator.Slot;
 import com.restaurantbooking.api.booking.domain.TableAllocator;
@@ -55,21 +49,14 @@ import com.restaurantbooking.api.restaurant.domain.Restaurant;
 /**
  * Customer side of reservations: create (FR-011, NFR-002), read (FR-012) and cancel (FR-013). See SPEC-003 §2.6–2.8.
  * The exclusion constraint on {@code reservations} is what prevents double allocation; this service only picks a
- * table and retries when a concurrent booking took it first.
+ * table, and {@link BookingAttempts} retries when a concurrent booking took it first.
  */
 @Service
 public class ReservationService {
 
-	static final int MAX_ATTEMPTS = 5;
 	static final int MAX_UPCOMING = 5;
 	static final int MAX_NOTES = 500;
 	static final Pattern IDEMPOTENCY_KEY = Pattern.compile("^[A-Za-z0-9_-]{1,100}$");
-
-	private static final String EXCLUSION_VIOLATION = "23P01";
-	/** Concurrent inserts that conflict under the exclusion constraint may wait on each other (PostgreSQL docs). */
-	private static final String DEADLOCK = "40P01";
-	private static final String UNIQUE_VIOLATION = "23505";
-	private static final Logger log = LoggerFactory.getLogger(ReservationService.class);
 
 	private final PublicRestaurantQuery restaurants;
 	private final AvailabilityService availability;
@@ -78,11 +65,13 @@ public class ReservationService {
 	private final TransactionTemplate tx;
 	private final Clock clock;
 	private final ActiveAccount account;
+	private final BookingAttempts attempts;
 
 	ReservationService(PublicRestaurantQuery restaurants, AvailabilityService availability,
 			ReservationRepository reservations, NamedParameterJdbcTemplate jdbc, PlatformTransactionManager txManager,
-			Clock clock, ActiveAccount account) {
+			Clock clock, ActiveAccount account, BookingAttempts attempts) {
 		this.account = account;
+		this.attempts = attempts;
 		this.restaurants = restaurants;
 		this.availability = availability;
 		this.reservations = reservations;
@@ -120,35 +109,8 @@ public class ReservationService {
 				return replay.get();
 			}
 		}
-		for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-			try {
-				return tx.execute(s -> attempt(actor, slug, request, idempotencyKey, hash));
-			}
-			catch (PessimisticLockingFailureException ex) {
-				SQLException cause = sqlCause(ex);
-				if (cause == null || !DEADLOCK.equals(cause.getSQLState())) {
-					throw ex;
-				}
-				log.info("Booking attempt {} retried after SQLState {}", attempt, DEADLOCK);
-				backOff(); // the database aborted this attempt to resolve a deadlock: try again with fresh data
-			}
-			catch (DataIntegrityViolationException ex) {
-				SQLException cause = sqlCause(ex);
-				String state = cause == null ? null : cause.getSQLState();
-				if (EXCLUSION_VIOLATION.equals(state)) {
-					log.info("Booking attempt {} retried after SQLState {}", attempt, EXCLUSION_VIOLATION);
-					continue; // a concurrent booking took the table first: choose again with fresh data
-				}
-				if (UNIQUE_VIOLATION.equals(state) && cause.getMessage().contains("reservations_customer_idempotency_key")) {
-					return replay(actor, idempotencyKey, hash).orElseThrow(() -> ex);
-				}
-				if (UNIQUE_VIOLATION.equals(state) && cause.getMessage().contains("reservations_reference_key")) {
-					continue; // reference collision: a new reference is drawn on the next attempt
-				}
-				throw ex;
-			}
-		}
-		throw slotUnavailable();
+		return attempts.run(() -> attempt(actor, slug, request, idempotencyKey, hash), message -> message
+				.contains("reservations_customer_idempotency_key") ? replay(actor, idempotencyKey, hash) : Optional.empty());
 	}
 
 	/** One booking attempt in one transaction (SPEC-003 §2.6 step 4). */
@@ -193,7 +155,8 @@ public class ReservationService {
 		UUID id = UUID.randomUUID();
 		reservations.insert(new NewReservation(id, ReservationReference.next(), restaurant.getId(), table.id(),
 				actor.userId(), request.partySize(), start, end, blockedUntil, restaurant.getTimeZone(),
-				(String) guest.get("display_name"), (String) guest.get("phone"), request.notes(), key, hash, now));
+				(String) guest.get("display_name"), (String) guest.get("phone"), request.notes(), key, hash, now,
+				ReservationSource.ONLINE, null));
 		return new Created(
 				CustomerReservationView.of(reservations.findForCustomer(actor.userId(), id, false).orElseThrow(), now),
 				false);
@@ -267,23 +230,8 @@ public class ReservationService {
 		}
 	}
 
-	private static void backOff() {
-		try {
-			Thread.sleep(ThreadLocalRandom.current().nextLong(5, 50));
-		}
-		catch (InterruptedException ex) {
-			Thread.currentThread().interrupt();
-			throw slotUnavailable();
-		}
-	}
-
-	private static SQLException sqlCause(Throwable ex) {
-		return NestedExceptionUtils.getMostSpecificCause(ex) instanceof SQLException sql ? sql : null;
-	}
-
 	private static ApiException slotUnavailable() {
-		return new ApiException(ErrorCode.SLOT_UNAVAILABLE,
-				"No table is free for this party at this time. Choose another time.");
+		return BookingAttempts.slotUnavailable();
 	}
 
 	// --- read (FR-012) ---

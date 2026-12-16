@@ -34,6 +34,7 @@ public enum ErrorCode {
 	TABLE_IN_USE(HttpStatus.CONFLICT, "Table in use"),
 	TABLE_LIMIT_REACHED(HttpStatus.CONFLICT, "Table limit reached"),
 	TIME_ZONE_LOCKED(HttpStatus.CONFLICT, "Time zone locked"),
+	RESTAURANT_NOT_PUBLISHED(HttpStatus.CONFLICT, "Restaurant not published"),
 	PROFILE_INCOMPLETE(HttpStatus.UNPROCESSABLE_CONTENT, "Profile incomplete"),
 	SLOT_NOT_OFFERED(HttpStatus.UNPROCESSABLE_CONTENT, "Slot not offered"),
 	IDEMPOTENCY_KEY_REUSED(HttpStatus.UNPROCESSABLE_CONTENT, "Idempotency key reused"),

@@ -57,7 +57,7 @@ class OwnerReservationIT {
 		Map<String, Object> first = ((List<Map<String, Object>>) day.get("items")).getFirst();
 		Restaurants.assertKeys(first, "id", "reference", "status", "startsAt", "endsAt", "localDate", "localTime",
 				"partySize", "table", "guest", "notes", "cancelledBy", "cancellationReason", "statusChangedAt",
-				"createdAt");
+				"createdAt", "source");
 		Restaurants.assertKeys((Map<?, ?>) first.get("table"), "id", "label");
 		// Registered without a phone: the guest phone is null, not an error (guest_phone is nullable).
 		assertThat((Map<String, Object>) first.get("guest")).containsEntry("name", "Test User")

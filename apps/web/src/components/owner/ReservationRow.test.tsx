@@ -32,6 +32,7 @@ const reservation: OwnerReservation = {
   notes: null,
   cancelledBy: null,
   cancellationReason: null,
+  source: "ONLINE",
 };
 
 const onChanged = vi.fn();

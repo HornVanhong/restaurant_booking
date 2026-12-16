@@ -229,7 +229,7 @@ TC-035 (`e2e/auth.spec.ts`) still expects the "My restaurants" heading.
 
 ### 9.2 Deferred or not in scope
 
-- **Phone and walk-in bookings entered by the owner.** No requirement or API exists, so tables taken this way are not blocked online. Adding it needs a change request.
+- **Phone and walk-in bookings entered by the owner.** No requirement or API exists, so tables taken this way are not blocked online. Adding it needs a change request. *Superseded 2026-12-16: CR-004 approved; FR-034 is specified in SPEC-010.*
 - Changing the time or party size of a reservation; deleting a restaurant; staff accounts (D-007).
 - Administrator dashboard: Phase 7 (PRD-008, PRD-014, FR-015, FR-024).
 - Native-speaker review of the new Khmer text: before launch, with CHORE-013.

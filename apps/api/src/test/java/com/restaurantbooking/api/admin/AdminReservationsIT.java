@@ -68,7 +68,7 @@ class AdminReservationsIT {
 
 		assertThat(ids(day)).containsExactly(early.toString(), late.toString());
 		Restaurants.assertKeys(day.get(1), "id", "reference", "restaurant", "startsAt", "endsAt", "localDate", "localTime",
-				"partySize", "status", "guestName", "cancelledBy");
+				"partySize", "status", "guestName", "cancelledBy", "source");
 		assertThat(day.get(1)).containsEntry("localDate", "2032-03-10").containsEntry("localTime", "23:30")
 				.containsEntry("guestName", "Seeded Guest");
 		assertThat((Map<String, Object>) day.get(1).get("restaurant")).containsEntry("timeZone", LOS_ANGELES);

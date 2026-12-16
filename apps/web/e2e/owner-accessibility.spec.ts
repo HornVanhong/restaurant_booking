@@ -55,6 +55,41 @@ for (const locale of ["en", "km"] as const) {
   });
 }
 
+for (const locale of ["en", "km"] as const) {
+  test(`TC-235: the owner booking form has no detectable WCAG violations, reflows and links its errors (${locale})`, async ({
+    page,
+    request,
+  }) => {
+    const seed = new Seed(request);
+    const restaurant = await seed.bookable({ tables: [2, 4] });
+    const messages = catalogs[locale].owner.booking;
+
+    await openAsOwner(page, restaurant, "/reservations", locale);
+    await page.getByRole("button", { name: messages.open }).click();
+    const form = page.getByRole("form", { name: messages.title });
+    await expect(form.getByRole("radio", { name: messages.phone })).toBeChecked();
+    await expectAccessiblePage(page);
+
+    await form.getByLabel(messages.partySize).fill("");
+    await form.getByRole("button", { name: messages.save }).click();
+    const name = form.getByLabel(messages.guestName);
+    await expect(name).toBeFocused();
+    for (const [field, error] of [
+      [name, messages.errors.guestName],
+      [form.getByLabel(messages.time), messages.errors.time],
+      [form.getByLabel(messages.partySize), messages.errors.partySize],
+    ] as const) {
+      await expect(field).toHaveAttribute("aria-invalid", "true");
+      // The error replaces the hint, so it is the whole description.
+      await expect(field).toHaveAccessibleDescription(error);
+    }
+    // Focus scrolled the page; the "back" link then sits under the sticky header, which axe counts as overlapping
+    // targets. The focused field itself stays clear of the header (scroll-padding-top in globals.css).
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expectAccessiblePage(page);
+  });
+}
+
 /** Presses Tab until the target has focus; every stop on the way must show a focus outline (NFR-006). */
 async function tabTo(page: Page, target: Locator) {
   for (let i = 0; i < 80; i++) {

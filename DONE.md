@@ -257,3 +257,9 @@
 - **Verification:** `docs/verify/VERIFY-2026-12-16-spec-009-directions-link.md`: TC-216 to TC-220 pass; unit 226 passed; e2e 172 passed, 2 skipped; lint, typecheck, trace check and hook tests OK.
 - **Verified by:** Claude (Opus 5.5)
 
+## 2026-12-16 - CHORE-040 Phone and walk-in bookings entered by the owner
+- **Req IDs:** FR-034 (PRD-016, PRD-007; SPEC-010; CR-004 on SPEC-005 §9.2)
+- **Work:** `POST /api/v1/owner/restaurants/{id}/reservations` (Idempotency-Key; `201`, or `200` on replay) for `PHONE` and `WALK_IN` bookings at a published restaurant: within opening hours, no more than 30 minutes in the past, automatic or chosen table, through the same exclusion constraint and retry helper (`BookingAttempts`) as online bookings, audit `RESERVATION_CREATED`. Migration `V7__owner_bookings.sql` (`source`, `created_by_user_id`, optional customer). Owner reservations page: a "New phone or walk-in booking" form in `en` and `km`; "Phone"/"Walk-in" labels in the owner and admin lists.
+- **Verification:** `docs/verify/VERIFY-2026-12-16-spec-010-owner-bookings.md`: TC-221 to TC-235 pass; API 101 unit and 156 integration tests; web 235 unit tests; e2e 178 passed, 2 skipped; NFR-007 load test p95 23 ms and 24.99 ms, 0 failed; lint, typecheck, trace check and hook tests OK. FR-034 Verified in traceability (FRD status awaits the owner).
+- **Verified by:** Claude (Opus 5.5)
+

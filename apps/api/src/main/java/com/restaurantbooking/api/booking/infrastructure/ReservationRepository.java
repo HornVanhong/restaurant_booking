@@ -16,6 +16,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.restaurantbooking.api.booking.domain.CancelledBy;
+import com.restaurantbooking.api.booking.domain.ReservationSource;
 import com.restaurantbooking.api.booking.domain.ReservationStatus;
 import com.restaurantbooking.api.booking.domain.TableAllocator.Block;
 
@@ -31,12 +32,17 @@ public class ReservationRepository {
 			String restaurantName, UUID tableId, String tableLabel, UUID customerUserId, int partySize, Instant startsAt,
 			Instant endsAt, String timeZone, ReservationStatus status, String guestName, String guestPhone,
 			String notes, String requestHash, CancelledBy cancelledBy, String cancellationReason,
-			Instant statusChangedAt, int cancelCutoffMinutes, Instant createdAt) {
+			Instant statusChangedAt, int cancelCutoffMinutes, Instant createdAt, ReservationSource source) {
 	}
 
+	/**
+	 * An online booking has {@code customerUserId} and source {@code ONLINE}; an owner booking (FR-034) has
+	 * {@code createdByUserId} and source {@code PHONE} or {@code WALK_IN} (checked by the database, V7).
+	 */
 	public record NewReservation(UUID id, String reference, UUID restaurantId, UUID tableId, UUID customerUserId,
 			int partySize, Instant startsAt, Instant endsAt, Instant blockedUntil, String timeZone, String guestName,
-			String guestPhone, String notes, String idempotencyKey, String requestHash, Instant now) {
+			String guestPhone, String notes, String idempotencyKey, String requestHash, Instant now,
+			ReservationSource source, UUID createdByUserId) {
 	}
 
 	/** Reservations and guests of one local date and status. */
@@ -47,7 +53,7 @@ public class ReservationRepository {
 			SELECT rv.id, rv.reference, rv.restaurant_id, r.slug, r.name, rv.table_id, t.label, rv.customer_user_id,
 			       rv.party_size, rv.starts_at, rv.ends_at, rv.time_zone, rv.status, rv.guest_name, rv.guest_phone,
 			       rv.notes, rv.request_hash, rv.cancelled_by, rv.cancellation_reason, rv.status_changed_at,
-			       r.customer_cancel_cutoff_minutes, rv.created_at
+			       r.customer_cancel_cutoff_minutes, rv.created_at, rv.source
 			FROM reservations rv
 			JOIN restaurants r ON r.id = rv.restaurant_id
 			JOIN dining_tables t ON t.id = rv.table_id
@@ -78,6 +84,12 @@ public class ReservationRepository {
 	public Optional<ReservationRow> findByIdempotencyKey(UUID customerId, String key) {
 		return one(SELECT + " WHERE rv.customer_user_id = :c AND rv.idempotency_key = :k",
 				new MapSqlParameterSource("c", customerId).addValue("k", key));
+	}
+
+	/** An owner booking (FR-034) by the owner who entered it and its idempotency key. */
+	public Optional<ReservationRow> findByOwnerIdempotencyKey(UUID ownerId, String key) {
+		return one(SELECT + " WHERE rv.created_by_user_id = :o AND rv.idempotency_key = :k",
+				new MapSqlParameterSource("o", ownerId).addValue("k", key));
 	}
 
 	/** Periods taken by non-cancelled reservations of a restaurant that overlap {@code [from, to)}. */
@@ -111,16 +123,18 @@ public class ReservationRepository {
 		jdbc.update("""
 				INSERT INTO reservations (id, reference, restaurant_id, table_id, customer_user_id, party_size, starts_at,
 				                          ends_at, blocked_until, time_zone, status, guest_name, guest_phone, notes,
-				                          idempotency_key, request_hash, version, created_at, updated_at)
+				                          idempotency_key, request_hash, source, created_by_user_id, version, created_at,
+				                          updated_at)
 				VALUES (:id, :ref, :r, :t, :c, :party, :start, :end, :blocked, :zone, 'CONFIRMED', :name, :phone, :notes,
-				        :key, :hash, 0, :now, :now)
+				        :key, :hash, :source, :author, 0, :now, :now)
 				""", new MapSqlParameterSource("id", n.id()).addValue("ref", n.reference()).addValue("r", n.restaurantId())
 				.addValue("t", n.tableId()).addValue("c", n.customerUserId()).addValue("party", n.partySize())
 				.addValue("start", Timestamp.from(n.startsAt())).addValue("end", Timestamp.from(n.endsAt()))
 				.addValue("blocked", Timestamp.from(n.blockedUntil())).addValue("zone", n.timeZone())
 				.addValue("name", n.guestName()).addValue("phone", n.guestPhone()).addValue("notes", n.notes())
 				.addValue("key", n.idempotencyKey()).addValue("hash", n.requestHash())
-				.addValue("now", Timestamp.from(n.now())));
+				.addValue("now", Timestamp.from(n.now())).addValue("source", n.source().name())
+				.addValue("author", n.createdByUserId()));
 	}
 
 	public void changeStatus(UUID id, ReservationStatus status, CancelledBy cancelledBy, String reason, Instant at,
@@ -230,6 +244,6 @@ public class ReservationRepository {
 				rs.getString("guest_phone"), rs.getString("notes"), rs.getString("request_hash"),
 				cancelledBy == null ? null : CancelledBy.valueOf(cancelledBy), rs.getString("cancellation_reason"),
 				changed == null ? null : changed.toInstant(), rs.getInt("customer_cancel_cutoff_minutes"),
-				rs.getTimestamp("created_at").toInstant());
+				rs.getTimestamp("created_at").toInstant(), ReservationSource.valueOf(rs.getString("source")));
 	}
 }
