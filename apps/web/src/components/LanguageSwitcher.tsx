@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 import { useAuth } from "@/components/auth/AuthProvider";
 import {
@@ -55,18 +55,26 @@ function Links({ hrefFor }: { hrefFor: (locale: Locale) => string }) {
   );
 }
 
-function CurrentLinks() {
+/** Reports the current page. In its own Suspense boundary: during prerendering only this leaf waits for the URL. */
+function CurrentPath({ onPath }: { onPath: (path: string) => void }) {
   const pathname = usePathname();
   const query = useSearchParams().toString();
   const path = query ? `${pathname}?${query}` : pathname;
-  return <Links hrefFor={(locale) => localizePath(path, locale)} />;
+  useEffect(() => onPath(path), [path, onPath]);
+  return null;
 }
 
 export function LanguageSwitcher() {
+  // The server-rendered page does not know the path; a query-only link stays on whatever page it is.
+  // The links are never swapped for new elements once the path is known: only their href changes. A click whose
+  // press and release straddled such a swap was lost, because the browser fires no click on a removed element (BUG-005).
+  const [path, setPath] = useState<string | null>(null);
   return (
-    // The server-rendered fallback does not know the path; a query-only link stays on whatever page it is.
-    <Suspense fallback={<Links hrefFor={(locale) => `?${LOCALE_PARAM}=${locale}`} />}>
-      <CurrentLinks />
-    </Suspense>
+    <>
+      <Links hrefFor={(locale) => (path === null ? `?${LOCALE_PARAM}=${locale}` : localizePath(path, locale))} />
+      <Suspense>
+        <CurrentPath onPath={setPath} />
+      </Suspense>
+    </>
   );
 }

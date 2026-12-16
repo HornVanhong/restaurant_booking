@@ -269,3 +269,9 @@
 - **Verification:** `docs/verify/VERIFY-2026-12-16-spec-011-telegram-alerts.md`: TC-236 to TC-256 and TC-258 pass. API 106 unit and 172 integration tests; web 245 unit tests; e2e 183 passed, 1 failed (TC-144 mobile, the BUG-005 step), 2 skipped; load test with alerts on p95 20.14 ms and 23.15 ms, 0 failed, 588 alerts sent; scans clean. NFR-016 Verified. TC-257 (manual, real bot) is CHORE-042.
 - **Verified by:** Claude (Opus 5.5)
 
+## 2026-12-16 - BUG-005 lost language-switch click after page load
+- **Req IDs:** BUG-005, NFR-009 (TC-144, TC-178)
+- **Work:** The language links in the header were rendered twice: a placeholder from the server, then new `<a>` elements once the page path was known. A tap whose press and release straddled that swap fired no click. `LanguageSwitcher` now renders the links once and only changes their `href`. The path is read in a child that renders nothing. Unit test for the kept elements.
+- **Verification:** `docs/verify/VERIFY-2026-12-16-bug-005-language-click.md`: TC-144 and TC-178 on mobile 120 of 120 runs passed (before: 11 of 166 failed), desktop 60 of 60; web 246 unit tests; e2e 179 passed, 1 failed (a different flake, now BUG-006); lint, typecheck, scans, trace check and hook tests OK.
+- **Verified by:** Claude (Opus 5.5)
+

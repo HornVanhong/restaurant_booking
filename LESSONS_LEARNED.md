@@ -154,3 +154,9 @@
 - Turbopack does not build with a symlinked `node_modules` ("Could not find the Next.js package"); a scratch worktree needs its own `npm ci`.
 - The load-test seed must link Telegram chats, or "alerts on" queues nothing and TC-256 measures nothing extra (`perf/seed.sql`).
 
+## 2026-12-16 - Lost clicks right after page load (BUG-005)
+- A browser fires `click` only when press and release land on the same element (or their nearest common ancestor). If React replaces an element between the two, as when a Suspense fallback gives way to the resolved content, the click is lost: no handler runs and a link does not navigate. Keep interactive elements outside boundaries that resolve after hydration, and change their attributes instead (`LanguageSwitcher`).
+- The same happens when layout moves between press and release: the release lands on another element and the click goes to their common ancestor (BUG-006).
+- To see it, log `pointerdown`, `pointerup` and `click` in the capture phase with `target.isConnected` from `page.addInitScript`; repeat the test 40 times or more (`--repeat-each`).
+- A Mac on battery or with the lid closed sleeps during long Playwright runs even under `caffeinate -i`; tests then "take" 30 minutes and fail for no code reason. Check `pmset -g log | grep Sleep` before trusting a long run.
+
