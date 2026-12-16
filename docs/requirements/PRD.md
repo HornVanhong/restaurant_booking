@@ -2,8 +2,8 @@
 
 > **Project:** Restaurant Booking Platform
 > **Owner:** Project owner
-> **Status:** Approved (2026-12-14); post-MVP PRD-009 and PRD-010 remain Draft
-> **Last Updated:** 2026-12-14
+> **Status:** Approved (2026-12-14); post-MVP PRD-009 and PRD-016 Approved (2026-12-16), PRD-010 Draft
+> **Last Updated:** 2026-12-16
 
 ## 1. Personas
 
@@ -72,11 +72,12 @@
 - **Status:** Approved
 
 ### PRD-009: Booking notifications
-- **Links:** BR-002
-- **Story:** As a customer or restaurant operator, I want to receive booking updates so that the relevant people know when a reservation is created or changed.
-- **Priority:** Could
-- **Acceptance (high level):** If enabled for MVP, notifications are sent for agreed events and failures are observable without undoing a successful booking.
-- **Status:** Draft
+- **Links:** BR-002, BR-003
+- **Story:** As a restaurant operator, I want an alert on Telegram when a guest books or cancels online, and as a customer, I want an email when my booking is confirmed or cancelled, so that the relevant people know about changes without watching the website.
+- **Priority:** Should (raised from Could, 2026-12-16)
+- **Acceptance (high level):** Notifications are sent for the agreed events and channels (FRD FR-Q-013, FR-Q-015); a failed notification is observable and never undoes a booking.
+- **Out of scope:** SMS, reminders before the visit, marketing messages.
+- **Status:** Approved (2026-12-16); customer email (FRD FR-036) deferred
 
 ### PRD-010: Reviews and ratings
 - **Links:** BR-001
@@ -112,6 +113,14 @@
 - **Priority:** Should
 - **Acceptance (high level):** Administrators see totals and date-range counts; owners and customers cannot access them.
 - **Status:** Approved
+
+### PRD-016: Phone and walk-in bookings
+- **Links:** BR-003, BR-002
+- **Story:** As a restaurant owner, I want to record bookings that guests make by phone or in person so that the tables they take cannot also be booked online.
+- **Priority:** Should
+- **Acceptance (high level):** An owner-entered booking blocks its table exactly like an online booking, needs no customer account, and appears in the owner's reservations and analytics labelled as phone or walk-in.
+- **Out of scope:** Accounts for these guests, messages to them, table combining, changing the time or party size of a booking.
+- **Status:** Approved (2026-12-16)
 
 ### PRD-015: English and Khmer interface
 - **Links:** BR-001, BR-002
@@ -151,7 +160,7 @@
 | Release | PRD items | Target date |
 |---|---|---|
 | MVP | PRD-001 through PRD-008, PRD-011 through PRD-015 | TBD after requirements approval |
-| Post-MVP | PRD-009, PRD-010 | TBD |
+| Post-MVP | PRD-009, PRD-010, PRD-016 | TBD |
 
 ## 5. Non-Goals
 
@@ -177,3 +186,5 @@
 | 2026-12-14 | PRD-BASE | Initial draft | Project owner |
 | 2026-12-14 | PRD-011..PRD-015 | Added stories from owner implementation brief | Project owner |
 | 2026-12-14 | PRD-001..PRD-008, PRD-011..PRD-015 | Approved; PRD-009, PRD-010 stay Draft (post-MVP) | Project owner |
+| 2026-12-16 | PRD-009, PRD-016 | PRD-009 reworded (Telegram alerts, optional customer email); PRD-016 added; both Draft. See FRD CR-003..CR-005 | Not yet approved |
+| 2026-12-16 | PRD-009, PRD-016 | Approved with FRD CR-004 and CR-005 | Project owner |

@@ -2,10 +2,10 @@
 
 > **Project:** Restaurant Booking Platform
 > **Owner:** Project owner
-> **Status:** Approved (2026-12-14); FR-001..FR-015, FR-018..FR-032, NFR-001..NFR-005, NFR-007..NFR-012 Verified; NFR-006, NFR-013..NFR-015 Approved; post-MVP FR-016 and FR-017 remain Draft
-> **Last Updated:** 2026-12-14
+> **Status:** Approved (2026-12-14); FR-001..FR-015, FR-018..FR-032, NFR-001..NFR-005, NFR-007..NFR-012 Verified; NFR-006, NFR-013..NFR-015 Approved; post-MVP FR-016, FR-033..FR-035 and NFR-016 Approved (2026-12-16), FR-017 and FR-036 Draft
+> **Last Updated:** 2026-12-16
 
-MVP requirements below were approved by the project owner on 2026-12-14. FR-016 and FR-017 are post-MVP and remain Draft. An approved requirement is ready for coding only after its SPEC and TC exist (`REQUIREMENT_RULES.md` §6).
+MVP requirements below were approved by the project owner on 2026-12-14. Post-MVP FR-016, FR-033, FR-034, FR-035 and NFR-016 were approved on 2026-12-16; FR-017 and FR-036 remain Draft. An approved requirement is ready for coding only after its SPEC and TC exist (`REQUIREMENT_RULES.md` §6).
 
 ## 1. Functional Requirements
 
@@ -159,15 +159,15 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Priority:** Must
 - **Status:** Verified (2026-12-14, SPEC-006)
 
-### FR-016: Reservation event notifications
+### FR-016: Owner booking alerts
 - **Links:** PRD-009
-- **Description:** If notifications are included in MVP, the system shall enqueue notifications for approved reservation events.
-- **Inputs / Outputs:** Reservation event; notification delivery attempt and status.
-- **Business rules / validation:** Notification failure must not roll back a successfully committed reservation; provider choice and retry policy are TBD.
-- **Errors:** Provider timeout, rejected address, retry exhaustion.
-- **Acceptance criteria:** Given a reservation is committed, when notification delivery fails, then the reservation remains committed and the failure is observable.
-- **Priority:** Could
-- **Status:** Draft
+- **Description:** The system shall send an alert to every Telegram chat linked to a restaurant (FR-035) when a reservation at that restaurant is created online or cancelled by the customer or an administrator.
+- **Inputs / Outputs:** Reservation event; one message per linked chat; a delivery status per message.
+- **Business rules / validation:** No alert for the owner's own actions (cancel, complete, no-show, owner-entered bookings) and no reminders (FR-Q-015). An alert contains the restaurant name, local date and time, party size, booking reference, the guest's first name and a link to the reservation in the owner dashboard; never the guest's phone or notes; it is written in the language of the owner who linked the chat (FR-Q-016). Delivery happens only after the reservation change is committed, and a failed delivery never undoes it (NFR-016). Reworded 2026-12-16 while Draft (CR-005); the earlier text asked only for "notifications for approved reservation events" with the provider TBD.
+- **Errors:** Telegram unreachable, chat deleted or bot removed from the chat, retries exhausted.
+- **Acceptance criteria:** Given a restaurant with one linked chat, when a customer books online, then the chat receives one alert with the start time in the restaurant's time zone, the party size and the booking reference. Given Telegram does not respond, when a customer books online, then the reservation stays `CONFIRMED` and the failed delivery is recorded.
+- **Priority:** Should (raised from Could, 2026-12-16)
+- **Status:** Approved (2026-12-16)
 
 ### FR-017: Customer reviews
 - **Links:** PRD-010
@@ -329,6 +329,46 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **Priority:** Must
 - **Status:** Verified (2026-12-15, SPEC-008)
 
+### FR-033: Directions link on the restaurant page
+- **Links:** PRD-003
+- **Description:** The system shall show a link that opens Google Maps directions to a published restaurant on its public page when the restaurant has a latitude and a longitude.
+- **Inputs / Outputs:** The restaurant's stored latitude and longitude; an external link.
+- **Business rules / validation:** The link leaves the platform; the platform loads no map, script, image or font from Google and needs no API key, so NFR-011 is unchanged. The link sends no page address to Google. The link text is in the page language (`en`, `km`) and says that it opens Google Maps. No link is shown when either coordinate is missing. The link opens directions to the coordinates in a new browser tab (FR-Q-010).
+- **Errors:** None shown to users.
+- **Acceptance criteria:** Given a published restaurant at latitude 11.5564 and longitude 104.9282, when a customer opens its page in `en` or `km`, then a link to Google Maps directions to 11.5564,104.9282 is shown. Given a published restaurant with no coordinates, when a customer opens its page, then no Google Maps link is shown.
+- **Priority:** Should
+- **Status:** Approved (2026-12-16)
+
+### FR-034: Reservation entered by the owner
+- **Links:** PRD-016, PRD-007
+- **Description:** The system shall let an authorized restaurant owner create a reservation for a guest who has no account on the platform.
+- **Inputs / Outputs:** Restaurant, source (phone or walk-in), guest name, optional guest phone, start date and time, party size, optional notes, optional table; booking reference, assigned table and status `CONFIRMED`.
+- **Business rules / validation:** Tenant isolation as in FR-006. The same guarantee as FR-011 and NFR-002: no table is allocated twice for overlapping periods, whether the reservations were made online or by the owner. Party-size limits, the booking horizon and opening hours apply as online; the minimum lead time and the slot grid do not; the start may be up to 30 minutes in the past; the duration is the restaurant's normal duration (FR-Q-011). The server assigns the smallest free table that fits, unless the owner picks a specific free table, which must still fit the party (FR-Q-012, amends D-001 for owners only). The reservation follows the existing lifecycle (D-005); it appears in the owner's reservation list (FR-014), owner analytics (FR-023), administrator monitoring (FR-026) and platform statistics (FR-024), labelled with its source. Guest name, phone and notes are removed after 12 months (FR-031). The action is audited (NFR-008). No payment.
+- **Errors:** Forbidden, invalid fields, no free table fits the party, chosen table not free or too small or too large, outside opening hours or the horizon, start more than 30 minutes in the past.
+- **Acceptance criteria:** Given a restaurant whose only table for 4 is free at 19:00, when the owner records a phone booking for 4 at 19:00 and a customer then asks for 4 at 19:00 online, then 19:00 is not offered and a booking attempt is refused as unavailable. Given an online booking and an owner booking submitted at the same moment for the last fitting table, when both are processed, then at most one succeeds. Given owner A, when A submits a reservation for restaurant B, then it is refused and nothing is created.
+- **Priority:** Should
+- **Status:** Approved (2026-12-16)
+
+### FR-035: Telegram chats for booking alerts
+- **Links:** PRD-009
+- **Description:** The system shall let an authorized restaurant owner manage which Telegram chats receive the restaurant's booking alerts.
+- **Inputs / Outputs:** Restaurant; a link request, or a chat to remove; the list of linked chats with their last delivery result.
+- **Business rules / validation:** Tenant isolation as in FR-006. Linking must prove that the person controls the chat: it is completed from inside Telegram with a one-time code that expires after 15 minutes (FR-Q-014). Private chats and group chats can be linked; at most 3 chats per restaurant. Removing a chat stops alerts to it for later events. Linking and removing are audited (NFR-008).
+- **Errors:** Forbidden, code expired or already used, chat limit reached, unknown chat.
+- **Acceptance criteria:** Given a chat linked to restaurant A, when a reservation is made at restaurant B, then that chat receives nothing. Given a linked chat, when the owner removes it, then a later booking sends no alert to it. Given a code issued 16 minutes ago, when it is used from Telegram, then no chat is linked.
+- **Priority:** Should
+- **Status:** Approved (2026-12-16)
+
+### FR-036: Booking emails to customers
+- **Links:** PRD-009
+- **Description:** The system shall email a customer when their reservation is confirmed or cancelled.
+- **Inputs / Outputs:** Reservation event; one email to the account's email address; a delivery status.
+- **Business rules / validation:** Only when email delivery is switched on by server configuration. Deferred: not in the 2026-12-16 round (FR-Q-013). The email is in the customer's preferred language (`en` or `km`), shows times in the restaurant's time zone, and contains the restaurant name, start time, party size and booking reference; a cancellation email also says who cancelled and, for a restaurant or administrator cancellation, the reason. Reservations entered by the owner (FR-034) send no email. A failed delivery never undoes the reservation (NFR-016).
+- **Errors:** Mail service unreachable, address rejected, retries exhausted.
+- **Acceptance criteria:** Given email delivery is on, when a customer whose language is `km` books, then one email in Khmer with the restaurant name, local start time, party size and reference is sent to their address. Given email delivery is off, when a customer books, then no email is sent and the booking succeeds.
+- **Priority:** Could
+- **Status:** Draft
+
 ## 2. Non-Functional Requirements
 
 ### NFR-001: Tenant data isolation
@@ -436,15 +476,23 @@ MVP requirements below were approved by the project owner on 2026-12-14. FR-016 
 - **How verified:** Configuration and script tests.
 - **Status:** Approved
 
+### NFR-016: Notification delivery
+- **Links:** PRD-009
+- **Category:** Reliability
+- **Requirement:** A notification shall be sent only after the reservation change it reports is committed. A failed or slow delivery shall not fail, undo or delay the reservation response beyond the NFR-007 targets. Each notification shall be tried up to 5 times over at least 30 minutes; one that still fails shall be recorded with its reason in the server log and in the notification's record. Notification records shall be deleted after 30 days. Credentials for delivery services shall come from the server's environment and never from the repository; with no credentials configured, the channel is off and bookings work as before.
+- **How verified:** Integration tests with a delivery service that fails, rejects and times out; the NFR-007 load test with notifications on; secret scan.
+- **Status:** Approved (2026-12-16)
+
 ## 3. Data Requirements
 
 Proposed entities are documented in `docs/database/ERD.md`. Personal data includes account identifiers and customer contact details. Access must be role- and assignment-scoped. Retention and deletion: FR-030 to FR-032 and NFR-015; the owner checks them against local law before launch. Reservation records should preserve historical references; use status changes/soft deletion where required rather than destructive deletion.
 
 ## 4. Integrations
 
-- Email provider: TBD; optional for MVP until selected.
+- Email provider: TBD; optional for MVP until selected. Customer emails (FR-036) are deferred (FR-Q-013).
+- Telegram: owner booking alerts through the platform's own bot (FR-016, FR-035; CR-005, 2026-12-16).
 - Image/object storage: TBD.
-- Maps/geocoding: TBD; can be deferred.
+- Maps/geocoding: TBD; can be deferred. A plain outbound Google Maps directions link is allowed (FR-033; CR-003, 2026-12-16); no map script, image or API key.
 - No payment integration in initial release.
 
 ## 5. Open Questions / Change Requests
@@ -460,6 +508,20 @@ Proposed entities are documented in `docs/database/ERD.md`. Personal data includ
 - [x] FR-Q-009: Confirm data retention, account deletion, and privacy obligations. **Answer (owner, 2026-12-14):** administrator-run account anonymisation; owners with a published restaurant or upcoming reservations cannot be deleted; guest details anonymised after 12 months; audit events kept 2 years; logs and backups 30 days. The owner will verify legal compliance before launch.
 - [x] CR-001 (approved by the owner, 2026-12-14; change to FR-028, needed by FR-032): "Events cannot be changed or deleted" became "No user can change or delete events. The system removes events older than 2 years."
 - [x] CR-002 (approved by the owner, 2026-12-15; change to Verified FR-024): user counts in the platform statistics leave out deleted accounts (FR-030).
+
+Post-MVP round, raised 2026-12-16 from the owner's brief (directions link, phone and walk-in bookings, notifications). The owner approved all of it on 2026-12-16, with every proposal as written.
+
+- [x] CR-003 (approved by the owner, 2026-12-16; change to Approved D-014; adds FR-033): D-014 says "No map provider in MVP". Proposed amendment: "A plain link to Google Maps directions, built from the stored coordinates, is allowed on the public restaurant page. No embedded map, map script, map image or API key." FR-005 and NFR-011 stay as they are.
+- [x] CR-004 (approved by the owner, 2026-12-16; takes up SPEC-005 §9.2; adds PRD-016 and FR-034): phone and walk-in bookings entered by the owner, deferred in SPEC-005 §9.2, become FR-034. Effects on approved items: a reservation no longer always belongs to a customer account (FR-011 keeps its rule for online bookings; the data change needs a new migration, never an edit of V4); D-001 changes only if FR-Q-012 lets the owner pick the table; FR-014, FR-023, FR-024 and FR-026 keep their wording and also count these reservations.
+- [x] CR-005 (approved by the owner, 2026-12-16; change to Approved D-009; rewords Draft FR-016, adds FR-035, FR-036 and NFR-016, updates Draft PRD-009): D-009 says "No email provider in MVP ... `NotificationPort` interface with a logging implementation". Proposed amendment: "Post-MVP: Telegram alerts to restaurant chats and, when configured, customer emails, sent through a `NotificationPort` interface; each channel is switched on by server configuration and off without it." Note: no `NotificationPort` exists in the code today (password resets use administrator-issued links, FR-029), so it would be created in this work.
+- [x] FR-Q-010 (FR-033): Which Google Maps link? (a) Directions to the coordinates (`https://www.google.com/maps/dir/?api=1&destination=LAT,LNG`); Google asks for the starting point, or uses the phone's location. (b) A pin at the coordinates (`.../maps/search/?api=1&query=LAT,LNG`), with Directions one tap away. Proposal: (a), opened in a new tab with `rel="noopener noreferrer"` and visible text saying it opens Google Maps. **Answer (owner, 2026-12-16):** as proposed.
+- [x] FR-Q-011 (FR-034): Which booking rules apply to owner-entered reservations? Proposal: party size, horizon and opening hours apply as online; the minimum lead time and the slot grid do not (a walk-in starts now, at any minute); the start may be up to 30 minutes in the past, for a guest already seated; the duration is the restaurant's normal duration. **Answer (owner, 2026-12-16):** as proposed.
+- [x] FR-Q-012 (FR-034, D-001): Who chooses the table? (a) Always the server, the smallest free table that fits (D-001 unchanged). (b) The server by default, or a specific free table the owner picks, which must still fit the party (amends D-001 for owners only; customers still never pick). Proposal: (b), because staff often know where they seat a walk-in. **Answer (owner, 2026-12-16):** as proposed.
+- [x] FR-Q-013 (FR-016, FR-036): Which channels in this round? (a) Telegram alerts to restaurants only; customer email later. (b) Both now. Email needs a mail service account and a sending domain set up by the owner, and the platform does not verify email addresses (D-009), so some mails will go to mistyped addresses. Proposal: (a). **Answer (owner, 2026-12-16):** (a), Telegram alerts only; FR-036 stays Draft.
+- [x] FR-Q-014 (FR-035): How is a chat linked? Proposal: the owner presses "Connect Telegram" in the dashboard, which opens the platform's bot with a one-time code; for a group, the owner adds the bot to the group and sends the code there. The bot is created by the owner with Telegram's BotFather and its token is put in the server environment. Receiving the code: (a) the server asks Telegram for new messages every few seconds (works without a public address, one server as in D-018), or (b) Telegram calls a webhook on the server (needs the public HTTPS address and a secret header). Proposal: (a). **Answer (owner, 2026-12-16):** as proposed; (a).
+- [x] FR-Q-015 (FR-016): Which events send an alert? Proposal: online booking created; cancelled by the customer; cancelled by an administrator. Not: the owner's own actions (cancel, complete, no-show, owner-entered bookings); no reminders. **Answer (owner, 2026-12-16):** as proposed.
+- [x] FR-Q-016 (FR-016): What does an alert contain, and in which language? Messages stay in Telegram after the platform deletes guest details (FR-031: 12 months), and Telegram is a third party. Proposal: restaurant name, local date and time, party size, booking reference and the guest's first name; no phone number and no notes; a link to the reservation in the owner dashboard; written in the language of the owner who linked the chat. **Answer (owner, 2026-12-16):** as proposed.
+- [x] FR-Q-017: Order of work. Proposal: FR-033 first (web only, small), then FR-034 (database change and a new owner screen), then FR-016, FR-035, NFR-016 (and FR-036 if chosen in FR-Q-013), each with its own SPEC, tests, verify report and commit. **Answer (owner, 2026-12-16):** as proposed.
 
 ## 6. Change Log
 
@@ -488,3 +550,5 @@ Proposed entities are documented in `docs/database/ERD.md`. Personal data includ
 | 2026-12-14 | FR-030..FR-032, NFR-012..NFR-015 | Approved, with SPEC-008 and its §9.1 choices | Project owner |
 | 2026-12-15 | FR-030, FR-031, FR-032, NFR-012 | Verified (`docs/verify/VERIFY-2026-12-15-spec-008-deployment.md`). NFR-013..NFR-015 stay Approved until checked on a real server (CHORE-017) | Project owner |
 | 2026-12-15 | FR-024 | CR-002: deleted accounts are not counted in the user statistics | Project owner |
+| 2026-12-16 | FR-016, FR-033..FR-036, NFR-016 | Added or reworded as Draft (post-MVP); CR-003..CR-005 and FR-Q-010..FR-Q-017 open | Not yet approved |
+| 2026-12-16 | FR-016, FR-033, FR-034, FR-035, NFR-016 | Approved with CR-003..CR-005 and FR-Q-010..FR-Q-017 as proposed; answers written into the requirements. FR-036 stays Draft (FR-Q-013) | Project owner |

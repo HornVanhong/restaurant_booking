@@ -19,7 +19,7 @@
 | FR-013 | PRD-005 | BR-002 | SPEC-003, SPEC-004 | TC-087, TC-088, TC-106, TC-113 | Verified |
 | FR-014 | PRD-007 | BR-003 | SPEC-003, SPEC-005 | TC-089, TC-090, TC-091, TC-092, TC-099, TC-132, TC-141, TC-145, TC-146 | Verified |
 | FR-015 | PRD-008 | BR-004, BR-005 | SPEC-006 | TC-150, TC-151, TC-152, TC-153, TC-154, TC-155, TC-156, TC-157, TC-165, TC-166, TC-170, TC-171, TC-172, TC-176, TC-177, TC-179, TC-180 | Verified |
-| FR-016 | PRD-009 | BR-002 | - | - | Draft |
+| FR-016 | PRD-009 | BR-002 | - | - | Approved-Unspecified |
 | FR-017 | PRD-010 | BR-001 | - | - | Draft |
 | FR-018 | PRD-011 | BR-003, BR-001 | SPEC-002, SPEC-004, SPEC-005 | TC-059, TC-060, TC-061, TC-109, TC-130, TC-139, TC-145, TC-146 | Verified |
 | FR-019 | PRD-012, PRD-001 | BR-003, BR-004 | SPEC-001 | TC-011, TC-012, TC-013, TC-035 | Verified |
@@ -47,10 +47,15 @@
 | FR-030 | PRD-008, PRD-001 | BR-004, BR-005 | SPEC-008 | TC-198, TC-199, TC-200, TC-201, TC-202, TC-203, TC-214 | Verified |
 | FR-031 | PRD-005, PRD-001 | BR-002, BR-005 | SPEC-008 | TC-204 | Verified |
 | FR-032 | PRD-008 | BR-004, BR-005 | SPEC-008 | TC-205, TC-206 | Verified |
+| FR-033 | PRD-003 | BR-001 | - | - | Approved-Unspecified |
+| FR-034 | PRD-016, PRD-007 | BR-003, BR-002 | - | - | Approved-Unspecified |
+| FR-035 | PRD-009 | BR-002, BR-003 | - | - | Approved-Unspecified |
+| FR-036 | PRD-009 | BR-002 | - | - | Draft |
 | NFR-012 | PRD-003, PRD-006 | BR-001, BR-003 | SPEC-008 | TC-195, TC-196, TC-197 | Verified |
 | NFR-013 | PRD-002, PRD-004, PRD-005 | BR-001, BR-002 | SPEC-008 | TC-211 | Approved |
 | NFR-014 | PRD-005, PRD-006 | BR-002, BR-003 | SPEC-008 | TC-208, TC-209, TC-210 | Approved |
 | NFR-015 | PRD-001, PRD-008 | BR-004, BR-005 | SPEC-008 | TC-207 | Approved |
+| NFR-016 | PRD-009 | BR-002 | - | - | Approved-Unspecified |
 
 ## Notes on partly specified rows
 
@@ -70,3 +75,5 @@
 - Phase 9 (SPEC-008, Approved) adds TC-195–TC-214. FR-030–FR-032 and NFR-012–NFR-015 are Approved; NFR-004 stays Verified for its earlier scope.
 - Phase 9 (2026-12-15): TC-195–TC-214 run locally; TC-210 and TC-211 are Blocked until a server and monitoring service exist. NFR-013 to NFR-015 stay Approved.
 - CR-002 (2026-12-15) adds TC-215 to FR-024.
+- 2026-12-16: FR-033 to FR-036 and NFR-016 added as Draft (post-MVP; FRD CR-003 to CR-005). FR-016 reworded, still Draft.
+- 2026-12-16: the owner approved FR-016, FR-033, FR-034, FR-035 and NFR-016 (Approved-Unspecified until each SPEC and its TCs exist); FR-036 stays Draft.
