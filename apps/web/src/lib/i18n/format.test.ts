@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   addDays,
   formatDate,
+  formatDateShort,
   formatDateTime,
   formatMoney,
   formatMonthShort,
@@ -37,6 +38,11 @@ describe("formatting (TC-101)", () => {
     expect(formatMonthShort("2027-01-15", "en")).toBe("Jan");
     expect(formatMonthShort("2027-01-15", "km")).toBe("មករា");
     expect(formatMonthShort("2026-12-17", "km")).toBe("ធ្នូ");
+  });
+
+  it("writes a compact date for table cells in both languages", () => {
+    expect(formatDateShort("2027-01-10", "en")).toBe("10 Jan 2027");
+    expect(formatDateShort("2027-01-10", "km")).toBe("10 មករា 2027");
   });
 
   it("formats exact decimal amounts", () => {

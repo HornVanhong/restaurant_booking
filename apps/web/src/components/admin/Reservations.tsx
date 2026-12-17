@@ -6,22 +6,37 @@ import { useState } from "react";
 
 import { validRange } from "@/components/owner/analyticsModel";
 import { ConfirmDialog } from "@/components/owner/ConfirmDialog";
-import { Loaded } from "@/components/owner/Loaded";
+import { CalendarIcon, SearchIcon } from "@/components/icons";
 import { Notice, useNotice } from "@/components/owner/Notice";
-import { dangerButtonClass, Named, PageTitle, smallButtonClass } from "@/components/owner/ui";
+import { dangerButtonClass, Named } from "@/components/owner/ui";
 import { useResource } from "@/components/owner/useResource";
 import { SourceBadge } from "@/components/reservations/SourceBadge";
 import { StatusBadge } from "@/components/reservations/StatusBadge";
-import { Button } from "@/components/ui/Button";
 import { Field, SelectField } from "@/components/ui/Field";
-import { cardClass, textLinkClass } from "@/components/ui/styles";
 import { cancelByAdmin, listAdminReservations, type AdminReservation } from "@/lib/api/admin";
 import { ApiError } from "@/lib/api/errors";
 import type { ReservationStatus } from "@/lib/api/types";
-import { formatDate, formatTime, todayIn, zoneLabel } from "@/lib/i18n/format";
+import { formatDateShort, formatTime, todayIn, zoneLabel } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
 import { Pager } from "./Pager";
+import {
+  adminButtonClass,
+  AdminHeader,
+  AdminLoaded,
+  Avatar,
+  Cell,
+  EmptyState,
+  ListCount,
+  ListHead,
+  Row as ListRow,
+  Rows,
+  toolbarClass,
+  toolbarSubmitClass,
+} from "./ui";
+
+const COLUMNS =
+  "md:grid-cols-[minmax(0,1.6fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_minmax(0,0.7fr)_minmax(0,1.1fr)] min-[85rem]:grid-cols-[minmax(0,1.5fr)_minmax(0,1.3fr)_minmax(0,1.3fr)_minmax(0,0.7fr)_minmax(0,1fr)_19.5rem]";
 
 const STATUSES: ReservationStatus[] = ["CONFIRMED", "COMPLETED", "CANCELLED", "NO_SHOW"];
 const MAX_DAYS = 31;
@@ -59,7 +74,7 @@ function List({ initialRestaurant }: { initialRestaurant: string }) {
 
   return (
     <>
-      <PageTitle>{t("admin.nav.reservations")}</PageTitle>
+      <AdminHeader title={t("admin.nav.reservations")} description={t("admin.reservations.subtitle")} />
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -67,7 +82,7 @@ function List({ initialRestaurant }: { initialRestaurant: string }) {
           set({});
         }}
         noValidate
-        className="flex flex-wrap items-end gap-3"
+        className={toolbarClass}
       >
         <Field
           label={t("admin.reservations.from")}
@@ -101,28 +116,46 @@ function List({ initialRestaurant }: { initialRestaurant: string }) {
           value={typed}
           onChange={(e) => setTyped(e.target.value)}
         />
-        <Button type="submit" variant="secondary">
+        <button type="submit" className={toolbarSubmitClass}>
+          <SearchIcon className="size-4" />
           {t("admin.reservations.find")}
-        </Button>
+        </button>
       </form>
       {filter.restaurantId && (
-        <p className="flex flex-wrap items-center gap-3">
-          {restaurantName && <span>{t("admin.reservations.restaurantFilter", { name: restaurantName })}</span>}
-          <button type="button" className={smallButtonClass} onClick={() => set({ restaurantId: "" })}>
+        <p className="flex flex-wrap items-center gap-3 text-sm">
+          {restaurantName && (
+            <span className="rounded-full bg-peach px-3 py-1 font-medium text-brand-deep">
+              {t("admin.reservations.restaurantFilter", { name: restaurantName })}
+            </span>
+          )}
+          <button type="button" className={adminButtonClass} onClick={() => set({ restaurantId: "" })}>
             {t("admin.reservations.allRestaurants")}
           </button>
         </p>
       )}
       <Notice notice={notice} />
-      <Loaded resource={list}>
+      <AdminLoaded resource={list}>
         {({ page, at }) => (
           <>
-            <p role="status" className="text-sm text-stone-600">
-              {page.items.length === 0
-                ? t("admin.reservations.none")
-                : t("admin.reservations.count", { count: page.totalElements })}
-            </p>
-            <ul className="space-y-3">
+            {page.items.length === 0 ? (
+              <EmptyState status title={t("admin.reservations.none")} icon={<CalendarIcon className="size-6" />} />
+            ) : (
+              <div className="space-y-3">
+                <ListCount>{t("admin.reservations.count", { count: page.totalElements })}</ListCount>
+                <div>
+                  <ListHead
+                    columns={COLUMNS}
+                    lastClassName="hidden min-[85rem]:block text-right"
+                    labels={[
+                      t("admin.reservations.guest"),
+                      t("admin.reservations.restaurant"),
+                      t("admin.reservations.when"),
+                      t("admin.reservations.party"),
+                      t("admin.reservations.status"),
+                      t("admin.actions"),
+                    ]}
+                  />
+                  <Rows>
               {page.items.map((reservation) => (
                 <Row
                   key={reservation.id}
@@ -146,11 +179,14 @@ function List({ initialRestaurant }: { initialRestaurant: string }) {
                   }}
                 />
               ))}
-            </ul>
+                  </Rows>
+                </div>
+              </div>
+            )}
             <Pager page={page.page} totalPages={page.totalPages} go={(next) => setFilter((f) => ({ ...f, page: next }))} />
           </>
         )}
-      </Loaded>
+      </AdminLoaded>
     </>
   );
 }
@@ -170,29 +206,44 @@ function Row({ reservation: r, now, onOnly, onCancelled, onStale }: RowProps) {
   const name = `${r.restaurant.name} ${formatTime(r.startsAt, zone)} ${r.guestName}`;
   const cancellable = r.status === "CONFIRMED" && new Date(r.startsAt).getTime() > now;
   return (
-    <li className={`${cardClass} space-y-2`}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <Link href={href(`/admin/restaurants/${r.restaurant.id}`)} className={`${textLinkClass} break-words`}>
+    <ListRow columns={COLUMNS}>
+      <div className="flex min-w-0 items-center gap-3 text-sm">
+        <Avatar name={r.guestName} />
+        <span className="min-w-0">
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="font-semibold break-words text-ink">{r.guestName}</span>
+            {r.source !== "ONLINE" && <SourceBadge source={r.source} />}
+          </span>
+          <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-soft">
+            <span className="md:sr-only">{t("booking.reference")}</span>
+            <span className="rounded-md bg-canvas px-1.5 py-0.5 font-mono font-semibold tracking-wide text-ink ring-1 ring-line">
+              {r.reference}
+            </span>
+          </span>
+        </span>
+      </div>
+      <Cell label={t("admin.reservations.restaurant")}>
+        <Link
+          href={href(`/admin/restaurants/${r.restaurant.id}`)}
+          className="font-medium break-words text-brand-deep underline-offset-4 hover:underline"
+        >
           {r.restaurant.name}
         </Link>
-        <StatusBadge status={r.status} />
-      </div>
-      <p className="font-display text-lg">
-        {formatDate(r.localDate, locale)}, {formatTime(r.startsAt, zone)}–{formatTime(r.endsAt, zone)}{" "}
-        <span className="text-sm text-stone-600">({zoneLabel(zone, new Date(r.startsAt))})</span>
-      </p>
-      <p className="flex flex-wrap gap-x-4 break-words">
-        <span className="font-medium">{r.guestName}</span>
-        {r.source !== "ONLINE" && <SourceBadge source={r.source} />}
-        <span>{t("booking.people", { count: r.partySize })}</span>
-        <span className="text-stone-600">
-          {t("booking.reference")} {r.reference}
+      </Cell>
+      <Cell label={t("admin.reservations.when")}>
+        <span className="block font-medium">{formatDateShort(r.localDate, locale)}</span>
+        <span className="block text-ink-soft tabular-nums">
+          {formatTime(r.startsAt, zone)}–{formatTime(r.endsAt, zone)} ({zoneLabel(zone, new Date(r.startsAt))})
         </span>
-      </p>
-      {r.status === "CANCELLED" && r.cancelledBy && (
-        <p className="text-sm text-stone-600">{t(`admin.reservations.cancelledBy.${r.cancelledBy}`)}</p>
-      )}
-      <div className="flex flex-wrap gap-2">
+      </Cell>
+      <Cell label={t("admin.reservations.party")}>{t("booking.people", { count: r.partySize })}</Cell>
+      <Cell label={t("admin.reservations.status")}>
+        <StatusBadge status={r.status} />
+        {r.status === "CANCELLED" && r.cancelledBy && (
+          <span className="mt-1 block text-xs text-ink-soft">{t(`admin.reservations.cancelledBy.${r.cancelledBy}`)}</span>
+        )}
+      </Cell>
+      <div className="flex flex-wrap gap-2 md:col-span-full min-[85rem]:col-span-1 min-[85rem]:flex-nowrap min-[85rem]:justify-end min-[85rem]:[&_button]:whitespace-nowrap">
         {cancellable && (
           <ConfirmDialog
             trigger={<Named label={t("admin.reservations.cancel")} name={name} />}
@@ -217,11 +268,11 @@ function Row({ reservation: r, now, onOnly, onCancelled, onStale }: RowProps) {
           />
         )}
         {onOnly && (
-          <button type="button" className={smallButtonClass} onClick={onOnly}>
+          <button type="button" className={adminButtonClass} onClick={onOnly}>
             <Named label={t("admin.reservations.onlyRestaurant")} name={name} />
           </button>
         )}
       </div>
-    </li>
+    </ListRow>
   );
 }

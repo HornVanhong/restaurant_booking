@@ -3,8 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import { Loaded } from "@/components/owner/Loaded";
-import { PageTitle, smallButtonClass } from "@/components/owner/ui";
+import { HistoryIcon } from "@/components/icons";
 import { useResource } from "@/components/owner/useResource";
 import { Field, SelectField } from "@/components/ui/Field";
 import { listAuditEvents } from "@/lib/api/admin";
@@ -13,6 +12,7 @@ import { en } from "@/lib/i18n/messages/en";
 
 import { AuditTable } from "./AuditTable";
 import { Pager } from "./Pager";
+import { adminButtonClass, AdminHeader, AdminLoaded, EmptyState, ListCount, toolbarClass } from "./ui";
 
 const ACTIONS = Object.keys(en.admin.audit.actions) as (keyof typeof en.admin.audit.actions)[];
 
@@ -36,8 +36,8 @@ function Log({ restaurantId, actorId }: { restaurantId: string; actorId: string 
 
   return (
     <>
-      <PageTitle>{t("admin.nav.audit")}</PageTitle>
-      <form onSubmit={(e) => e.preventDefault()} noValidate className="flex flex-wrap items-end gap-3">
+      <AdminHeader title={t("admin.nav.audit")} description={t("admin.audit.subtitle")} />
+      <form onSubmit={(e) => e.preventDefault()} noValidate className={toolbarClass}>
         <SelectField
           label={t("admin.audit.action")}
           value={filter.action}
@@ -63,28 +63,38 @@ function Log({ restaurantId, actorId }: { restaurantId: string; actorId: string 
         <div className="flex flex-wrap items-center gap-3 text-sm">
           {filter.actorId && (
             <>
-              {names.actor && <span>{t("admin.audit.personFilter", { name: names.actor })}</span>}
-              <button type="button" className={smallButtonClass} onClick={() => set({ actorId: "" })}>
+              {names.actor && (
+                <span className="rounded-full bg-peach px-3 py-1 font-medium text-brand-deep">
+                  {t("admin.audit.personFilter", { name: names.actor })}
+                </span>
+              )}
+              <button type="button" className={adminButtonClass} onClick={() => set({ actorId: "" })}>
                 {t("admin.audit.clearPerson")}
               </button>
             </>
           )}
           {filter.restaurantId && (
             <>
-              {names.restaurant && <span>{t("admin.audit.restaurantFilter", { name: names.restaurant })}</span>}
-              <button type="button" className={smallButtonClass} onClick={() => set({ restaurantId: "" })}>
+              {names.restaurant && (
+                <span className="rounded-full bg-peach px-3 py-1 font-medium text-brand-deep">
+                  {t("admin.audit.restaurantFilter", { name: names.restaurant })}
+                </span>
+              )}
+              <button type="button" className={adminButtonClass} onClick={() => set({ restaurantId: "" })}>
                 {t("admin.audit.clearRestaurant")}
               </button>
             </>
           )}
         </div>
       )}
-      <Loaded resource={list}>
+      <AdminLoaded resource={list}>
         {(page) => (
           <>
-            <p role="status" className="text-sm text-stone-600">
-              {page.items.length === 0 ? t("admin.audit.none") : t("admin.audit.count", { count: page.totalElements })}
-            </p>
+            {page.items.length === 0 ? (
+              <EmptyState status title={t("admin.audit.none")} icon={<HistoryIcon className="size-6" />} />
+            ) : (
+              <ListCount>{t("admin.audit.count", { count: page.totalElements })}</ListCount>
+            )}
             <AuditTable
               events={page.items}
               onActor={
@@ -107,7 +117,7 @@ function Log({ restaurantId, actorId }: { restaurantId: string; actorId: string 
             <Pager page={page.page} totalPages={page.totalPages} go={(next) => setFilter((f) => ({ ...f, page: next }))} />
           </>
         )}
-      </Loaded>
+      </AdminLoaded>
     </>
   );
 }

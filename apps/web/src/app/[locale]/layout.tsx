@@ -39,7 +39,7 @@ async function SiteFooter() {
   const link = "group/link inline-block py-1.5 text-stone-300 hover:text-white";
   const words = "motion-underline pb-0.5";
   return (
-    <footer className="mt-16 text-stone-300">
+    <footer data-site-footer className="mt-16 text-stone-300">
       {/* Decorative ripples, unlike the hero's single swell: three short waves, light orange to dark, into the footer. */}
       <svg
         aria-hidden="true"

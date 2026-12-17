@@ -41,6 +41,13 @@ export function formatDate(localDate: string, locale: Locale): string {
   }).format(date);
 }
 
+/** A compact `YYYY-MM-DD` date for table cells, for example "10 Jan 2027" or "10 មករា 2027". */
+export function formatDateShort(localDate: string, locale: Locale): string {
+  const date = asUtcDate(localDate);
+  if (locale === "km") return `${date.getUTCDate()} ${KM_MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+  return new Intl.DateTimeFormat(TAG, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date);
+}
+
 /** A short month name for calendar tiles. Khmer comes from the CLDR names above, since Chromium has no Khmer data. */
 export function formatMonthShort(localDate: string, locale: Locale): string {
   const date = asUtcDate(localDate);

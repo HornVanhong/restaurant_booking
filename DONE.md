@@ -1,6 +1,43 @@
 # Completed Work - Restaurant Booking Platform
 
-> **Last Updated:** 2026-12-16
+> **Last Updated:** 2026-12-17
+
+## 2026-12-17 - CHORE-050 Admin Cuisines page restyle
+- **Req IDs:** FR-022, NFR-006; TC-176, TC-179, TC-180 Pass
+- **Work:** from the owner's screenshot:
+  - the add form has full-width pill fields and a terracotta "Add cuisine" button; it shares one line from `md` to `xl` and sits beside the list, sticky, from `xl`;
+  - rows show the home page's stock cuisine photo (CHORE-024, matched by keyword, empty alt) or a bowl tile;
+  - Rename and Delete are icon pills; the rename form opens in a tinted box on one line;
+  - the count is a peach pill.
+  - second pass: the rename form has Cancel (and Escape), focus moves into it and back to Rename; TC-176 checks it.
+  No API, string or accessible-name change; not deployed.
+- **Verification:** `docs/verify/VERIFY-2026-12-17-chore-050-admin-cuisines.md`
+- **Verified by:** Claude (Opus 5.5)
+
+## 2026-12-17 - CHORE-049 Admin visual direction 2 (Restroq-inspired)
+- **Req IDs:** FR-015, FR-022, FR-024, FR-026 to FR-029, NFR-006, NFR-009; TC-167, TC-170 to TC-180, TC-203 Pass
+- **Work:**
+  - cream floating sidebar with peach active pill;
+  - ivory canvas with a peach wash;
+  - bento overview: accounts stacked bar, restaurant status bars, reservations donut, deep "waiting for review" tile, 14-day coral trend chart, monogram review queue, activity tiles;
+  - pill controls and pager;
+  - Playfair headings (Khmer falls back to Noto Sans Khmer);
+  - 3 new keys in en and km.
+  Same API calls, routes, names and permissions; no new dependency; not deployed.
+- **Verification:** `docs/verify/VERIFY-2026-12-17-chore-049-admin-visual.md`
+- **Verified by:** Claude (Opus 5.5)
+
+## 2026-12-17 - CHORE-048 Admin dashboard redesign
+- **Req IDs:** FR-015, FR-022, FR-024, FR-026 to FR-030, NFR-006, NFR-009; TC-167, TC-170 to TC-180, TC-203 Pass
+- **Work:**
+  - sidebar shell; on phones, a row of tabs that scrolls sideways;
+  - overview with greeting, totals cards, a 14-day reservations chart (one statistics call per day), review queue and recent activity;
+  - list pages as table rows that turn into cards on phones;
+  - skeleton, empty and retry states;
+  - new en/km keys.
+  No API, schema, route or permission change; no new dependency; not deployed.
+- **Verification:** `docs/verify/VERIFY-2026-12-17-chore-048-admin-redesign.md`
+- **Verified by:** Claude (Opus 5.5)
 
 ## 2026-12-16 - CHORE-047 Telegram welcome photo swap
 - **Req IDs:** FR-037, FR-038, SPEC-012; GreetingTest (5), BotMenuTest (5), AlertMessagesTest (3), RetryScheduleTest (2), TelegramGreetingIT (6), TelegramMenuIT (6) Pass

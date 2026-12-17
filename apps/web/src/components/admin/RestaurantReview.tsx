@@ -8,7 +8,6 @@ import { cuisineName, provinceKey } from "@/components/discovery/options";
 import { Loaded } from "@/components/owner/Loaded";
 import { Notice, useNotice } from "@/components/owner/Notice";
 import { RestaurantStatusBadge } from "@/components/owner/RestaurantStatusBadge";
-import { PageTitle } from "@/components/owner/ui";
 import { useResource } from "@/components/owner/useResource";
 import { cardClass, textLinkClass } from "@/components/ui/styles";
 import { getAdminRestaurant, getRestaurantContent, type AdminRestaurant, type RestaurantContent } from "@/lib/api/admin";
@@ -16,6 +15,7 @@ import { formatDate, formatMoney, weekdayName } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
 import { ReviewActions } from "./ReviewActions";
+import { AdminHeader } from "./ui";
 
 export function RestaurantReview() {
   const { id } = useParams<{ id: string }>();
@@ -41,10 +41,11 @@ function Review({ id }: { id: string }) {
           const r = details.restaurant;
           return (
             <>
-              <div className="flex flex-wrap items-center gap-3">
-                <PageTitle>{r.name}</PageTitle>
-                <RestaurantStatusBadge status={r.status} />
-              </div>
+              <AdminHeader
+                title={r.name}
+                crumbs={[{ label: t("admin.nav.restaurants"), href: href("/admin/restaurants") }]}
+                actions={<RestaurantStatusBadge status={r.status} />}
+              />
               <Notice notice={notice} />
               <Section title={t("admin.review.actions")}>
                 <ReviewActions

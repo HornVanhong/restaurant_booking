@@ -22,8 +22,22 @@ test("TC-176: add, rename and delete a cuisine; one in use is refused", async ({
   await page.getByRole("button", { name: "Add cuisine" }).click();
   await expect(status).toHaveText("The cuisine is added.");
 
-  await page.getByRole("button", { name: named("Rename", added) }).click();
+  // Cancel and Escape close the rename form without saving and return focus to Rename (CHORE-050).
+  const rename = page.getByRole("button", { name: named("Rename", added) });
   const row = page.getByRole("listitem").filter({ hasText: added });
+  await rename.click();
+  await expect(row.getByLabel("Name in English")).toBeFocused();
+  await row.getByLabel("Name in English").fill("Not kept");
+  await row.getByRole("button", { name: "Cancel" }).click();
+  await expect(row.getByLabel("Name in English")).toHaveCount(0);
+  await expect(rename).toBeFocused();
+  await rename.click();
+  await expect(row.getByLabel("Name in English")).toHaveValue(added);
+  await page.keyboard.press("Escape");
+  await expect(row.getByLabel("Name in English")).toHaveCount(0);
+  await expect(rename).toHaveAttribute("aria-expanded", "false");
+
+  await rename.click();
   await row.getByLabel("Name in English").fill(renamed);
   await row.getByRole("button", { name: "Save" }).click();
   await expect(status).toHaveText("The cuisine is renamed.");

@@ -7,7 +7,13 @@ import { getStatistics, listAdminRestaurants, type Statistics } from "@/lib/api/
 import { Overview } from "./Overview";
 import { renderAdmin } from "./testKit";
 
-vi.mock("@/lib/api/admin", () => ({ getStatistics: vi.fn(), listAdminRestaurants: vi.fn() }));
+vi.mock("@/lib/api/admin", () => ({
+  getStatistics: vi.fn(),
+  listAdminRestaurants: vi.fn(),
+  listAuditEvents: vi.fn().mockResolvedValue({ items: [], page: 0, size: 50, totalElements: 0, totalPages: 0 }),
+}));
+// The daily chart asks for statistics day by day; it has its own test.
+vi.mock("./DailyReservations", () => ({ DailyReservations: () => null }));
 
 const data: Statistics = {
   from: null,

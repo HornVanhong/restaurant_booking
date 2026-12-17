@@ -31,6 +31,27 @@
   --color-terracotta-deep: #b4502b;
   --color-charcoal: #24211e;
   --color-taupe: #77716a;
+  /* Administration palette (CHORE-049, owner brief). Brand orange #C65D35 is 4.2:1 on white, so it marks shapes only
+     (icons, bars, rings); text and white-on-orange buttons use brand-deep #A94424 (5.9:1 on white, 5.0:1 on peach).
+     ink-soft #77716C is for white and canvas only (4.5:1+); on the cream sidebar and peach tiles use ink-warm #655E58. */
+  --color-brand: #c65d35;
+  --color-brand-deep: #a94424;
+  --color-ink: #29231f;
+  --color-ink-soft: #77716c;
+  --color-ink-warm: #655e58;
+  --color-line: #eae3da;
+  --color-canvas: #faf8f3;
+  --color-cream: #f5f0e8;
+  --color-peach: #fce9dc;
+  --color-coral: #f6d6c8;
+  --color-coral-mid: #eba98c;
+  --color-success-ink: #11704c;
+  /* Chart series (validated with the dataviz checker; the legend table carries every number). */
+  --color-series-1: #c65d35;
+  --color-series-2: #1a8a5f;
+  --color-series-3: #d39b2a;
+  --color-series-4: #3f72c2;
+  --shadow-soft: 0 1px 2px rgb(41 35 31 / 0.04), 0 8px 24px -12px rgb(169 68 36 / 0.12);
   --font-editorial: var(--font-playfair), Georgia, serif;
   --shadow-card: 0 1px 2px rgb(28 25 23 / 0.04), 0 2px 10px -4px rgb(28 25 23 / 0.06);
   --shadow-lift: 0 2px 6px rgb(28 25 23 / 0.06), 0 18px 36px -14px rgb(28 25 23 / 0.22);
@@ -50,6 +71,22 @@
   /* The About page is ivory all the way down, so the footer's wave sits on the same colour (CHORE-030). */
   body:has([data-ivory]) {
     background: var(--color-ivory);
+  }
+  /* Administration is a work tool: canvas background and no marketing footer (CHORE-048). */
+  body:has([data-admin]) {
+    background:
+      radial-gradient(60rem 30rem at 100% 0%, rgb(252 233 220 / 0.9), transparent 70%),
+      radial-gradient(40rem 24rem at 0% 100%, rgb(246 214 200 / 0.45), transparent 70%),
+      var(--color-canvas);
+    background-attachment: fixed;
+  }
+  body:has([data-admin]) > header,
+  body:has([data-admin]) header:has(> nav) {
+    background: rgb(250 248 243 / 0.92);
+    border-color: var(--color-line);
+  }
+  body:has([data-admin]) [data-site-footer] {
+    display: none;
   }
   .font-editorial {
     font-family: var(--font-editorial);
@@ -105,6 +142,34 @@ dialog[open]::backdrop {
   }
 }
 
+/* A donut ring draws itself once (CHORE-049); the global reduced-motion rule stops it. */
+@keyframes ring {
+  from {
+    stroke-dasharray: 0 1000;
+  }
+}
+
+/* Horizontal bars grow from their start (CHORE-049). */
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Admin tiles rise in, one after another (CHORE-049). */
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+/* Chart bars grow from their baseline (CHORE-048). */
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
 @keyframes rise {
   from {
     transform: translateY(0.5rem);

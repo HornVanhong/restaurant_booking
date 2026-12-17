@@ -169,3 +169,10 @@
 - `sendPhoto` with a URL makes Telegram download the picture; a down site or a bad address gives a `400`, which the client classes as permanent. Fall back to `sendMessage` on any refusal except `403` (blocked) and `429`.
 - A Telegram message carries either an inline keyboard or a reply keyboard, never both; a reply keyboard's taps arrive as ordinary text, so every label must be unique per language to know the language without storing it (SPEC-013 §2.3).
 - Integration tests share one database: list-type answers (cuisines) can't be tested empty there, and test data must sort first (names starting with digits) to be seen under a cap.
+
+## 2026-12-17 - Admin redesign (CHORE-048)
+- Vitest runs a function returned from `beforeEach` as that hook's teardown. `beforeEach(() => vi.mocked(f).mockReset())` returns the mock, so `f()` runs once more after the test, and an error it returns fails that test. Give the hook a block body.
+- A CSS grid with no column template sizes its implicit column to the content. One `overflow-x-auto` row inside it then widens the whole page (765 px at 320 px). Use `grid-cols-[minmax(0,1fr)]` and give the items `min-w-0`.
+- The repository has no Prettier config, and its code is laid out at 120 columns. `npx prettier --write` uses the 80-column default and rewrites unrelated files. Format only the files you wrote, with `--print-width 120`.
+- The throwaway e2e stack can run beside the demo stack: `API_PORT=8081 DB_PORT=55433 docker compose -p restaurant-booking-e2efresh … up`, then `E2E_PORT=3101 API_ORIGIN=http://localhost:8081 npx playwright test …`. Playwright reuses any server already on its port, so first check that the port is free: an old server on 3100 may forward to the demo API.
+

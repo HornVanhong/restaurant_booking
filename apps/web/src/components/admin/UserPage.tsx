@@ -7,7 +7,6 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { Loaded } from "@/components/owner/Loaded";
 import { Notice, useNotice } from "@/components/owner/Notice";
 import { RestaurantStatusBadge } from "@/components/owner/RestaurantStatusBadge";
-import { PageTitle } from "@/components/owner/ui";
 import { useResource } from "@/components/owner/useResource";
 import { cardClass, textLinkClass } from "@/components/ui/styles";
 import { getUser } from "@/lib/api/admin";
@@ -16,6 +15,7 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 
 import { AccountActions } from "./AccountActions";
 import { AccountStatusBadge } from "./AccountStatusBadge";
+import { AdminHeader } from "./ui";
 
 export function UserPage() {
   const { id } = useParams<{ id: string }>();
@@ -37,10 +37,11 @@ function Account({ id }: { id: string }) {
       <Loaded resource={resource}>
         {(account) => (
           <>
-            <div className="flex flex-wrap items-center gap-3">
-              <PageTitle>{account.displayName}</PageTitle>
-              <AccountStatusBadge status={account.status} />
-            </div>
+            <AdminHeader
+              title={account.displayName}
+              crumbs={[{ label: t("admin.nav.users"), href: href("/admin/users") }]}
+              actions={<AccountStatusBadge status={account.status} />}
+            />
             <Notice notice={notice} />
             <dl className={`${cardClass} grid gap-3 sm:grid-cols-2`}>
               <Row name={t("account.email")} value={account.email} />

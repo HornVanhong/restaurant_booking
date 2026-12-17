@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { PageTitle } from "@/components/owner/ui";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { FormAlert } from "@/components/ui/FormAlert";
@@ -15,6 +14,7 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { MessageKey } from "@/lib/i18n/translate";
 
 import { ResetLinkPanel } from "./ResetLinkPanel";
+import { AdminHeader } from "./ui";
 
 export function NewAdmin() {
   const { t, href, locale } = useI18n();
@@ -59,8 +59,11 @@ export function NewAdmin() {
           {t("admin.users.back")}
         </Link>
       </p>
-      <PageTitle>{t("admin.users.newTitle")}</PageTitle>
-      <p className="text-stone-600">{t("admin.users.newHint")}</p>
+      <AdminHeader
+        title={t("admin.users.newTitle")}
+        crumbs={[{ label: t("admin.nav.users"), href: href("/admin/users") }]}
+        description={t("admin.users.newHint")}
+      />
       <form ref={formRef} onSubmit={onSubmit} noValidate className="max-w-md space-y-4">
         <FormAlert message={formError && t(formError)} />
         <Field
