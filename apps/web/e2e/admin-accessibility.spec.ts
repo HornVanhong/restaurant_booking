@@ -46,6 +46,19 @@ for (const locale of ["en", "km"] as const) {
       await expectAccessiblePage(page);
     }
 
+    // The cuisine dialogs are part of the page too: Add with both errors showing, and Rename (CHORE-051).
+    await page.goto(`/${locale}/admin/cuisines`);
+    const cuisines = messages.admin.cuisines;
+    await page.getByRole("button", { name: cuisines.add }).click();
+    await page.getByRole("dialog").getByRole("button", { name: cuisines.add }).click();
+    await expect(page.getByRole("dialog").getByText(cuisines.nameError)).toHaveCount(2);
+    await expectAccessiblePage(page);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: new RegExp(`^${cuisines.rename}`) }).first().click();
+    await expect(page.getByRole("dialog").getByLabel(cuisines.nameEn)).toBeFocused();
+    await expectAccessiblePage(page);
+    await page.keyboard.press("Escape");
+
     // A shown password link and a dialog are part of the page too.
     await page.goto(`/${locale}/admin/users/${guest.id}`);
     await page.getByRole("button", { name: messages.admin.users.passwordLink }).click();

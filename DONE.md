@@ -2,6 +2,26 @@
 
 > **Last Updated:** 2026-12-17
 
+## 2026-12-17 - CHORE-052 Admin Reservations row alignment
+- **Req IDs:** FR-026, NFR-006; TC-173, TC-179 Pass
+- **Work:** from the owner's screenshot, each reservation row's cells line up on their first line (shared `Row` has an opt-in `top` prop; other lists are unchanged); the status column is wider so "Cancelled by the customer" stays on one line; the date column is wide enough for the time zone on the same line as the time. No API, string or accessible-name change; not deployed.
+- **Verification:** `docs/verify/VERIFY-2026-12-17-chore-052-reservations-rows.md`
+- **Verified by:** Claude (Sonnet 5.5)
+
+## 2026-12-17 - CHORE-051 Admin Cuisines workspace
+- **Req IDs:** FR-022, NFR-006, NFR-009; TC-176, TC-179 Pass
+- **Work:**
+  - full-width cuisine directory (the permanent form column is gone);
+  - header with a count pill and "Add cuisine";
+  - instant client-side search by English or Khmer name, accent-insensitive for Latin letters, with a clear button, a "n of N" line and a no-match state;
+  - Add and Rename share one native modal dialog (`CuisineDialog.tsx`), which is a bottom sheet on phones: focus on the English field, Cancel, Escape, close button, focus back to the opener, double-submit guard, API errors inside the dialog;
+  - Delete stays on the existing `ConfirmDialog`;
+  - the page does not scroll behind an open dialog;
+  - 13 new strings in en and km; one subtitle reworded.
+  No API, route or database change; no new dependency; no counts or pictures invented; not deployed.
+- **Verification:** `docs/verify/VERIFY-2026-12-17-chore-051-cuisines-workspace.md`
+- **Verified by:** Claude (Sonnet 5.5)
+
 ## 2026-12-17 - CHORE-050 Admin Cuisines page restyle
 - **Req IDs:** FR-022, NFR-006; TC-176, TC-179, TC-180 Pass
 - **Work:** from the owner's screenshot:

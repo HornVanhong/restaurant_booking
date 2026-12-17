@@ -1,19 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 
 import { cuisinePhoto } from "@/components/discovery/cuisinePhoto";
-import { BowlIcon, CheckIcon, PencilIcon, PlusIcon, TrashIcon } from "@/components/icons";
+import { BowlIcon, CloseIcon, PencilIcon, PlusIcon, SearchIcon, TrashIcon } from "@/components/icons";
 import { ConfirmDialog } from "@/components/owner/ConfirmDialog";
 import { Notice, useNotice } from "@/components/owner/Notice";
 import { Named } from "@/components/owner/ui";
 import { useResource } from "@/components/owner/useResource";
-import { Field } from "@/components/ui/Field";
 import { createCuisine, deleteCuisine, listAdminCuisines, renameCuisine } from "@/lib/api/admin";
-import { errorMessageKey } from "@/lib/api/errorMessages";
 import type { Cuisine } from "@/lib/api/types";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 
+import { CuisineDialog } from "./CuisineDialog";
 import {
   adminButtonClass,
   AdminHeader,
@@ -21,102 +20,186 @@ import {
   adminPrimaryClass,
   EmptyState,
   ListHead,
-  Panel,
   Row as ListRow,
   Rows,
 } from "./ui";
 
-const COLUMNS = "md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto]";
+/** Photo, English name, Khmer name, actions. On a phone the photo and the two names share the top of a card. */
+const COLUMNS = "grid-cols-[3rem_minmax(0,1fr)] md:grid-cols-[3.5rem_minmax(0,1.1fr)_minmax(0,1fr)_auto]";
 /** Delete in the admin pill look; red-800 on white is 8:1. */
 const adminDangerClass =
-  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-red-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-red-800 shadow-sm transition duration-200 hover:border-red-300 hover:bg-red-50 active:scale-[0.97]";
-/** Rename while its form is open: the same pill, tinted (replacing the white, rather than adding to it). */
-const activeButtonClass = adminButtonClass
-  .replace("border-line", "border-coral-mid")
-  .replace("bg-white", "bg-peach")
-  .replace("text-ink", "text-brand-deep");
-/** Three of the home page's cuisine photos beside the form title: decoration only. */
-const SAMPLE = ["khmer", "italian", "japanese"];
+  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-red-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-red-800 shadow-sm transition duration-200 hover:border-red-300 hover:bg-red-50 active:scale-[0.97] max-md:min-h-11";
+const touchButtonClass = `${adminButtonClass} max-md:min-h-11`;
+
+/** Lower case, and without Latin accents, so "cafe" finds "Café". Khmer letters are not touched. */
+const fold = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 export function Cuisines() {
   const { t } = useI18n();
   const list = useResource(listAdminCuisines, "cuisines");
-  const { notice, succeed, fail, clear } = useNotice();
+  const { notice, succeed, clear } = useNotice();
+  const [query, setQuery] = useState("");
   const done = (message: Parameters<typeof succeed>[0]) => {
     succeed(message, { focus: true });
     list.reload();
   };
+  const total = list.data?.length;
   return (
     <>
-      <AdminHeader title={t("admin.nav.cuisines")} description={t("admin.cuisines.subtitle")} />
-      <Notice notice={notice} />
-      <div className="grid items-start gap-6 xl:grid-cols-[22rem_minmax(0,1fr)]">
-        <Panel
-          title={t("admin.cuisines.addTitle")}
-          className="xl:sticky xl:top-24"
-          action={
-            <span aria-hidden="true" className="flex -space-x-2.5">
-              {SAMPLE.map((name) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  key={name}
-                  src={`/images/cuisines/${name}.jpg`}
-                  alt=""
-                  className="size-9 rounded-full object-cover ring-2 ring-white"
-                />
-              ))}
-            </span>
-          }
-        >
-          <CuisineForm
-            submitLabel={t("admin.cuisines.add")}
-            onStart={clear}
-            onSubmit={async (nameEn, nameKm) => {
-              await createCuisine(nameEn, nameKm);
-              done("admin.cuisines.added");
-            }}
-            onError={(err) => fail(errorMessageKey(err))}
-            resetAfter
-          />
-        </Panel>
-        <div className="min-w-0 space-y-3">
-          <AdminLoaded resource={list}>
-            {(cuisines) =>
-              cuisines.length === 0 ? (
-                <EmptyState title={t("admin.cuisines.none")} icon={<BowlIcon className="size-6" />} />
-              ) : (
+      <AdminHeader
+        title={t("admin.nav.cuisines")}
+        description={t("admin.cuisines.subtitle")}
+        actions={
+          <>
+            {total !== undefined && (
+              <span className="rounded-full bg-peach px-3.5 py-2 text-sm font-semibold text-brand-deep">
+                {t("admin.cuisines.count", { count: total })}
+              </span>
+            )}
+            <CuisineDialog
+              trigger={
                 <>
-                  {/* Not a live status: the notice above is the page's one status line. */}
-                  <h2 className="flex flex-wrap items-center justify-between gap-2 px-1 text-lg font-semibold text-ink">
-                    {t("admin.cuisines.listTitle")}
-                    <span className="rounded-full bg-peach px-3 py-1 text-sm font-semibold text-brand-deep">
-                      {t("admin.cuisines.count", { count: cuisines.length })}
-                    </span>
-                  </h2>
-                  <div>
-                    <ListHead
-                      columns={COLUMNS}
-                      labels={[t("admin.cuisines.english"), t("admin.cuisines.khmer"), t("admin.actions")]}
-                    />
-                    <Rows>
-                      {cuisines.map((c) => (
-                        <Row
-                          key={c.id}
-                          cuisine={c}
-                          onDone={done}
-                          onStart={clear}
-                          onError={(err) => fail(errorMessageKey(err))}
-                        />
-                      ))}
-                    </Rows>
-                  </div>
+                  <PlusIcon className="size-4" />
+                  {t("admin.cuisines.add")}
                 </>
-              )
-            }
-          </AdminLoaded>
-        </div>
-      </div>
+              }
+              triggerClassName={`${adminPrimaryClass} min-h-11 px-6`}
+              onSubmit={async (nameEn, nameKm) => {
+                clear();
+                await createCuisine(nameEn, nameKm);
+                return () => done("admin.cuisines.added");
+              }}
+            />
+          </>
+        }
+      />
+      <Notice notice={notice} />
+      <AdminLoaded resource={list}>
+        {(cuisines) => <Directory cuisines={cuisines} query={query} onQuery={setQuery} onDone={done} onStart={clear} />}
+      </AdminLoaded>
     </>
+  );
+}
+
+interface DirectoryProps {
+  cuisines: Cuisine[];
+  query: string;
+  onQuery: (query: string) => void;
+  onDone: (message: "admin.cuisines.saved" | "admin.cuisines.deleted") => void;
+  onStart: () => void;
+}
+
+function Directory({ cuisines, query, onQuery, onDone, onStart }: DirectoryProps) {
+  const { t } = useI18n();
+  const needle = fold(query.trim());
+  const shown = useMemo(
+    () =>
+      needle ? cuisines.filter((c) => fold(c.nameEn).includes(needle) || fold(c.nameKm).includes(needle)) : cuisines,
+    [cuisines, needle],
+  );
+  if (cuisines.length === 0) {
+    return (
+      <EmptyState
+        title={t("admin.cuisines.none")}
+        body={t("admin.cuisines.noneBody")}
+        icon={<BowlIcon className="size-6" />}
+      />
+    );
+  }
+  return (
+    <section className="min-w-0 space-y-4">
+      <h2 className="sr-only">{t("admin.cuisines.listTitle")}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <Search query={query} onQuery={onQuery} />
+        {/* Announced politely as the list narrows; not a role=status, which the page keeps for its one notice. */}
+        <p aria-live="polite" className="text-sm font-medium text-ink-warm">
+          {needle ? t("admin.cuisines.matching", { shown: shown.length, total: cuisines.length }) : ""}
+        </p>
+      </div>
+      {shown.length === 0 ? (
+        <EmptyState
+          title={t("admin.cuisines.noMatch", { query: query.trim() })}
+          body={t("admin.cuisines.noMatchBody")}
+          icon={<SearchIcon className="size-6" />}
+          action={
+            <button type="button" className={`${adminButtonClass} mt-2 min-h-11 px-5`} onClick={() => onQuery("")}>
+              {t("admin.cuisines.showAll")}
+            </button>
+          }
+        />
+      ) : (
+        <div>
+          <ListHead
+            columns={COLUMNS}
+            labels={["", t("admin.cuisines.english"), t("admin.cuisines.khmer"), t("admin.actions")]}
+          />
+          <Rows>
+            {shown.map((c) => (
+              <Row key={c.id} cuisine={c} onDone={onDone} onStart={onStart} />
+            ))}
+          </Rows>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Search({ query, onQuery }: { query: string; onQuery: (query: string) => void }) {
+  const { t } = useI18n();
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <div className="relative w-full sm:max-w-md">
+      <label htmlFor={id} className="sr-only">
+        {t("admin.cuisines.searchLabel")}
+      </label>
+      <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-[1.125rem] -translate-y-1/2 text-ink-warm" />
+      <input
+        ref={input}
+        id={id}
+        type="search"
+        value={query}
+        onChange={(e) => onQuery(e.target.value)}
+        placeholder={t("admin.cuisines.searchPlaceholder")}
+        autoComplete="off"
+        className="h-12 w-full rounded-full border border-line bg-white pr-12 pl-11 text-base text-ink shadow-sm transition-[border-color,box-shadow] duration-200 placeholder:text-ink-warm hover:border-coral-mid focus:border-brand-deep focus:ring-4 focus:ring-brand/15 [&::-webkit-search-cancel-button]:hidden"
+      />
+      {query && (
+        <button
+          type="button"
+          aria-label={t("admin.cuisines.clearSearch")}
+          onClick={() => {
+            onQuery("");
+            input.current?.focus();
+          }}
+          className="absolute top-1/2 right-2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-ink-warm transition-colors hover:bg-peach hover:text-brand-deep"
+        >
+          <CloseIcon className="size-4" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** The home page's stock photo for a cuisine (CHORE-024) or a bowl; decoration, never the cuisine's own picture. */
+function Thumb({ slug }: { slug: string }) {
+  const photo = cuisinePhoto(slug);
+  const size = "size-12 shrink-0 rounded-2xl max-md:row-span-2 max-md:self-center md:size-14";
+  return photo ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={photo}
+      alt=""
+      loading="lazy"
+      className={`${size} object-cover shadow-[0_6px_14px_-8px_rgb(41_35_31/0.6)] ring-1 ring-line`}
+    />
+  ) : (
+    <span
+      aria-hidden="true"
+      className={`${size} grid place-items-center bg-[linear-gradient(145deg,#fce9dc,#f6d6c8)] text-brand-deep`}
+    >
+      <BowlIcon className="size-5" />
+    </span>
   );
 }
 
@@ -124,55 +207,33 @@ interface RowProps {
   cuisine: Cuisine;
   onDone: (message: "admin.cuisines.saved" | "admin.cuisines.deleted") => void;
   onStart: () => void;
-  onError: (err: unknown) => void;
 }
 
-function Row({ cuisine, onDone, onStart, onError }: RowProps) {
+function Row({ cuisine, onDone, onStart }: RowProps) {
   const { t } = useI18n();
-  const [editing, setEditing] = useState(false);
-  const renameButton = useRef<HTMLButtonElement>(null);
-  /** Closes the form and puts focus back where the person started. */
-  const close = () => {
-    setEditing(false);
-    renameButton.current?.focus();
-  };
-  const photo = cuisinePhoto(cuisine.slug);
   return (
     <ListRow columns={COLUMNS}>
-      <div className="flex min-w-0 items-center gap-3.5">
-        {photo ? (
-          // A stock photo from the home page, matched by keyword (CHORE-024); decoration, never the cuisine's data.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={photo}
-            alt=""
-            loading="lazy"
-            className="size-12 shrink-0 rounded-2xl object-cover shadow-[0_6px_14px_-8px_rgb(41_35_31/0.6)] ring-1 ring-line"
-          />
-        ) : (
-          <span
-            aria-hidden="true"
-            className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[linear-gradient(145deg,#fce9dc,#f6d6c8)] text-brand-deep"
-          >
-            <BowlIcon className="size-5" />
-          </span>
-        )}
-        <p className="min-w-0 font-semibold break-words text-ink">{cuisine.nameEn}</p>
-      </div>
-      <p lang="km" className="min-w-0 break-words text-ink max-md:pl-[3.875rem]">
+      <Thumb slug={cuisine.slug} />
+      <p className="min-w-0 font-semibold break-words text-ink max-md:self-end">{cuisine.nameEn}</p>
+      <p lang="km" className="min-w-0 break-words text-ink max-md:self-start max-md:text-sm">
         {cuisine.nameKm}
       </p>
-      <div className="flex flex-wrap gap-2 max-md:pt-1 min-[24rem]:max-md:pl-[3.875rem] md:justify-end">
-        <button
-          ref={renameButton}
-          type="button"
-          className={editing ? activeButtonClass : adminButtonClass}
-          aria-expanded={editing}
-          onClick={() => setEditing((e) => !e)}
-        >
-          <PencilIcon className="size-4" />
-          <Named label={t("admin.cuisines.rename")} name={cuisine.nameEn} />
-        </button>
+      <div className="grid grid-cols-2 gap-2 max-md:col-span-full max-md:pt-1 md:flex md:justify-end">
+        <CuisineDialog
+          cuisine={cuisine}
+          trigger={
+            <>
+              <PencilIcon className="size-4" />
+              <Named label={t("admin.cuisines.rename")} name={cuisine.nameEn} />
+            </>
+          }
+          triggerClassName={touchButtonClass}
+          onSubmit={async (nameEn, nameKm) => {
+            onStart();
+            await renameCuisine(cuisine.id, nameEn, nameKm);
+            return () => onDone("admin.cuisines.saved");
+          }}
+        />
         <ConfirmDialog
           trigger={
             <>
@@ -189,136 +250,6 @@ function Row({ cuisine, onDone, onStart, onError }: RowProps) {
           }}
         />
       </div>
-      {editing && (
-        <div className="mt-2 rounded-2xl border border-coral bg-[linear-gradient(160deg,#fffaf6,#fdefe5)] p-4 shadow-[inset_0_1px_0_#fff] motion-safe:animate-[tile-in_.25s_var(--ease-soft)_both] sm:p-5 md:col-span-full">
-          <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-brand-deep">
-            <span
-              aria-hidden="true"
-              className="grid size-7 place-items-center rounded-full bg-white text-brand shadow-sm"
-            >
-              <PencilIcon className="size-3.5" />
-            </span>
-            {t("admin.cuisines.rename")} <span className="text-ink">{cuisine.nameEn}</span>
-          </p>
-          <CuisineForm
-            initial={cuisine}
-            submitLabel={t("admin.cuisines.save")}
-            onStart={onStart}
-            onSubmit={async (nameEn, nameKm) => {
-              await renameCuisine(cuisine.id, nameEn, nameKm);
-              setEditing(false);
-              onDone("admin.cuisines.saved");
-            }}
-            onError={onError}
-            onCancel={close}
-          />
-        </div>
-      )}
     </ListRow>
-  );
-}
-
-interface FormProps {
-  initial?: Cuisine;
-  submitLabel: string;
-  onStart: () => void;
-  onSubmit: (nameEn: string, nameKm: string) => Promise<void>;
-  onError: (err: unknown) => void;
-  resetAfter?: boolean;
-  /** Set inside a row: the form edits in place, with Cancel next to Save; Escape cancels too. */
-  onCancel?: () => void;
-}
-
-function CuisineForm({ initial, submitLabel, onStart, onSubmit, onError, resetAfter, onCancel }: FormProps) {
-  const { t } = useI18n();
-  const [nameEn, setNameEn] = useState(initial?.nameEn ?? "");
-  const [nameKm, setNameKm] = useState(initial?.nameKm ?? "");
-  const [checked, setChecked] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const bad = (value: string) => !value.trim() || [...value.trim()].length > 60;
-  const form = useRef<HTMLFormElement>(null);
-  const inline = onCancel !== undefined;
-  // A form opened by Rename takes focus, so the name can be typed at once.
-  useEffect(() => {
-    if (inline) form.current?.querySelector("input")?.focus();
-  }, [inline]);
-  const submit = (
-    <button
-      type="submit"
-      disabled={busy}
-      aria-busy={busy || undefined}
-      className={`${adminPrimaryClass} min-h-[2.875rem] disabled:cursor-not-allowed disabled:opacity-60 ${inline ? "px-6" : "mt-1 w-full md:max-xl:mt-[1.625rem] md:max-xl:w-auto"}`}
-    >
-      {busy ? (
-        <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-      ) : inline ? (
-        <CheckIcon className="size-4" />
-      ) : (
-        <PlusIcon className="size-4" />
-      )}
-      {submitLabel}
-    </button>
-  );
-  return (
-    <form
-      ref={form}
-      noValidate
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && onCancel && !busy) {
-          e.preventDefault();
-          onCancel();
-        }
-      }}
-      className={`grid items-start gap-4 [&_input]:rounded-full [&_input]:px-4 [&>*]:min-w-0 ${inline ? "md:grid-cols-2" : "md:max-xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"}`}
-      onSubmit={async (e) => {
-        e.preventDefault();
-        if (busy) return;
-        onStart();
-        setChecked(true);
-        if (bad(nameEn) || bad(nameKm)) return;
-        setBusy(true);
-        try {
-          await onSubmit(nameEn.trim(), nameKm.trim());
-          setChecked(false);
-          if (resetAfter) {
-            setNameEn("");
-            setNameKm("");
-          }
-        } catch (err) {
-          onError(err);
-        } finally {
-          setBusy(false);
-        }
-      }}
-    >
-      <Field
-        label={t("admin.cuisines.nameEn")}
-        value={nameEn}
-        onChange={(e) => setNameEn(e.target.value)}
-        error={checked && bad(nameEn) ? t("admin.cuisines.nameError") : undefined}
-      />
-      <Field
-        label={t("admin.cuisines.nameKm")}
-        lang="km"
-        value={nameKm}
-        onChange={(e) => setNameKm(e.target.value)}
-        error={checked && bad(nameKm) ? t("admin.cuisines.nameError") : undefined}
-      />
-      {inline ? (
-        <div className="flex flex-wrap justify-end gap-2 border-t border-coral/70 pt-4 md:col-span-2">
-          <button
-            type="button"
-            className={`${adminButtonClass} min-h-[2.875rem] px-5`}
-            disabled={busy}
-            onClick={onCancel}
-          >
-            {t("admin.cuisines.cancel")}
-          </button>
-          {submit}
-        </div>
-      ) : (
-        submit
-      )}
-    </form>
   );
 }

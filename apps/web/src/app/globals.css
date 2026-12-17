@@ -451,3 +451,8 @@ details[open] > :not(summary) {
     scroll-behavior: auto !important;
   }
 }
+
+/* The page behind a modal dialog does not scroll (CHORE-051); the dialog scrolls itself when it is taller than the screen. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}

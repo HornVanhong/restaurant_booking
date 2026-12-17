@@ -13,8 +13,7 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { MessageKey } from "@/lib/i18n/translate";
 
 /** White panel with a faint peach fade toward one corner, as in the brief's reference (solid tints, no glass). */
-export const panelClass =
-  "rounded-3xl border border-line bg-[linear-gradient(160deg,#ffffff_55%,#fff7f1)] shadow-soft";
+export const panelClass = "rounded-3xl border border-line bg-[linear-gradient(160deg,#ffffff_55%,#fff7f1)] shadow-soft";
 /** Panels that lift a little under the pointer. */
 export const hoverLiftClass =
   "transition-[transform,box-shadow] duration-300 ease-[var(--ease-soft)] motion-safe:hover:-translate-y-0.5 hover:shadow-lift";
@@ -217,10 +216,19 @@ export function Rows({ children, label }: { children: React.ReactNode; label?: s
 }
 
 /** One row: a card on narrow screens, a table row from `md`. */
-export function Row({ columns, children }: { columns: string; children: React.ReactNode }) {
+export function Row({
+  columns,
+  children,
+  top = false,
+}: {
+  columns: string;
+  children: React.ReactNode;
+  /** Cells of different heights line up on their first line instead of their middle. */
+  top?: boolean;
+}) {
   return (
     <li
-      className={`${panelClass} grid gap-x-4 gap-y-2 p-4 transition-colors duration-200 md:items-center md:rounded-none md:border-0 md:bg-none md:px-5 md:shadow-none md:hover:bg-[#fff6ef] ${columns}`}
+      className={`${panelClass} grid gap-x-4 gap-y-2 p-4 transition-colors duration-200 ${top ? "md:items-start" : "md:items-center"} md:rounded-none md:border-0 md:bg-none md:px-5 md:shadow-none md:hover:bg-[#fff6ef] ${columns}`}
     >
       {children}
     </li>

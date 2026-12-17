@@ -36,7 +36,7 @@ import {
 } from "./ui";
 
 const COLUMNS =
-  "md:grid-cols-[minmax(0,1.6fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_minmax(0,0.7fr)_minmax(0,1.1fr)] min-[85rem]:grid-cols-[minmax(0,1.5fr)_minmax(0,1.3fr)_minmax(0,1.3fr)_minmax(0,0.7fr)_minmax(0,1fr)_19.5rem]";
+  "md:grid-cols-[minmax(0,1.6fr)_minmax(0,1.4fr)_minmax(0,1.5fr)_minmax(0,0.8fr)_minmax(0,1.3fr)] min-[85rem]:grid-cols-[minmax(0,1.4fr)_minmax(0,1.1fr)_minmax(0,1.55fr)_minmax(0,0.75fr)_minmax(0,1.6fr)_19.5rem]";
 
 const STATUSES: ReservationStatus[] = ["CONFIRMED", "COMPLETED", "CANCELLED", "NO_SHOW"];
 const MAX_DAYS = 31;
@@ -156,34 +156,38 @@ function List({ initialRestaurant }: { initialRestaurant: string }) {
                     ]}
                   />
                   <Rows>
-              {page.items.map((reservation) => (
-                <Row
-                  key={reservation.id}
-                  reservation={reservation}
-                  now={at}
-                  onOnly={
-                    filter.restaurantId || reference
-                      ? undefined
-                      : () => {
-                          setRestaurantName(reservation.restaurant.name);
-                          set({ restaurantId: reservation.restaurant.id });
+                    {page.items.map((reservation) => (
+                      <Row
+                        key={reservation.id}
+                        reservation={reservation}
+                        now={at}
+                        onOnly={
+                          filter.restaurantId || reference
+                            ? undefined
+                            : () => {
+                                setRestaurantName(reservation.restaurant.name);
+                                set({ restaurantId: reservation.restaurant.id });
+                              }
                         }
-                  }
-                  onCancelled={() => {
-                    succeed("admin.reservations.cancelled", { focus: true });
-                    list.reload();
-                  }}
-                  onStale={() => {
-                    fail("admin.changed", { focus: true });
-                    list.reload();
-                  }}
-                />
-              ))}
+                        onCancelled={() => {
+                          succeed("admin.reservations.cancelled", { focus: true });
+                          list.reload();
+                        }}
+                        onStale={() => {
+                          fail("admin.changed", { focus: true });
+                          list.reload();
+                        }}
+                      />
+                    ))}
                   </Rows>
                 </div>
               </div>
             )}
-            <Pager page={page.page} totalPages={page.totalPages} go={(next) => setFilter((f) => ({ ...f, page: next }))} />
+            <Pager
+              page={page.page}
+              totalPages={page.totalPages}
+              go={(next) => setFilter((f) => ({ ...f, page: next }))}
+            />
           </>
         )}
       </AdminLoaded>
@@ -206,7 +210,7 @@ function Row({ reservation: r, now, onOnly, onCancelled, onStale }: RowProps) {
   const name = `${r.restaurant.name} ${formatTime(r.startsAt, zone)} ${r.guestName}`;
   const cancellable = r.status === "CONFIRMED" && new Date(r.startsAt).getTime() > now;
   return (
-    <ListRow columns={COLUMNS}>
+    <ListRow columns={COLUMNS} top>
       <div className="flex min-w-0 items-center gap-3 text-sm">
         <Avatar name={r.guestName} />
         <span className="min-w-0">
@@ -222,7 +226,7 @@ function Row({ reservation: r, now, onOnly, onCancelled, onStale }: RowProps) {
           </span>
         </span>
       </div>
-      <Cell label={t("admin.reservations.restaurant")}>
+      <Cell label={t("admin.reservations.restaurant")} className="md:pt-2">
         <Link
           href={href(`/admin/restaurants/${r.restaurant.id}`)}
           className="font-medium break-words text-brand-deep underline-offset-4 hover:underline"
@@ -230,20 +234,24 @@ function Row({ reservation: r, now, onOnly, onCancelled, onStale }: RowProps) {
           {r.restaurant.name}
         </Link>
       </Cell>
-      <Cell label={t("admin.reservations.when")}>
+      <Cell label={t("admin.reservations.when")} className="md:pt-2">
         <span className="block font-medium">{formatDateShort(r.localDate, locale)}</span>
         <span className="block text-ink-soft tabular-nums">
           {formatTime(r.startsAt, zone)}–{formatTime(r.endsAt, zone)} ({zoneLabel(zone, new Date(r.startsAt))})
         </span>
       </Cell>
-      <Cell label={t("admin.reservations.party")}>{t("booking.people", { count: r.partySize })}</Cell>
-      <Cell label={t("admin.reservations.status")}>
+      <Cell label={t("admin.reservations.party")} className="md:pt-2">
+        {t("booking.people", { count: r.partySize })}
+      </Cell>
+      <Cell label={t("admin.reservations.status")} className="md:pt-0.5">
         <StatusBadge status={r.status} />
         {r.status === "CANCELLED" && r.cancelledBy && (
-          <span className="mt-1 block text-xs text-ink-soft">{t(`admin.reservations.cancelledBy.${r.cancelledBy}`)}</span>
+          <span className="mt-1.5 block text-xs text-ink-warm">
+            {t(`admin.reservations.cancelledBy.${r.cancelledBy}`)}
+          </span>
         )}
       </Cell>
-      <div className="flex flex-wrap gap-2 md:col-span-full min-[85rem]:col-span-1 min-[85rem]:flex-nowrap min-[85rem]:justify-end min-[85rem]:[&_button]:whitespace-nowrap">
+      <div className="flex flex-wrap gap-2 md:col-span-full min-[85rem]:col-span-1 min-[85rem]:pt-px min-[85rem]:flex-nowrap min-[85rem]:justify-end min-[85rem]:[&_button]:whitespace-nowrap">
         {cancellable && (
           <ConfirmDialog
             trigger={<Named label={t("admin.reservations.cancel")} name={name} />}

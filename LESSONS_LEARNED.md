@@ -176,3 +176,9 @@
 - The repository has no Prettier config, and its code is laid out at 120 columns. `npx prettier --write` uses the 80-column default and rewrites unrelated files. Format only the files you wrote, with `--print-width 120`.
 - The throwaway e2e stack can run beside the demo stack: `API_PORT=8081 DB_PORT=55433 docker compose -p restaurant-booking-e2efresh … up`, then `E2E_PORT=3101 API_ORIGIN=http://localhost:8081 npx playwright test …`. Playwright reuses any server already on its port, so first check that the port is free: an old server on 3100 may forward to the demo API.
 
+
+
+## 2026-12-17 - Cuisines dialogs (CHORE-051)
+- A closed native `<dialog>` stays in the DOM, so `row.getByLabel(...)` still finds its inputs and `toHaveCount(0)` fails. Address dialogs by `getByRole("dialog", { name })`, which sees only the open one; the page behind an open modal is out of the accessibility tree, so the trigger and the dialog's own submit button can share a name.
+- To prove a double press sends one request, hold the response with `page.route` (600 ms), count the POSTs, and `dblclick` the submit button: the second click lands on the button after it was disabled.
+- `html:has(dialog[open]) { overflow: hidden }` stops the page scrolling behind any native modal, including `ConfirmDialog`; the dialog scrolls itself when it is taller than the screen.
