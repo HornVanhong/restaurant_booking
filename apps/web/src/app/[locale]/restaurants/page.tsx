@@ -46,9 +46,9 @@ export default async function RestaurantsPage({ searchParams }: PageProps<"/[loc
 
   return (
     <>
-      <div className="border-b border-orange-100 bg-orange-50">
+      <div className="border-b border-stone-800/40 bg-[radial-gradient(50rem_24rem_at_100%_0%,rgb(198_93_53/0.34),transparent_70%),linear-gradient(135deg,#24211e_0%,#342822_100%)]">
         <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
-          <h1 className="font-display text-3xl sm:text-4xl">{t("search.title")}</h1>
+          <h1 className="font-editorial text-3xl text-white sm:text-4xl">{t("search.title")}</h1>
           <div className="mt-6">
             <SearchForm action={href("/restaurants")} locale={locale} t={t} values={query} cuisines={cuisines} />
           </div>

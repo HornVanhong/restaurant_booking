@@ -2,6 +2,12 @@
 
 > **Last Updated:** 2026-12-17
 
+## 2026-12-17 - CHORE-057 Warm sandstone canvas and hero banners
+- **Req IDs:** NFR-006, NFR-009
+- **Work:** deepened site background to warm sandstone `#f3ece2` with visible peach/coral radial glow and 24px dot texture so white cards pop; warmed `SiteHeader`; added matching charcoal-terracotta hero banners to `/owner`, `/restaurants`, and `/account`; added a 3-step onboarding companion card beside a single-restaurant card on `/owner` (4 new keys in `en`/`km`). Local demo rebuilt; not pushed or deployed.
+- **Verification:** `docs/verify/VERIFY-2026-12-17-chore-057-hero-sandstone.md`
+- **Verified by:** Antigravity
+
 ## 2026-12-17 - CHORE-056 Site-wide warm background and surface polish
 - **Req IDs:** NFR-006, NFR-009
 - **Work:** replaced the flat off-white `#fafaf9` body canvas with warm `#faf8f3`, layered peach/coral radial ambient glow and subtle 24px terracotta dot texture (`globals.css`); aligned `--color-paper` so the home hero wave stays seamless; warmed `SiteHeader`, `styles.ts` (`cardClass`, `emptyClass`, `controlClass`, `primaryButtonClass` `#a94424`, `secondaryButtonClass`, `textLinkClass`, `subNavClass`), and Owner `PageTitle` (`font-editorial`). Local demo rebuilt; not pushed or deployed.

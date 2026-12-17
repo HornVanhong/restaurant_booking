@@ -21,8 +21,8 @@
 @theme inline {
   --font-sans: var(--font-jakarta);
   --font-display: var(--font-jakarta);
-  /* Warm canvas base matching the Restroq hospitality palette (CHORE-056); keeps Hero wave seamless. */
-  --color-paper: #faf8f3;
+  /* Warm sandstone canvas so crisp white cards stand out with depth (CHORE-057); keeps Hero wave seamless. */
+  --color-paper: #f3ece2;
   /* About page palette (CHORE-030). Text on ivory uses terracotta-deep (4.8:1); terracotta itself is for large shapes. */
   --color-ivory: #faf7f2;
   --color-forest: #243d32;
@@ -66,11 +66,11 @@
   }
   body {
     background:
-      radial-gradient(64rem 34rem at 96% 10%, rgb(252 233 220 / 0.8), transparent 68%),
-      radial-gradient(46rem 28rem at 4% 92%, rgb(246 214 200 / 0.42), transparent 68%),
-      radial-gradient(38rem 22rem at 50% 48%, rgb(255 247 241 / 0.65), transparent 72%),
-      radial-gradient(rgb(198 93 53 / 0.045) 1px, transparent 1px),
-      var(--color-canvas);
+      radial-gradient(64rem 34rem at 92% 6%, rgb(235 169 140 / 0.34), transparent 65%),
+      radial-gradient(50rem 30rem at 8% 82%, rgb(252 214 192 / 0.48), transparent 65%),
+      radial-gradient(36rem 24rem at 52% 40%, rgb(255 249 242 / 0.8), transparent 72%),
+      radial-gradient(rgb(169 68 36 / 0.085) 1px, transparent 1px),
+      var(--color-paper);
     background-size: auto, auto, auto, 24px 24px, auto;
     background-attachment: fixed, fixed, fixed, scroll, scroll;
   }

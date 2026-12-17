@@ -12,7 +12,6 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 
 import { Loaded } from "./Loaded";
 import { RestaurantStatusBadge, STATUS_STYLE } from "./RestaurantStatusBadge";
-import { PageTitle } from "./ui";
 import { useResource } from "./useResource";
 
 /** The list carries no time zone of its own; the platform's default zone gives the calendar day. */
@@ -49,27 +48,33 @@ function ListContent() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="min-w-0 flex-1 basis-80 space-y-2">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <PageTitle>{t("owner.title")}</PageTitle>
-            {items && items.length > 0 && (
-              <span className="rounded-full bg-peach px-3 py-1 text-sm font-semibold text-brand-deep">
-                {t("owner.count", { count: items.length })}
-              </span>
-            )}
+    <>
+      <div className="border-b border-stone-800/40 bg-[radial-gradient(48rem_22rem_at_100%_0%,rgb(198_93_53/0.34),transparent_70%),linear-gradient(135deg,#24211e_0%,#342822_100%)] text-white">
+        <header className="mx-auto flex w-full max-w-5xl flex-wrap items-end justify-between gap-x-6 gap-y-4 px-4 py-8 sm:px-6 sm:py-10">
+          <div className="min-w-0 flex-1 basis-80 space-y-2">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <h1 className="font-editorial text-3xl tracking-tight text-white break-words sm:text-4xl">
+                {t("owner.title")}
+              </h1>
+              {items && items.length > 0 && (
+                <span className="rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-peach ring-1 ring-white/15">
+                  {t("owner.count", { count: items.length })}
+                </span>
+              )}
+            </div>
+            <p className="max-w-xl text-stone-300">{t("owner.subtitle")}</p>
           </div>
-          <p className="max-w-xl text-ink-warm">{t("owner.subtitle")}</p>
-        </div>
-        {items && items.length > 0 && add}
-      </header>
-      {waiting ? (
-        <Skeleton />
-      ) : (
-        <Loaded resource={restaurants}>{(list) => (list.length === 0 ? <Empty /> : <Directory items={list} />)}</Loaded>
-      )}
-    </div>
+          {items && items.length > 0 && add}
+        </header>
+      </div>
+      <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+        {waiting ? (
+          <Skeleton />
+        ) : (
+          <Loaded resource={restaurants}>{(list) => (list.length === 0 ? <Empty /> : <Directory items={list} />)}</Loaded>
+        )}
+      </div>
+    </>
   );
 }
 
@@ -126,11 +131,45 @@ function Directory({ items }: { items: OwnerRestaurantSummary[] }) {
           </span>
         ))}
       </div>
-      <ul className="grid gap-4 md:grid-cols-2">
-        {items.map((r, index) => (
-          <Card key={r.id} restaurant={r} index={index} />
-        ))}
-      </ul>
+      {items.length === 1 ? (
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+          <ul className="grid gap-4">
+            {items.map((r, index) => (
+              <Card key={r.id} restaurant={r} index={index} />
+            ))}
+          </ul>
+          <aside className="space-y-4 rounded-2xl border border-line bg-[linear-gradient(160deg,#ffffff_55%,#fff4ec)] p-5 shadow-soft sm:p-6">
+            <div className="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="grid size-10 shrink-0 place-items-center rounded-xl bg-peach text-brand-deep"
+              >
+                <PlateIcon className="size-5" />
+              </span>
+              <h2 className="font-editorial text-lg text-ink">{t("owner.guideTitle")}</h2>
+            </div>
+            <div className="space-y-3 text-sm text-ink-warm">
+              {[t("owner.guideStep1"), t("owner.guideStep2"), t("owner.guideStep3")].map((step, i) => (
+                <div key={step} className="flex items-start gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-peach text-xs font-bold text-brand-deep"
+                  >
+                    {i + 1}
+                  </span>
+                  <p>{step}</p>
+                </div>
+              ))}
+            </div>
+          </aside>
+        </div>
+      ) : (
+        <ul className="grid gap-4 md:grid-cols-2">
+          {items.map((r, index) => (
+            <Card key={r.id} restaurant={r} index={index} />
+          ))}
+        </ul>
+      )}
     </>
   );
 }

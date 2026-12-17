@@ -31,27 +31,31 @@ function AccountContent() {
   if (!user) return null;
   const customer = user.role === "CUSTOMER";
   return (
-    <div className={`mx-auto w-full px-4 py-8 sm:px-6 sm:py-12 ${customer ? "max-w-[75rem]" : "max-w-xl"}`}>
-      <header className="motion-enter flex items-center gap-4">
-        <span
-          aria-hidden="true"
-          className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-orange-100 text-orange-700 ring-1 ring-orange-200"
-        >
-          <UserIcon className="size-8" />
-        </span>
-        <div className="min-w-0">
-          <h1 className="font-display text-3xl tracking-tight sm:text-4xl">{t("account.heading")}</h1>
-          <p className="mt-1 text-stone-600">{t("account.description")}</p>
-        </div>
-      </header>
-      <div className={`mt-8 grid items-start gap-6 lg:gap-8 ${customer ? "lg:grid-cols-[17.5rem_minmax(0,1fr)]" : ""}`}>
-        <aside className="motion-pop space-y-4 lg:sticky lg:top-24">
-          <ProfileCard />
-          <AccountNav customer={customer} />
-        </aside>
-        {customer && <DiningExperiences />}
+    <>
+      <div className="border-b border-stone-800/40 bg-[radial-gradient(48rem_22rem_at_100%_0%,rgb(198_93_53/0.34),transparent_70%),linear-gradient(135deg,#24211e_0%,#342822_100%)] text-white">
+        <header className={`motion-enter mx-auto flex w-full items-center gap-4 px-4 py-8 sm:px-6 sm:py-10 ${customer ? "max-w-[75rem]" : "max-w-xl"}`}>
+          <span
+            aria-hidden="true"
+            className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-peach ring-1 ring-white/20"
+          >
+            <UserIcon className="size-8" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="font-editorial text-3xl tracking-tight text-white sm:text-4xl">{t("account.heading")}</h1>
+            <p className="mt-1 text-stone-300">{t("account.description")}</p>
+          </div>
+        </header>
       </div>
-    </div>
+      <div className={`mx-auto w-full px-4 py-8 sm:px-6 sm:py-10 ${customer ? "max-w-[75rem]" : "max-w-xl"}`}>
+        <div className={`grid items-start gap-6 lg:gap-8 ${customer ? "lg:grid-cols-[17.5rem_minmax(0,1fr)]" : ""}`}>
+          <aside className="motion-pop space-y-4 lg:sticky lg:top-24">
+            <ProfileCard />
+            <AccountNav customer={customer} />
+          </aside>
+          {customer && <DiningExperiences />}
+        </div>
+      </div>
+    </>
   );
 }
 
