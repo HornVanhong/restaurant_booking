@@ -78,20 +78,20 @@
   body:has([data-ivory]) {
     background: var(--color-ivory);
   }
-  /* Administration is a work tool: canvas background and no marketing footer (CHORE-048). */
-  body:has([data-admin]) {
+  /* Administration and Owner restaurant workspaces are work tools: canvas background and no marketing footer (CHORE-048, CHORE-058). */
+  body:has([data-admin], [data-owner-workspace]) {
     background:
       radial-gradient(60rem 30rem at 100% 0%, rgb(252 233 220 / 0.9), transparent 70%),
       radial-gradient(40rem 24rem at 0% 100%, rgb(246 214 200 / 0.45), transparent 70%),
       var(--color-canvas);
     background-attachment: fixed;
   }
-  body:has([data-admin]) > header,
-  body:has([data-admin]) header:has(> nav) {
+  body:has([data-admin], [data-owner-workspace]) > header,
+  body:has([data-admin], [data-owner-workspace]) header:has(> nav) {
     background: rgb(250 248 243 / 0.92);
     border-color: var(--color-line);
   }
-  body:has([data-admin]) [data-site-footer] {
+  body:has([data-admin], [data-owner-workspace]) [data-site-footer] {
     display: none;
   }
   .font-editorial {

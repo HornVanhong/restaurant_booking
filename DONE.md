@@ -2,6 +2,12 @@
 
 > **Last Updated:** 2026-12-17
 
+## 2026-12-17 - CHORE-058 Owner workspace sidebar layout
+- **Req IDs:** FR-023, NFR-006, NFR-009
+- **Work:** updated `RestaurantShell.tsx` and `globals.css` (`[data-owner-workspace]`) so every `/owner/restaurants/[id]` page shares Admin's floating cream sidebar (`17rem` vertical nav for all 10 sections on `lg+`, horizontal scrolling pill strip below `lg`), owner profile/sign-out card, canvas wash, and hidden footer while keeping the status header card, setup incomplete dots, and unique `restaurant.name` inside `main` (`TC-144`). Local demo rebuilt; not pushed or deployed.
+- **Verification:** `docs/verify/VERIFY-2026-12-17-chore-058-owner-sidebar.md`
+- **Verified by:** Antigravity
+
 ## 2026-12-17 - CHORE-057 Warm sandstone canvas and hero banners
 - **Req IDs:** NFR-006, NFR-009
 - **Work:** deepened site background to warm sandstone `#f3ece2` with visible peach/coral radial glow and 24px dot texture so white cards pop; warmed `SiteHeader`; added matching charcoal-terracotta hero banners to `/owner`, `/restaurants`, and `/account`; added a 3-step onboarding companion card beside a single-restaurant card on `/owner` (4 new keys in `en`/`km`). Local demo rebuilt; not pushed or deployed.
