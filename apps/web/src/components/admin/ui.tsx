@@ -22,6 +22,9 @@ export const toolbarClass = `${panelClass} flex flex-wrap items-start gap-x-4 ga
 /** Small buttons in the admin look; at least 36 px tall (NFR-006 asks 24). */
 export const adminButtonClass =
   "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-sm font-semibold text-ink shadow-sm transition duration-200 hover:border-coral-mid hover:bg-peach hover:text-brand-deep active:scale-[0.97]";
+/** Cancel and Delete in the admin pill look; red-800 on white is 8:1. Taller on phones, where it is pressed with a thumb. */
+export const adminDangerClass =
+  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-red-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-red-800 shadow-sm transition duration-200 hover:border-red-300 hover:bg-red-50 active:scale-[0.97] max-md:min-h-11";
 export const adminPrimaryClass =
   "inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-brand-deep px-5 py-2 text-sm font-semibold text-white shadow-[0_6px_16px_-6px_rgb(169_68_36/0.6)] transition duration-200 hover:bg-[#8f391e] hover:shadow-[0_10px_22px_-8px_rgb(169_68_36/0.7)] active:scale-[0.97]";
 

@@ -2,6 +2,19 @@
 
 > **Last Updated:** 2026-12-17
 
+## 2026-12-17 - CHORE-053 Admin Reservations redesign
+- **Req IDs:** FR-026, NFR-006, NFR-009; TC-173, TC-179 Pass
+- **Work:**
+  - compact toolbar: dates, reference, Search and a new "Clear filters" on one line from `lg`; the status is a row of toggle chips (All, Confirmed, Completed, Cancelled, Missed) with the backend's own values, replacing the dropdown;
+  - "Clear filters" returns to today, any status and no reference, and keeps a restaurant the list is narrowed to;
+  - directory: guest with reference tag, restaurant link, date with the restaurant's own zone, guests with an icon, status with its cancellation note, actions (both kept, same names); 85 rem and up has one line per row;
+  - phones: cards with the guest on top, then restaurant, date and guests, status and full-width buttons (stacked at 320 px);
+  - skeleton in the shape of the list; empty day and no-match states (with Clear filters); the API error keeps "Try again";
+  - 3 new strings in en and km; the red Cancel pill is now shared in `ui.tsx` (Cuisines uses it too).
+  No API, route or database change; no new dependency; not deployed.
+- **Verification:** `docs/verify/VERIFY-2026-12-17-chore-053-reservations-redesign.md`
+- **Verified by:** Claude (Sonnet 5.5)
+
 ## 2026-12-17 - CHORE-052 Admin Reservations row alignment
 - **Req IDs:** FR-026, NFR-006; TC-173, TC-179 Pass
 - **Work:** from the owner's screenshot, each reservation row's cells line up on their first line (shared `Row` has an opt-in `top` prop; other lists are unchanged); the status column is wider so "Cancelled by the customer" stays on one line; the date column is wide enough for the time zone on the same line as the time. No API, string or accessible-name change; not deployed.

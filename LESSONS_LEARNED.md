@@ -182,3 +182,9 @@
 - A closed native `<dialog>` stays in the DOM, so `row.getByLabel(...)` still finds its inputs and `toHaveCount(0)` fails. Address dialogs by `getByRole("dialog", { name })`, which sees only the open one; the page behind an open modal is out of the accessibility tree, so the trigger and the dialog's own submit button can share a name.
 - To prove a double press sends one request, hold the response with `page.route` (600 ms), count the POSTs, and `dblclick` the submit button: the second click lands on the button after it was disabled.
 - `html:has(dialog[open]) { overflow: hidden }` stops the page scrolling behind any native modal, including `ConfirmDialog`; the dialog scrolls itself when it is taller than the screen.
+
+## 2026-12-17 - Reservations redesign (CHORE-053)
+- The shared e2e database fills up and the admin list pages 20 rows at a time, so a test that books on "tomorrow" can find its row on page 2 after other runs. Book on a day of its own (14 days out plus a random 0 to 9) or scope the list to the restaurant.
+- In Testing Library a string `name` already matches the whole accessible name, and `getByRole` has no `exact` option (Playwright has one). The breadcrumb is a list too, so `getAllByRole("listitem")` also returns it: find rows by the booking reference they show.
+- The admin page keeps an empty `role="status"` notice region beside the count, so a unit test must pick the status by its text; the e2e specs do the same with `.filter({ hasText })`.
+

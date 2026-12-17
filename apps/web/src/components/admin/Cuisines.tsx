@@ -15,6 +15,7 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { CuisineDialog } from "./CuisineDialog";
 import {
   adminButtonClass,
+  adminDangerClass,
   AdminHeader,
   AdminLoaded,
   adminPrimaryClass,
@@ -26,9 +27,6 @@ import {
 
 /** Photo, English name, Khmer name, actions. On a phone the photo and the two names share the top of a card. */
 const COLUMNS = "grid-cols-[3rem_minmax(0,1fr)] md:grid-cols-[3.5rem_minmax(0,1.1fr)_minmax(0,1fr)_auto]";
-/** Delete in the admin pill look; red-800 on white is 8:1. */
-const adminDangerClass =
-  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-red-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-red-800 shadow-sm transition duration-200 hover:border-red-300 hover:bg-red-50 active:scale-[0.97] max-md:min-h-11";
 const touchButtonClass = `${adminButtonClass} max-md:min-h-11`;
 
 /** Lower case, and without Latin accents, so "cafe" finds "Café". Khmer letters are not touched. */
