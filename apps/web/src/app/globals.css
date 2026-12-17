@@ -21,9 +21,8 @@
 @theme inline {
   --font-sans: var(--font-jakarta);
   --font-display: var(--font-jakarta);
-  /* Brand orange #F97316 (orange-500) marks the logo and accents. Text and white-on-orange buttons use orange-700
-     (#C2410C), the nearest shade with 4.5:1 contrast on white (NFR-006). */
-  --color-paper: #fafaf9;
+  /* Warm canvas base matching the Restroq hospitality palette (CHORE-056); keeps Hero wave seamless. */
+  --color-paper: #faf8f3;
   /* About page palette (CHORE-030). Text on ivory uses terracotta-deep (4.8:1); terracotta itself is for large shapes. */
   --color-ivory: #faf7f2;
   --color-forest: #243d32;
@@ -66,7 +65,14 @@
     scroll-padding-top: 5rem;
   }
   body {
-    background: var(--color-paper);
+    background:
+      radial-gradient(64rem 34rem at 96% 10%, rgb(252 233 220 / 0.8), transparent 68%),
+      radial-gradient(46rem 28rem at 4% 92%, rgb(246 214 200 / 0.42), transparent 68%),
+      radial-gradient(38rem 22rem at 50% 48%, rgb(255 247 241 / 0.65), transparent 72%),
+      radial-gradient(rgb(198 93 53 / 0.045) 1px, transparent 1px),
+      var(--color-canvas);
+    background-size: auto, auto, auto, 24px 24px, auto;
+    background-attachment: fixed, fixed, fixed, scroll, scroll;
   }
   /* The About page is ivory all the way down, so the footer's wave sits on the same colour (CHORE-030). */
   body:has([data-ivory]) {

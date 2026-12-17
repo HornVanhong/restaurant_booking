@@ -2,6 +2,12 @@
 
 > **Last Updated:** 2026-12-17
 
+## 2026-12-17 - CHORE-056 Site-wide warm background and surface polish
+- **Req IDs:** NFR-006, NFR-009
+- **Work:** replaced the flat off-white `#fafaf9` body canvas with warm `#faf8f3`, layered peach/coral radial ambient glow and subtle 24px terracotta dot texture (`globals.css`); aligned `--color-paper` so the home hero wave stays seamless; warmed `SiteHeader`, `styles.ts` (`cardClass`, `emptyClass`, `controlClass`, `primaryButtonClass` `#a94424`, `secondaryButtonClass`, `textLinkClass`, `subNavClass`), and Owner `PageTitle` (`font-editorial`). Local demo rebuilt; not pushed or deployed.
+- **Verification:** `docs/verify/VERIFY-2026-12-17-chore-056-site-surface.md`
+- **Verified by:** Antigravity
+
 ## 2026-12-17 - CHORE-055 Owner "My restaurants" list redesign
 - **Req IDs:** FR-023, NFR-006, NFR-009; TC-135 and TC-144 Pass (existing tests, unchanged)
 - **Work:**
