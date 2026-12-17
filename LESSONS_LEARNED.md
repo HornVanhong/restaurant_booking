@@ -188,3 +188,12 @@
 - In Testing Library a string `name` already matches the whole accessible name, and `getByRole` has no `exact` option (Playwright has one). The breadcrumb is a list too, so `getAllByRole("listitem")` also returns it: find rows by the booking reference they show.
 - The admin page keeps an empty `role="status"` notice region beside the count, so a unit test must pick the status by its text; the e2e specs do the same with `.filter({ hasText })`.
 
+## 2026-12-17 - Owner workspace redesign (CHORE-054)
+- Playwright treats `aria-disabled="true"` like `disabled`: it will not click the control. A button that must stay pressable while looking unavailable (Submit for review, so the server explains what is missing) gets a data attribute for the muted look and `aria-describedby` for the reason.
+- Existing e2e tests count text in `main`: the restaurant name must be the exact text of one element only, and "1 reservation" must stay a whole sentence. A repeated name (the guest preview) carries a screen-reader prefix; the figure tiles keep the existing plural strings.
+- `main` may hold one `role="status"` and one `role="alert"` on the Overview (TC-135): new panels use plain styled elements, and the notice stays above the card that swaps from setup to review.
+
+## 2026-12-17 - Owner list redesign (CHORE-055)
+- A Vitest `beforeEach(() => vi.mocked(fn).mockReset())` returns the mock, and Vitest runs a returned function as a cleanup after the test: it called the mock, hung on a never-resolving promise and leaked a rejection. Use braces in `beforeEach`.
+- Axe scans mid-animation: an entrance that fades opacity makes `color-contrast` fail for every element inside (TC-145 on `/owner`). Use the transform-only `rise` keyframe for entrances on pages the scan opens straight away.
+

@@ -2,6 +2,29 @@
 
 > **Last Updated:** 2026-12-17
 
+## 2026-12-17 - CHORE-055 Owner "My restaurants" list redesign
+- **Req IDs:** FR-023, NFR-006, NFR-009; TC-135 and TC-144 Pass (existing tests, unchanged)
+- **Work:**
+  - `max-w-5xl` page with the heading, a count pill, a subtitle and "Add restaurant" on the right (full width on phones);
+  - status summary pills counted in the browser from the list, only for statuses that are present;
+  - two-column cards: status accent strip, initials tile, the name as the one link (the whole card is clickable), status badge and sentence, the review reason for rejected and suspended restaurants, last update day, "View public page" for published ones;
+  - empty state with an icon tile and "Add your first restaurant"; placeholder cards while loading; the error stays;
+  - 6 new strings in en and km; 8 unit tests.
+  No API, route or dependency change; no extra request; not deployed.
+- **Verification:** `docs/verify/VERIFY-2026-12-17-chore-055-owner-list.md`
+- **Verified by:** Claude (Sonnet 5.5)
+
+## 2026-12-17 - CHORE-054 Owner restaurant workspace redesign
+- **Req IDs:** FR-023, NFR-006, NFR-009; TC-135, TC-137, TC-142, TC-144 Pass (existing tests, unchanged)
+- **Work:**
+  - header: name, status badge (draft amber, review sky, published green, changes needed and suspended red), the status sentence, the reason in a red panel, and "View public page" for published restaurants;
+  - ten section links as a scrolling strip with icons, edge fades and a dot (with screen-reader text) on Opening hours and Tables when they are not set up; hours and tables are read once in the shell and shared with the Overview;
+  - Overview: one guided setup card for draft and rejected restaurants (X of 4, progress bar, next-up step, Set up links, Submit for review), a review card while waiting, a short reminder for a published restaurant that cannot take bookings, today's figures and bookings, and a "How guests will see your restaurant" preview with the real cover photo;
+  - new strings in en and km; 5 new icons; 14 unit tests.
+  No API, route, database or dependency change; not deployed.
+- **Verification:** `docs/verify/VERIFY-2026-12-17-chore-054-owner-workspace.md`
+- **Verified by:** Claude (Sonnet 5.5)
+
 ## 2026-12-17 - CHORE-053 Admin Reservations redesign
 - **Req IDs:** FR-026, NFR-006, NFR-009; TC-173, TC-179 Pass
 - **Work:**
